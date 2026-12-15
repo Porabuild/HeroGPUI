@@ -50,7 +50,7 @@ jobs:
       wasm: ${{ steps.files.outputs.wasm }}
       web_site: ${{ steps.files.outputs.web_site }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 2
 
@@ -90,7 +90,7 @@ jobs:
         needs.changes.outputs.web_site == 'true')
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       # Plain `cargo fmt --all -- --check`: the workspace has no patched
       # dependencies and no generated sources, so rustfmt needs nothing
@@ -104,13 +104,13 @@ jobs:
       # rather than defaulting to a version.
       - name: Install pnpm
         if: github.event_name != 'pull_request' || needs.changes.outputs.web_site == 'true'
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           package_json_file: web/package.json
 
       - name: Install Node
         if: github.event_name != 'pull_request' || needs.changes.outputs.web_site == 'true'
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           # Production (Vercel) runs Node 24.x; build on the same major.
           node-version: 24
@@ -158,9 +158,9 @@ jobs:
     name: HeroUI v3.2.7 parity audits
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.15"
 
@@ -199,7 +199,7 @@ jobs:
 
       - name: Preserve parity report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: parity-report
           path: ${{ runner.temp }}/parity-report.json
@@ -218,7 +218,7 @@ jobs:
       # guards a failure the compiler cannot see -- the embedded font files are
       # subsets keyed to the glyphs the sources actually use, and adding a new
       # string literal silently leaves a glyph with no outline to draw.
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
 
       - name: Web font subsets
         run: bash .shots/regen.sh --check --only fonts
@@ -232,22 +232,22 @@ jobs:
         needs.changes.outputs.rust == 'true')
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/rust-env
 
       - name: Install cargo-deny
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
         with:
           tool: cargo-deny
 
       - name: Install cargo-hack
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
         with:
           tool: cargo-hack
 
       - name: Install cargo-machete
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
         with:
           tool: cargo-machete
 
@@ -328,7 +328,7 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/rust-env
 
@@ -378,13 +378,13 @@ jobs:
 
       - name: Install pnpm (Windows script gates)
         if: runner.os == 'Windows'
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           package_json_file: web/package.json
 
       - name: Install Node (Windows script gates)
         if: runner.os == 'Windows'
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: pnpm
@@ -423,7 +423,7 @@ jobs:
         needs.changes.outputs.rust == 'true')
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/rust-env
 
@@ -472,7 +472,7 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/rust-env
         with:
@@ -518,7 +518,7 @@ jobs:
       BINARYEN_VERSION: "133"
       BINARYEN_SHA256: 2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
@@ -539,7 +539,7 @@ jobs:
           rustup toolchain install --profile minimal --component rustc,cargo,rust-std
           rustup target add wasm32-unknown-unknown
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: wasm32
 
@@ -560,7 +560,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Install wasm-bindgen-cli pinned to Cargo.lock
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
         with:
           tool: wasm-bindgen-cli@${{ steps.bindgen.outputs.version }}
 
@@ -576,7 +576,7 @@ jobs:
 
       # The stamp step (web/scripts/gallery-artifact.mjs) is plain Node with
       # no dependencies; the same major as the website build.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
 
@@ -591,7 +591,7 @@ jobs:
         run: bash .shots/build-wasm.sh --out "$RUNNER_TEMP/gallery" --source ci
 
       - name: Hand the artifact to wasm-publish on master
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: web-gallery
           path: ${{ runner.temp }}/gallery/
@@ -609,15 +609,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: web-gallery
           path: ${{ runner.temp }}/gallery
@@ -644,7 +644,7 @@ jobs:
           --record "$RUNNER_TEMP/visual-smoke.json"
           --shots "$RUNNER_TEMP/visual-shots"
 
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
 
       - name: Exercise reference source and image readers
         run: uv run --no-project --with pillow==13.0.0 python -B -m unittest discover -s .shots/reference
@@ -653,7 +653,7 @@ jobs:
         run: uv run --no-project --with pillow==13.0.0 python .shots/visual_regression.py "$RUNNER_TEMP/visual-shots"
 
       - if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: wasm-smoke
           path: |
@@ -686,13 +686,13 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
           sparse-checkout: .shots/publish-gallery.sh
           sparse-checkout-cone-mode: false
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: web-gallery
           path: ${{ runner.temp }}/gallery
@@ -732,7 +732,7 @@ jobs:
         (github.event_name == 'pull_request' && needs.changes.outputs.rust_libs == 'true'))
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       # Linux system libraries: the rustdoc JSON build of `herogpui` compiles
       # the GPUI platform crates' build scripts like any other build.
@@ -742,7 +742,7 @@ jobs:
       # whose format changes with rustc, so a floating version can break the
       # job on a toolchain it does not support. Bump it with the toolchain.
       - name: Install cargo-semver-checks
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
         with:
           tool: cargo-semver-checks@0.51.0
 

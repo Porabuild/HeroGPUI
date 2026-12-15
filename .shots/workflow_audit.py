@@ -22,11 +22,15 @@ reports:
   * a tracked `.shots/**/test_*.py` that no workflow runs, either by a
     `unittest discover -s DIR` of its directory (default or `test_*.py`
     pattern) or by naming the file in a `run:` line;
+  * third-party `uses:` not pinned to a 40-hex commit SHA, or pinned without
+    a trailing `# version` comment;
   * path-filter regexes (`grep -E` and `emit key 'pattern'`) that do not
     compile.
 
-Third-party `uses:` pins are reported, not enforced: the repository has no
-SHA-pinning policy and every action is currently pinned to a version tag.
+Every third-party `uses:` must be pinned to a full 40-hex commit SHA followed
+by a version comment (`uses: owner/repo@<sha> # v1.2.3`): tags are mutable, so
+a retagged release would otherwise run unreviewed code with the job's tokens.
+Dependabot (.github/dependabot.yml) keeps the pins current.
 
 The parser is line-based and stdlib-only (PyYAML is not installed on the CI
 runner); it understands the block layout these files use. Whole-line comments
@@ -82,6 +86,7 @@ class Unit:
         self.step_run = {}  # id -> run text
         self.runs = []  # [(number, text)] every run command line
         self.uses = []  # [(number, value)]
+        self.use_comments = {}  # number -> trailing `# comment` text
         self.outputs = set()
         self._parse()
 
@@ -126,6 +131,8 @@ class Unit:
                     self.step_ids.add(self._current_id)
                 elif key == 'uses':
                     self.uses.append((number, re.sub(r'\s+#.*$', '', rest).strip('"\'')))
+                    comment = re.search(r'\s#\s*(\S.*)$', rest)
+                    self.use_comments[number] = comment.group(1) if comment else ''
                 else:
                     body = []
                     if BLOCK_SCALAR.match(rest):
@@ -322,24 +329,27 @@ def check_unit(rel, unit, root, files, regen, workflow_jobs=None, is_action=Fals
             if not (target.is_dir() and (target / 'action.yml').is_file()
                     or target.is_file() or (target.is_dir() and (target / 'action.yaml').is_file())):
                 bad(number, 'local action does not exist: %s' % value)
+        else:
+            ref = value.partition('@')[2]
+            if not SHA.match(ref):
+                bad(number, 'third-party action is not pinned to a commit SHA: %s' % value)
+            elif not unit.use_comments.get(number):
+                bad(number, 'pinned action has no `# version` comment: %s' % value)
     return problems
 
 
 def check_workflow(rel, text, root=ROOT, files=None, regen=None):
-    """(problems, job count, unpinned third-party uses)."""
+    """(problems, job count)."""
     jobs = split_jobs(text)
     if jobs is None or not jobs:
-        return [(rel, 0, 'no jobs: found')], 0, []
-    problems, unpinned = [], []
+        return [(rel, 0, 'no jobs: found')], 0
+    problems = []
     for name, unit in jobs.items():
         for dep in unit.needs:
             if dep not in jobs:
                 problems.append((rel, unit.lines[0][0] if unit.lines else 0,
                                  'job %s: needs unknown job %s' % (name, dep)))
         problems.extend(check_unit(rel, unit, root, files, regen, jobs))
-        for number, value in unit.uses:
-            if not value.startswith('./') and not SHA.match(value.partition('@')[2]):
-                unpinned.append((rel, number, value))
         if name in AGGREGATE_IDS and unit.has_steps and not unit.is_call:
             exempt = AGGREGATE_EXEMPT.get(Path(rel).name, {})
             for other in jobs:
@@ -351,15 +361,12 @@ def check_workflow(rel, text, root=ROOT, files=None, regen=None):
     required = AGGREGATE_REQUIRED.get(Path(rel).name)
     if required and not (required in jobs and jobs[required].has_steps):
         problems.append((rel, 0, 'aggregate job %s is missing' % required))
-    return problems, len(jobs), unpinned
+    return problems, len(jobs)
 
 
 def check_action(rel, text, root=ROOT, files=None, regen=None):
     unit = action_unit(text)
-    problems = check_unit(rel, unit, root, files, regen, None, is_action=True)
-    unpinned = [(rel, n, v) for n, v in unit.uses
-                if not v.startswith('./') and not SHA.match(v.partition('@')[2])]
-    return problems, unpinned
+    return check_unit(rel, unit, root, files, regen, None, is_action=True)
 
 
 def self_test():
@@ -372,7 +379,7 @@ jobs:
     outputs:
       rust: ${{ steps.files.outputs.rust }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # v7
       - id: files
         run: |
           emit rust '^(a|b)/'
@@ -405,14 +412,10 @@ jobs:
         def run(text, name='ci.yml'):
             return check_workflow(name, text, root, files, regen)
 
-        got, jobs, unpinned = run(good)
+        got, jobs = run(good)
         if got or jobs != 3:
             failures.append('a consistent workflow was flagged: %r (%d jobs)' % (got, jobs))
-        if len(unpinned) != 1:
-            failures.append('unpinned third-party uses not counted: %r' % unpinned)
-        sha = good.replace('actions/checkout@v7', 'actions/checkout@' + 'a' * 40)
-        if run(sha)[2]:
-            failures.append('a SHA-pinned action was counted as unpinned')
+        pinned = 'actions/checkout@' + 'a' * 40
 
         mutations = {
             'job missing from the aggregate needs': (
@@ -431,6 +434,14 @@ jobs:
                 good.replace('.shots/real.sh', '.shots/ghost.sh'), 'ghost.sh'),
             'unknown regen name': (
                 good.replace('gen-a,gen-b', 'gen-a,gen-c'), "no generator 'gen-c'"),
+            'tag-pinned third-party action': (
+                good.replace(pinned + ' # v7', 'actions/checkout@v7 # v7'), 'not pinned to a commit SHA'),
+            'short-SHA third-party action': (
+                good.replace(pinned, 'actions/checkout@' + 'a' * 7), 'not pinned to a commit SHA'),
+            'branch-pinned third-party action': (
+                good.replace(pinned + ' # v7', 'actions/checkout@main'), 'not pinned to a commit SHA'),
+            'SHA pin without a version comment': (
+                good.replace(' # v7', ''), 'no `# version` comment'),
             'missing local action': (
                 good.replace('actions/env', 'actions/none'), 'local action does not exist'),
             'path filter naming a missing file': (
@@ -477,9 +488,9 @@ jobs:
       run: echo "value=1" >> "$GITHUB_OUTPUT"
     - run: echo ${{ steps.probe.outputs.value }}
 '''
-        if check_action('a.yml', action, root, files, regen)[0]:
+        if check_action('a.yml', action, root, files, regen):
             failures.append('a consistent composite action was flagged')
-        if not check_action('a.yml', action.replace('steps.probe', 'steps.gone'), root, files, regen)[0]:
+        if not check_action('a.yml', action.replace('steps.probe', 'steps.gone'), root, files, regen):
             failures.append('a dangling step reference in an action was not reported')
 
     for failure in failures:
@@ -488,7 +499,7 @@ jobs:
         print('self-test FAIL')
         return 1
     print('self-test PASS: aggregate needs, needs/step outputs, missing scripts, '
-          'regen names, local actions, unrun tests and path-filter regexes are reported; '
+          'regen names, local actions, unrun tests, unpinned actions and path-filter regexes are reported; '
           'consistent workflows and composite actions are not')
     return 0
 
@@ -507,18 +518,16 @@ def main():
     actions = sorted((ROOT / '.github' / 'actions').glob('*/action.y*ml'))
     if not workflows:
         errors.append('no workflows under .github/workflows/')
-    problems, unpinned, job_count = [], [], 0
+    problems, job_count = [], 0
     for path in workflows:
         rel = path.relative_to(ROOT).as_posix()
-        got, count, pins = check_workflow(rel, path.read_text(encoding='utf-8'), ROOT, files, regen)
+        got, count = check_workflow(rel, path.read_text(encoding='utf-8'), ROOT, files, regen)
         problems.extend(got)
-        unpinned.extend(pins)
         job_count += count
     for path in actions:
         rel = path.relative_to(ROOT).as_posix()
-        got, pins = check_action(rel, path.read_text(encoding='utf-8'), ROOT, files, regen)
+        got = check_action(rel, path.read_text(encoding='utf-8'), ROOT, files, regen)
         problems.extend(got)
-        unpinned.extend(pins)
     for error in errors:
         print('AUDIT READER ERROR: %s' % error)
     if files is not None:
@@ -531,10 +540,6 @@ def main():
     print('PROBLEMS             : %d' % len(problems))
     for rel, number, text in problems:
         print('- %s:%d: %s' % (rel, number, text))
-    # Advisory: no SHA-pinning policy exists yet, so this is not a problem.
-    refs = sorted({v for _, _, v in unpinned})
-    print('unpinned actions     : %d uses of %d distinct refs (advisory, not enforced)'
-          % (len(unpinned), len(refs)))
     return 1 if problems or errors else 0
 
 
