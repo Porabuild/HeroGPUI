@@ -1270,9 +1270,9 @@ impl RenderOnce for InputOTP {
                 .gap(px(6.))
                 .child(row)
                 .child(error_panel);
-            crate::util::apply_sx(el, &self.sx).into_any_element()
+            crate::util::apply_sx(el, self.sx.as_deref()).into_any_element()
         } else {
-            crate::util::apply_sx(row, &self.sx).into_any_element()
+            crate::util::apply_sx(row, self.sx.as_deref()).into_any_element()
         }
     }
 }
@@ -1753,17 +1753,52 @@ mod tests {
         );
     }
 
-    // Non-offset SVG overlay rings have no quad readback in GPUI 0.3.0
-    // (neither SVG sprites nor BoxShadows appear in `painted_quads`), so this
-    // single pin guards against reverting the settled ring to a spread shadow
-    // that would cover the active slot.
-    #[test]
-    fn settled_slot_ring_uses_the_hollow_overlay() {
-        let source = include_str!("input_otp.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(source.contains("crate::util::with_focus_ring_overlay("));
+    #[gpui::test]
+    fn settled_slot_ring_uses_the_hollow_overlay(cx: &mut gpui::TestAppContext) {
+        use crate::test_probe::{painted_quads, render_in, same_hsla};
+
+        let state = cx.new(|cx| OtpState::with_length(cx, 2));
+        let (_, vcx) = render_in(cx, move |_, _| {
+            gpui::div()
+                .p(px(24.))
+                .child(InputOTP::new(state.clone()))
+                .into_any_element()
+        });
+        let focus_color = vcx.update(|window, cx| {
+            crate::util::set_focus_visible(true, cx);
+            window.focus_next(cx);
+            assert!(window.focused(cx).is_some(), "InputOTP must take focus");
+            cx.colors().focus
+        });
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(250));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+
+        let rings = vcx.update(crate::util::capture_painted_focus_rings);
+        assert_eq!(
+            rings.len(),
+            1,
+            "settled focused InputOTP must paint one hollow SVG focus-ring overlay"
+        );
+        let ring = rings[0];
+        assert!(
+            ring.content_mask.contains(&ring.bounds.origin)
+                && ring.content_mask.right() >= ring.bounds.right()
+                && ring.content_mask.bottom() >= ring.bounds.bottom(),
+            "settled slot ring must not be clipped: {ring:?}"
+        );
+
+        let quads = painted_quads(vcx);
+        assert!(
+            !quads.iter().any(|q| {
+                q.background
+                    .as_solid()
+                    .is_some_and(|c| same_hsla(c, focus_color))
+            }),
+            "focus ring must stay hollow rather than painting a solid focus quad over the slot"
+        );
     }
 }
 

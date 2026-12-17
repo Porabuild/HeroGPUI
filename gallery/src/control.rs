@@ -62,8 +62,29 @@ pub mod fixed_clock;
 pub(crate) struct CaptureTime(pub herogpui_components::Time);
 impl Global for CaptureTime {}
 
+/// Deterministic calendar reference date used when `HEROGPUI_CONTROL` /
+/// web capture installs fixed reference timing (`2025-12-25`).
+pub const REFERENCE_TODAY: herogpui_components::Date = herogpui_components::Date {
+    year: 2025,
+    month: 12,
+    day: 25,
+};
+
+pub(crate) struct CaptureDate(pub herogpui_components::Date);
+impl Global for CaptureDate {}
+
+pub fn use_reference_date(cx: &mut App) {
+    cx.set_global(CaptureDate(REFERENCE_TODAY));
+}
+
+pub(crate) fn gallery_today(cx: &App) -> herogpui_components::Date {
+    cx.try_global::<CaptureDate>()
+        .map_or_else(herogpui_components::Date::today, |date| date.0)
+}
+
 pub fn use_reference_time(cx: &mut App) {
     cx.set_global(CaptureTime(herogpui_components::Time::new(12, 0)));
+    use_reference_date(cx);
 }
 
 /// The section filter and the matches observed while rendering it.
@@ -1821,6 +1842,7 @@ mod tests {
             assert!(apply(request, window, FrameAck::default(), cx));
             window.entity(cx).unwrap().read_with(cx, |gallery, cx| {
                 assert_eq!(gallery.demo_now(cx), herogpui_components::Time::new(12, 0));
+                assert_eq!(gallery.demo_today(cx), REFERENCE_TODAY);
             });
         });
     }
@@ -3211,6 +3233,36 @@ mod tests {
                 assert_eq!(gallery.page, Page::Toolbar);
                 assert!(!gallery.command_palette_open);
                 assert_eq!(gallery.command_palette_last.as_ref(), "page:Toolbar");
+            })
+            .unwrap();
+    }
+
+    #[gpui::test]
+    fn demo_calendar_and_range_seed_from_reference_date(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        cx.update(use_reference_date);
+        window
+            .update(cx, |gallery, _, cx| {
+                let cal = gallery.demo_calendar("ref-cal", cx);
+                let range = gallery.demo_range("ref-range", cx);
+                let cal_state = cal.read(cx);
+                let range_state = range.read(cx);
+                assert_eq!(
+                    (
+                        cal_state.view_year,
+                        cal_state.view_month,
+                        cal_state.view_day
+                    ),
+                    (2025, 12, 25)
+                );
+                assert_eq!(
+                    (
+                        range_state.view_year,
+                        range_state.view_month,
+                        range_state.view_day,
+                    ),
+                    (2025, 12, 25)
+                );
             })
             .unwrap();
     }

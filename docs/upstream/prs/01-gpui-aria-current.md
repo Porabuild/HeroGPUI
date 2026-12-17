@@ -7,10 +7,11 @@ Patch: [`01-gpui-aria-current.patch`](01-gpui-aria-current.patch). Base:
 `zed@d89e9c2`. Tested with `cargo test -p gpui-pre --lib --features
 test-support`: 324 passed, including the new test.
 
-Still needed at d89e9c2: yes. `AriaProperties` has no `current` field,
-`StatefulInteractiveElement` has no setter, and `write_a11y_info` never calls
-`Node::set_aria_current`. Re-checked at `gpui-pre` 0.3.11 (`zed@f816e1f`):
-`aria_current` appears nowhere in its `src/`.
+Still needed at `zed@d89e9c2` and HeroGPUI's pinned `gpui = "=0.3.0"` (`zed@d68056d`):
+yes. `AriaProperties` has no `current` field, `StatefulInteractiveElement` has no
+setter, and `Interactivity::write_a11y_info` (`gpui-0.3.0/src/elements/div.rs:3654`)
+never calls `Node::set_aria_current` (`aria_current` appears nowhere in
+`gpui-0.3.0/src/`).
 
 ---
 

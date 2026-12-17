@@ -474,9 +474,8 @@ impl RenderOnce for Accordion {
                 // or `bg-default`); `sx` recolours the card, not the wash.
                 let idle_bg = match self.variant {
                     AccordionVariant::Default => herogpui_core::with_alpha(colors.foreground, 0.0),
-                    AccordionVariant::Surface => {
-                        crate::util::sx_background(&self.sx).unwrap_or(colors.surface.background)
-                    }
+                    AccordionVariant::Surface => crate::util::sx_background(self.sx.as_deref())
+                        .unwrap_or(colors.surface.background),
                 };
                 // Vanilla GPUI clips `overflow_hidden()` to the rectangle, so
                 // the fade overlay paints its own corners: the first header
@@ -675,7 +674,7 @@ impl RenderOnce for Accordion {
             container = container.child(section);
         }
 
-        container = crate::util::apply_sx(container, &self.sx);
+        container = crate::util::apply_sx(container, self.sx.as_deref());
         container
     }
 }

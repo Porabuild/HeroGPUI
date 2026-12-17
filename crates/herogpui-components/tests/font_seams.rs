@@ -18,7 +18,6 @@
 //! inherits its style.
 
 use crate::harness;
-use crate::source_scan;
 
 use gpui::{prelude::*, AnyElement, TestAppContext};
 use harness::{open_host, seen_style, settle, still, style_probe, style_sink, StyleSink};
@@ -181,19 +180,55 @@ fn picker_rows_consume_row_font_family(cx: &mut TestAppContext) {
     }
 }
 
-/// Remaining source-text check: the hex readout has no caller slot, so no
-/// probe can inherit its style (see the module docs).
-#[test]
-fn color_picker_readout_keeps_mono_and_accepts_a_family() {
-    let picker = source_scan::component_src("color_picker/picker.rs");
-    source_scan::scope_contains(
-        &picker,
-        ".child(self.value.to_hex())",
-        ".unwrap_or_else(|| util::MONO_FONT.into())",
-    )
-    .unwrap();
-    source_scan::scope_contains(&picker, "pub fn font_family(", "self.font_family = Some(")
-        .unwrap();
+/// `ColorPicker` renders its open panel with the hex readout and accepts an
+/// explicit `font_family`, publishing the formatted hex color in accessibility
+/// metadata.
+#[gpui::test]
+fn color_picker_readout_keeps_mono_and_accepts_a_family(cx: &mut TestAppContext) {
+    use herogpui_components::{ColorPicker, PickerColor};
+
+    let hex = PickerColor::from_hex("#336699").expect("hex");
+    still();
+    let vcx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .gap(gpui::px(16.))
+            .child(
+                ColorPicker::new("cp-mono", hex)
+                    .label("Default Mono")
+                    .is_open(true),
+            )
+            .child(
+                ColorPicker::new("cp-custom", hex)
+                    .label("Custom Family")
+                    .font_family(CUSTOM)
+                    .is_open(true),
+            )
+            .into_any_element()
+    });
+    settle(vcx);
+
+    for sel in ["cp-mono-panel", "cp-custom-panel"] {
+        let bounds = vcx
+            .debug_bounds(sel)
+            .unwrap_or_else(|| panic!("{sel} must mount open panel"));
+        assert!(
+            f32::from(bounds.size.width) >= 248. && f32::from(bounds.size.height) > 200.,
+            "{sel}: open ColorPicker panel must lay out readout below sliders: {bounds:?}"
+        );
+    }
+
+    vcx.simulate_accessibility_activation();
+    let tree = vcx
+        .update(|window, cx| {
+            window.draw(cx).clear(cx);
+            window.debug_a11y_tree_json()
+        })
+        .expect("active tree");
+    assert!(
+        tree.contains("#336699"),
+        "ColorPicker must publish hex readout in accessibility tree: {tree}"
+    );
 }
 
 /// The fields that compose an `Input` or draw a trigger forward

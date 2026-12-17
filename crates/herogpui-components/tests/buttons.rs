@@ -60,7 +60,6 @@
 //! second component to prove the fix is not button-specific.
 
 use crate::harness;
-use crate::source_scan;
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -2427,17 +2426,42 @@ fn toggle_button_press_rides_the_pinned_ramp(cx: &mut TestAppContext) {
         resting.size, settled.size,
         "a grouped member must not scale on press"
     );
-
-    // Remaining source-text check: the grouped member's instant active swap
-    // to its hover fill, gated on no fade being mounted — with the fade
-    // active its pressed endpoint is the same `hover_bg`, painted once on
-    // the fill.
-    let src = source_scan::component_src("toggle_button.rs");
+    harness::still();
+    let vcx = open_host(cx, || {
+        gpui::div()
+            .flex()
+            .items_start()
+            .p(px(24.))
+            .child(
+                ToggleButtonGroup::new("tg-press-fill")
+                    .child_toggle(ToggleButton::new("tg-pf-a").label("A"))
+                    .child_toggle(ToggleButton::new("tg-pf-b").label("B")),
+            )
+            .into_any_element()
+    });
+    let hovered_bg = vcx.update(|_, cx| {
+        use herogpui_theme::ActiveTheme;
+        cx.colors().default.hover()
+    });
+    let resting_scene = harness::painted(vcx);
+    let target = resting_scene
+        .quads
+        .iter()
+        .filter(|q| q.background.as_solid().is_some_and(|c| c.a > 0.))
+        .min_by(|a, b| a.bounds.origin.x.0.total_cmp(&b.bounds.origin.x.0))
+        .map(|q| resting_scene.bounds(q).center())
+        .expect("the first grouped toggle must paint");
+    vcx.simulate_mouse_move(target, None, Modifiers::none());
+    vcx.simulate_mouse_down(target, MouseButton::Left, Modifiers::none());
+    vcx.update(|window, _| window.refresh());
+    vcx.run_until_parked();
+    let held_scene = harness::painted(vcx);
     assert!(
-        src.contains("e.active(move |style| style.bg(hover_bg))") && src.contains("fade.is_none()"),
-        "a grouped member suppresses the scale and keeps the instant endpoint \
-         only where no fade owns the colour"
+        harness::has_color(&held_scene.solids(), hovered_bg),
+        "holding a grouped ToggleButton must paint the hover fill without scaling: {:?}",
+        held_scene.solids()
     );
+    vcx.simulate_mouse_up(target, MouseButton::Left, Modifiers::none());
 }
 
 /// `button.css` presses to the variant's `--button-bg-pressed` token over the

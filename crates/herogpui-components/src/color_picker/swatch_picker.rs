@@ -311,7 +311,7 @@ impl RenderOnce for ColorSwatchPicker {
                 _ => None,
             })
             .unwrap_or(8.);
-        let padding = util::sx_padding(&self.sx);
+        let padding = util::sx_padding(self.sx.as_deref());
         let horizontal_padding =
             f32::from(padding.left.unwrap_or(px(0.))) + f32::from(padding.right.unwrap_or(px(0.)));
         let count = self.swatches.len();
@@ -746,7 +746,7 @@ impl RenderOnce for ColorSwatchPicker {
             row = row.child(focus_motion.render(cell, shadows, item_radius, true, cx));
         }
 
-        util::apply_sx(row, &self.sx).map(|el| {
+        util::apply_sx(row, self.sx.as_deref()).map(|el| {
             a11y::observe(el, cx, None, |el| {
                 el.a11y_named(
                     a11y::Role::RadioGroup,

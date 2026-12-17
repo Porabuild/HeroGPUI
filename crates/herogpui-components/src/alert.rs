@@ -171,27 +171,29 @@ impl RenderOnce for Alert {
             .items_start()
             .flex_1()
             .min_w_0();
-        text_col = text_col.child(
-            gpui::div()
-                .text_size(px(14.)) // `.alert__title` is `text-sm leading-6 font-medium`.
-                .line_height(px(24.))
-                .font_weight(gpui::FontWeight::MEDIUM)
-                .text_color(role_fg)
-                .debug_selector(|| "alert-title".to_owned())
-                .child(self.title.to_string()),
-        );
+        let title_el = gpui::div()
+            .text_size(px(14.)) // `.alert__title` is `text-sm leading-6 font-medium`.
+            .line_height(px(24.))
+            .font_weight(gpui::FontWeight::MEDIUM)
+            .text_color(role_fg)
+            .debug_selector(|| "alert-title".to_owned())
+            .child(self.title.to_string());
+        #[cfg(test)]
+        let title_el = crate::test_probe::observe_text_style("alert-title", title_el);
+        text_col = text_col.child(title_el);
         text_col = text_col.debug_selector(|| "alert-content".to_owned());
         if let Some(desc) = self.description {
-            text_col = text_col.child(
-                gpui::div()
-                    // `.alert__description` is `text-sm`.
-                    .text_size(px(14.))
-                    // `text-sm`'s own line height is 20px.
-                    .line_height(px(20.))
-                    .text_color(colors.muted)
-                    .debug_selector(|| "alert-description".to_owned())
-                    .child(desc.to_string()),
-            );
+            let desc_el = gpui::div()
+                // `.alert__description` is `text-sm`.
+                .text_size(px(14.))
+                // `text-sm`'s own line height is 20px.
+                .line_height(px(20.))
+                .text_color(colors.muted)
+                .debug_selector(|| "alert-description".to_owned())
+                .child(desc.to_string());
+            #[cfg(test)]
+            let desc_el = crate::test_probe::observe_text_style("alert-description", desc_el);
+            text_col = text_col.child(desc_el);
         }
         if let Some(extra) = self.description_content {
             text_col = text_col.child(extra);
@@ -201,7 +203,7 @@ impl RenderOnce for Alert {
         // Composed children go last; see the struct doc.
         alert = alert.children(self.children);
 
-        alert = crate::util::apply_sx(alert, &self.sx);
+        alert = crate::util::apply_sx(alert, self.sx.as_deref());
         alert
     }
 }
@@ -368,6 +370,47 @@ mod painted_tokens {
             (px(4.), px(4.)),
             "custom indicator sits at the shared 4px inset inside alert-indicator"
         );
+    }
+
+    #[gpui::test]
+    fn title_and_description_text_styles_match_status_tokens(cx: &mut gpui::TestAppContext) {
+        for status in [
+            None,
+            Some(Color::Default),
+            Some(Color::Accent),
+            Some(Color::Success),
+            Some(Color::Warning),
+            Some(Color::Danger),
+        ] {
+            let (rendered, vcx) = render_in(cx, move |_, _| {
+                let alert = Alert::new("Heads up").description("Details");
+                match status {
+                    Some(color) => alert.status(color),
+                    None => alert,
+                }
+                .into_any_element()
+            });
+            let (expected_fg, muted) = vcx.read(|cx| {
+                let role = status.unwrap_or(Color::Default);
+                (role_foreground(role, cx), cx.colors().muted)
+            });
+            let title = rendered.text_style("alert-title");
+            assert_eq!(title.font_size, gpui::AbsoluteLength::Pixels(px(14.)));
+            assert_eq!(
+                title.line_height,
+                gpui::DefiniteLength::Absolute(gpui::AbsoluteLength::Pixels(px(24.)))
+            );
+            assert_eq!(title.font_weight, gpui::FontWeight::MEDIUM);
+            assert!(crate::test_probe::same_hsla(title.color, expected_fg));
+
+            let desc = rendered.text_style("alert-description");
+            assert_eq!(desc.font_size, gpui::AbsoluteLength::Pixels(px(14.)));
+            assert_eq!(
+                desc.line_height,
+                gpui::DefiniteLength::Absolute(gpui::AbsoluteLength::Pixels(px(20.)))
+            );
+            assert!(crate::test_probe::same_hsla(desc.color, muted));
+        }
     }
 }
 

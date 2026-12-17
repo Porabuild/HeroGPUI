@@ -513,7 +513,7 @@ impl RenderOnce for TitleBar {
             }
             bar = bar.child(controls);
         }
-        util::apply_sx(bar, &self.sx)
+        util::apply_sx(bar, self.sx.as_deref())
     }
 }
 

@@ -177,6 +177,10 @@ const HELPERS: { rust: string; does: string }[] = [
     rust: "extend::app_focus_root(el, window, cx)",
     does: "Wrap the app's root element in it once: the root holds the focus when nothing else does, Tab moves the focus, and keyboard-versus-pointer input is recorded so rings show only after keyboard use.",
   },
+  {
+    rust: "extend::record_focus_bounds(el, handle, window, cx)",
+    does: "For composite or roving-focus custom widgets whose FocusHandle sits on an outer container: wrap only the active child element so keyboard ContextMenu (Shift+F10 / Menu) anchors to that child instead of the outer container.",
+  },
 ];
 
 export default function StylingPage() {

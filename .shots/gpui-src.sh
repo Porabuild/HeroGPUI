@@ -21,8 +21,16 @@ metadata() {
 
 # Reads the metadata JSON on stdin; prints the manifest directory of every
 # package with the requested name (one per line).
+if [ -z "${PYTHON:-}" ]; then
+  if command -v python3 >/dev/null 2>&1; then
+    PYTHON=python3
+  else
+    PYTHON=python
+  fi
+fi
+
 manifest_dirs() {
-  "${PYTHON:-python}" -c '
+  "$PYTHON" -c '
 import json, os, sys
 name = sys.argv[1]
 for pkg in json.load(sys.stdin)["packages"]:

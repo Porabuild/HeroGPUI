@@ -394,3 +394,100 @@ fn the_focus_ring_is_split_into_strips_inside_each_cell(cx: &mut TestAppContext)
         assert!(in_cell >= 3, "every cell has its own strips: {cell:?}");
     }
 }
+
+#[gpui::test]
+fn scrolled_virtual_primary_table_does_not_double_header_hairline(cx: &mut TestAppContext) {
+    still();
+    let vcx = open_host(cx, || {
+        let table = Table::new(vec![])
+            .id("t")
+            .column(TableColumn::new("Name"))
+            .virtual_rows(
+                10,
+                "vr",
+                |i| format!("k{i}").into(),
+                |i| TableRow::from_text([format!("n{i}")]).key(format!("k{i}")),
+            )
+            .heading_height(px(40.))
+            .row_height(px(40.))
+            .max_h(px(160.));
+        gpui::div().w(px(400.)).child(table).into_any_element()
+    });
+    vcx.update(|window, _| window.refresh());
+    let at = point(px(200.), px(100.));
+    // Scroll down 39px inside 40px rows so row 0's bottom border would land
+    // immediately below the 40px header's bottom rule.
+    vcx.simulate_event(gpui::ScrollEvent {
+        position: at,
+        delta: gpui::ScrollDelta::Pixels(point(px(0.), px(-39.))),
+        ..Default::default()
+    });
+    vcx.update(|window, _| window.refresh());
+    let half = colors(vcx).separator.alpha(0.5);
+    let scene = painted(vcx);
+    let mut bottoms: Vec<f32> = scene
+        .quads
+        .iter()
+        .filter(|q| q.border_color == half && scene.borders(q)[2] > 0.)
+        .map(|q| f32::from(scene.bounds(q).bottom()))
+        .collect();
+    bottoms.sort_by(f32::total_cmp);
+    // Header bottom sits at y=40; no partial row separator should land within 2px below it.
+    assert!(
+        bottoms.iter().all(|y| (*y - 40.).abs() < 0.5 || *y > 42.),
+        "unexpected seam hairline near y=40: {bottoms:?}"
+    );
+}
+
+#[gpui::test]
+fn variable_height_virtual_table_suppresses_clipped_top_row_seam(cx: &mut TestAppContext) {
+    still();
+    let vcx = open_host(cx, || {
+        let table = Table::new(vec![])
+            .id("t-var")
+            .column(TableColumn::new("Name"))
+            .virtual_rows(
+                10,
+                "vr-var",
+                |i| format!("k{i}").into(),
+                |i| TableRow::from_text([format!("n{i}")]).key(format!("k{i}")),
+            )
+            .heading_height(px(40.))
+            .estimated_row_height(px(40.))
+            .max_h(px(160.));
+        gpui::div().w(px(400.)).child(table).into_any_element()
+    });
+    vcx.update(|window, _| window.refresh());
+    let half = colors(vcx).separator.alpha(0.5);
+    let initial = painted(vcx);
+    let mut initial_bottoms: Vec<f32> = initial
+        .quads
+        .iter()
+        .filter(|q| q.border_color == half && initial.borders(q)[2] > 0.)
+        .map(|q| f32::from(initial.bounds(q).bottom()))
+        .collect();
+    initial_bottoms.sort_by(f32::total_cmp);
+    let row0_bottom = *initial_bottoms
+        .iter()
+        .find(|y| **y > 42.)
+        .expect("measured first row bottom hairline below y=40");
+    let scroll_delta = -(row0_bottom - 41.);
+    vcx.simulate_event(gpui::ScrollEvent {
+        position: point(px(200.), px(100.)),
+        delta: gpui::ScrollDelta::Pixels(point(px(0.), px(scroll_delta))),
+        ..Default::default()
+    });
+    vcx.update(|window, _| window.refresh());
+    let scene = painted(vcx);
+    let mut bottoms: Vec<f32> = scene
+        .quads
+        .iter()
+        .filter(|q| q.border_color == half && scene.borders(q)[2] > 0.)
+        .map(|q| f32::from(scene.bounds(q).bottom()))
+        .collect();
+    bottoms.sort_by(f32::total_cmp);
+    assert!(
+        bottoms.iter().all(|y| (*y - 40.).abs() < 0.5 || *y > 42.),
+        "unexpected seam hairline near y=40: {bottoms:?}"
+    );
+}

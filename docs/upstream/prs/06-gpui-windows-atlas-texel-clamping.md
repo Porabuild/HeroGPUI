@@ -1,12 +1,13 @@
 # 06: gpui_windows: Clamp polychrome sprite sampling to atlas tile centers
 
 Patch: [`06-gpui-windows-atlas-texel-clamping.patch`](06-gpui-windows-atlas-texel-clamping.patch).
-Base: `gpui-pre-windows 0.3.11` (`zed@f816e1f`). File: `crates/gpui_windows/src/shaders.hlsl` (+8/-1).
+Base: `zed@f816e1f`. Patch path: `crates/gpui_windows/src/shaders.hlsl` (+8/-1; moved to `crates/gpui_renderer_d3d11/src/shaders.hlsl` in GPUI `0.3.0`).
 
-`git apply --check`: OK on the `gpui-pre-windows 0.3.11` source tree (`crates/gpui_windows`).
-HLSL shader compilation was **not** run locally (this host is macOS; `shaders.hlsl` is compiled on Windows builds of `gpui_windows`).
+`git apply --check`: OK on the `zed@f816e1f` `crates/gpui_windows` source tree.
+HLSL shader compilation was **not** run locally (this host is macOS; `shaders.hlsl` is compiled on Windows builds of `gpui_renderer_d3d11`).
 
-Still needed at `f816e1f` (`gpui-pre 0.3.11`): yes. `polychrome_sprite_fragment` calls `t_sprite.Sample(s_sprite, input.tile_position)` directly without clamping to the tile's half-texel inset (`shaders.hlsl:1256-1260`).
+Still needed at HeroGPUI's pinned `gpui = "=0.3.0"` (`zed@d68056d`): yes.
+`polychrome_sprite_fragment` calls `t_sprite.Sample(s_sprite, input.tile_position)` directly without clamping to the tile's half-texel inset (`gpui_renderer_d3d11-0.3.0/src/shaders.hlsl:1407-1408`).
 
 ---
 
@@ -33,7 +34,7 @@ Taking `max(tile_min, ...)` keeps 1px tiles degenerate-safe (`tile_min == tile_m
 
 Motivation: HeroGPUI and downstream Windows apps (including Poratake) rendering cropped/scaled raster images or multi-sprite UI at 125%/150% DPI scaling without dark/transparent seams around image edges.
 
-Testing: on Windows with `gpui_windows`, build `cargo check -p gpui_windows` (compiles `shaders.hlsl`) and visually inspect polychrome images packed next to distinct neighboring atlas tiles at 125%/150% display scaling.
+Testing: on Windows with `gpui_renderer_d3d11` (`crates/gpui_renderer_d3d11`), build `cargo check -p gpui_renderer_d3d11` (compiles `shaders.hlsl`) and visually inspect polychrome images packed next to distinct neighboring atlas tiles at 125%/150% display scaling.
 
 Release Notes:
 
@@ -41,4 +42,4 @@ Release Notes:
 
 ---
 
-HeroGPUI follow-up once released: remove the corresponding local `shaders.hlsl` workaround in downstream Windows forks (`gpui-pre-windows`).
+HeroGPUI follow-up once released: remove the corresponding local `shaders.hlsl` workaround in any downstream Windows fork once adopted in published `gpui_renderer_d3d11`.

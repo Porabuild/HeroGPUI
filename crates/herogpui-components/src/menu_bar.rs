@@ -48,7 +48,7 @@ use gpui::{
 use herogpui_core::{element_id, Placement};
 use herogpui_theme::ActiveTheme;
 
-use crate::a11y::{self, A11y as _};
+use crate::a11y::{self, A11y as _, ControlA11y as _, ControlState};
 use crate::{Menu, MenuItem};
 
 type ActionCallback = Arc<dyn Fn(&SharedString, &SharedString, &mut Window, &mut App) + 'static>;
@@ -96,6 +96,91 @@ impl MenuBarMenu {
         self.is_disabled = v;
         self
     }
+
+    /// Stable identifier passed to [`MenuBar::on_action`] and [`MenuBar::to_os_menus`].
+    #[must_use]
+    pub fn key(&self) -> &SharedString {
+        &self.key
+    }
+
+    /// Visible trigger label of this menu.
+    #[must_use]
+    pub fn label(&self) -> &SharedString {
+        &self.label
+    }
+
+    /// Converts this menu into a GPUI application/OS [`gpui::Menu`] by mapping
+    /// leaf item keys through `action_for_key`.
+    ///
+    /// Leaf items whose key returns `None` are omitted; `SectionLabel` and
+    /// `Separator` entries become separators (collapsed and trimmed at menu
+    /// edges); disabled keys and a disabled parent menu propagate to the
+    /// generated GPUI menu and items.
+    #[must_use]
+    pub fn to_os_menu(
+        &self,
+        action_for_key: &mut impl FnMut(&str) -> Option<Box<dyn gpui::Action>>,
+    ) -> gpui::Menu {
+        gpui::Menu {
+            name: self.label.clone(),
+            items: os_menu_items(
+                &self.items,
+                self.is_disabled,
+                &self.disabled_keys,
+                action_for_key,
+            ),
+            disabled: self.is_disabled,
+        }
+    }
+}
+
+fn os_menu_items(
+    items: &[MenuItem],
+    menu_disabled: bool,
+    disabled_keys: &[SharedString],
+    action_for_key: &mut impl FnMut(&str) -> Option<Box<dyn gpui::Action>>,
+) -> Vec<gpui::MenuItem> {
+    let mut out: Vec<gpui::MenuItem> = Vec::with_capacity(items.len());
+    for item in items {
+        match item {
+            MenuItem::Separator | MenuItem::SectionLabel(_) => {
+                if !out.is_empty() && !matches!(out.last(), Some(gpui::MenuItem::Separator)) {
+                    out.push(gpui::MenuItem::Separator);
+                }
+            }
+            MenuItem::Item {
+                key,
+                label,
+                submenu,
+                ..
+            } => {
+                let disabled = menu_disabled || disabled_keys.iter().any(|k| k == key);
+                if !submenu.is_empty() {
+                    let sub_items =
+                        os_menu_items(submenu, menu_disabled, disabled_keys, action_for_key);
+                    if !sub_items.is_empty() {
+                        out.push(gpui::MenuItem::Submenu(gpui::Menu {
+                            name: label.clone(),
+                            items: sub_items,
+                            disabled,
+                        }));
+                    }
+                } else if let Some(action) = action_for_key(key.as_str()) {
+                    out.push(gpui::MenuItem::Action {
+                        name: label.clone(),
+                        action,
+                        os_action: None,
+                        checked: false,
+                        disabled,
+                    });
+                }
+            }
+        }
+    }
+    if matches!(out.last(), Some(gpui::MenuItem::Separator)) {
+        out.pop();
+    }
+    out
 }
 
 /// A horizontal bar of menus. See the [module docs](self).
@@ -118,6 +203,29 @@ impl MenuBar {
             on_action: None,
             on_open_change: None,
         }
+    }
+
+    /// Top-level menus configured on this bar.
+    #[must_use]
+    pub fn menus(&self) -> &[MenuBarMenu] {
+        &self.menus
+    }
+
+    /// Converts every top-level menu in this bar into GPUI OS menus via
+    /// `(menu_key, item_key)` -> `Option<Box<dyn gpui::Action>>`, ready for
+    /// `cx.set_menus(...)`.
+    #[must_use]
+    pub fn to_os_menus(
+        &self,
+        mut action_for_key: impl FnMut(&str, &str) -> Option<Box<dyn gpui::Action>>,
+    ) -> Vec<gpui::Menu> {
+        self.menus
+            .iter()
+            .map(|menu| {
+                let menu_key = menu.key.clone();
+                menu.to_os_menu(&mut |item_key| action_for_key(menu_key.as_str(), item_key))
+            })
+            .collect()
     }
 
     /// Runs with the open menu's key and the chosen item's key; the menu
@@ -313,6 +421,11 @@ impl RenderOnce for MenuBar {
                             &a11y::Name::labelled(menu.label.clone()),
                         )
                         .a11y_expanded(is_open)
+                        .a11y_state(ControlState {
+                            disabled,
+                            popup: Some(gpui::accesskit::HasPopup::Menu),
+                            ..ControlState::default()
+                        })
                     })
                 })
                 .relative()
@@ -460,5 +573,110 @@ impl RenderOnce for MenuBar {
             }
         }
         root
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    gpui::actions!(menu_bar_os_test, [NewFile, SaveFile, ExportPdf, UndoEdit]);
+
+    fn map_action(_menu: &str, key: &str) -> Option<Box<dyn gpui::Action>> {
+        match key {
+            "new" => Some(Box::new(NewFile)),
+            "save" => Some(Box::new(SaveFile)),
+            "pdf" => Some(Box::new(ExportPdf)),
+            "undo" => Some(Box::new(UndoEdit)),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn to_os_menus_maps_actions_disabled_flags_submenus_and_separators() {
+        let bar = MenuBar::new(
+            "os-bridge",
+            vec![
+                MenuBarMenu::new(
+                    "file",
+                    "File",
+                    vec![
+                        MenuItem::Separator,
+                        MenuItem::SectionLabel("Document".into()),
+                        MenuItem::new("new", "New File"),
+                        MenuItem::new("unmapped", "Ignored"),
+                        MenuItem::Separator,
+                        MenuItem::SectionLabel("Save".into()),
+                        MenuItem::new("save", "Save"),
+                        MenuItem::new("export", "Export").submenu(vec![
+                            MenuItem::Separator,
+                            MenuItem::new("pdf", "PDF"),
+                            MenuItem::Separator,
+                        ]),
+                        MenuItem::new("empty-sub", "Empty Submenu")
+                            .submenu(vec![MenuItem::new("skipped", "Skipped")]),
+                        MenuItem::Separator,
+                    ],
+                )
+                .disabled_keys(["save"]),
+                MenuBarMenu::new("edit", "Edit", vec![MenuItem::new("undo", "Undo")])
+                    .is_disabled(true),
+            ],
+        );
+
+        assert_eq!(bar.menus().len(), 2);
+        assert_eq!(bar.menus()[0].key(), "file");
+        assert_eq!(bar.menus()[0].label(), "File");
+
+        let os_menus = bar.to_os_menus(map_action);
+        assert_eq!(os_menus.len(), 2);
+
+        let file = &os_menus[0];
+        assert_eq!(file.name, "File");
+        assert!(!file.disabled);
+        assert_eq!(file.items.len(), 4);
+
+        match &file.items[0] {
+            gpui::MenuItem::Action {
+                name,
+                checked,
+                disabled,
+                ..
+            } => {
+                assert_eq!(name, "New File");
+                assert!(!checked);
+                assert!(!disabled);
+            }
+            _ => panic!("expected first item to be Action"),
+        }
+        assert!(matches!(file.items[1], gpui::MenuItem::Separator));
+        match &file.items[2] {
+            gpui::MenuItem::Action { name, disabled, .. } => {
+                assert_eq!(name, "Save");
+                assert!(*disabled, "disabled_keys must propagate to GPUI menu item");
+            }
+            _ => panic!("expected third item to be Save Action"),
+        }
+        match &file.items[3] {
+            gpui::MenuItem::Submenu(sub) => {
+                assert_eq!(sub.name, "Export");
+                assert!(!sub.disabled);
+                assert_eq!(sub.items.len(), 1);
+                assert!(matches!(
+                    &sub.items[0],
+                    gpui::MenuItem::Action { name, disabled: false, .. } if name == "PDF"
+                ));
+            }
+            _ => panic!("expected fourth item to be Export Submenu"),
+        }
+
+        let edit = &os_menus[1];
+        assert_eq!(edit.name, "Edit");
+        assert!(edit.disabled);
+        assert_eq!(edit.items.len(), 1);
+        assert!(matches!(
+            &edit.items[0],
+            gpui::MenuItem::Action { name, disabled: true, .. } if name == "Undo"
+        ));
     }
 }

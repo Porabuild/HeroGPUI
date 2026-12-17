@@ -31,7 +31,7 @@ core = ["dep:herogpui-core"]
 # GPUI's test harness and its headless native platform, forwarded for
 # `herogpui::test`; crates invoking `#[gpui::test]` directly also add
 # `gpui = "=0.3.0"` in `[dev-dependencies]` because `gpui-macros` expands to `::gpui::...`.
-test-support = ["gpui/test-support", "gpui_platform/test-support"]
+test-support = ["gpui/test-support", "gpui_platform/test-support", "herogpui-components?/test-support"]
 # Frame-event instrumentation stays opt-in for performance builds.
 profiler = ["gpui/profiler"]
 # Sparse theme documents (`ThemeDocument`) applied through `ThemeBuilder`.

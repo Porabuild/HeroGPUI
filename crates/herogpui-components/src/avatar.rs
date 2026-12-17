@@ -506,7 +506,7 @@ impl RenderOnce for Avatar {
                 crate::util::control_radius(cx)
             }
         });
-        let sx_corners = crate::util::sx_radius(&self.sx);
+        let sx_corners = crate::util::sx_radius(self.sx.as_deref());
 
         let el = gpui::div()
             .relative()
@@ -774,7 +774,7 @@ impl RenderOnce for Avatar {
                 }
             }
         };
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 
@@ -852,7 +852,7 @@ mod fill_tokens {
         let sx = Some(crate::util::capture_sx(|el| {
             el.rounded_tl(px(0.)).rounded_br(px(3.))
         }));
-        let corners = crate::util::sx_radius(&sx);
+        let corners = crate::util::sx_radius(sx.as_deref());
         let pixels = image::RgbaImage::from_pixel(2, 2, image::Rgba([255, 0, 0, 255]));
         let data = Arc::new(RenderImage::new([image::Frame::new(pixels)]));
         let mut image = avatar_image(data, px(8.), &corners);
@@ -869,16 +869,20 @@ mod fill_tokens {
         assert_eq!(image.style().size.width, Some(gpui::relative(1.).into()));
         assert_eq!(image.style().size.height, Some(gpui::relative(1.).into()));
 
-        // Minimal source pin: GPUI 0.3.0 keeps `ImageStyle::object_fit` private
-        // and does not expose painted polychrome sprites on `Window`, so the
-        // Fill crop mode has no headless readback handle.
-        let source = include_str!("avatar.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains(".object_fit(gpui::ObjectFit::Fill)"),
-            "the loaded avatar image must use Fill because v3 `.avatar__image` has no object-fit"
+        // A wide 8x2 raster fills its 40x40 Md box without expanding the square
+        // avatar geometry.
+        let wide_pixels = image::RgbaImage::from_pixel(8, 2, image::Rgba([0, 200, 120, 255]));
+        let wide = Arc::new(RenderImage::new([image::Frame::new(wide_pixels)]));
+        let (_, vcx) = render_in(cx, move |_, _| {
+            Avatar::new("av-aspect")
+                .src(ImageSource::Render(wide.clone()))
+                .into_any_element()
+        });
+        assert_eq!(
+            vcx.debug_bounds("avatar[av-aspect]--md--default")
+                .expect("avatar bounds")
+                .size,
+            gpui::size(px(40.), px(40.))
         );
     }
 

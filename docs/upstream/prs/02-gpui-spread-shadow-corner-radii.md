@@ -8,11 +8,10 @@ fix is 9 lines, a test-support accessor is 7, and the test is 43.
 alone on the base, and with the full series:
 `test_spread_shadow_corner_radii_follow_the_spread` passes.
 
-Still needed at d89e9c2: yes. `Window::paint_drop_shadows` dilates the shadow
-bounds by `spread_radius`, but passes the element's unchanged
-`corner_radii`. Re-checked at `gpui-pre` 0.3.11 (`zed@f816e1f`):
-`paint_drop_shadows` still passes the element's unchanged `corner_radii`
-(`window.rs:4785-4816`).
+Still needed at `zed@d89e9c2` and HeroGPUI's pinned `gpui = "=0.3.0"` (`zed@d68056d`):
+yes. `Window::paint_drop_shadows` (`gpui-0.3.0/src/window.rs:5360-5390`) dilates
+the shadow's `shape_bounds` by `spread_radius`, but still sets
+`shape_corner_radii: corner_radii.scale(scale_factor)` unchanged.
 
 ---
 
@@ -35,6 +34,7 @@ squarer than the element. It is most obvious on focus rings drawn as
 `0 0 0 2px` spread shadows, where the ring's corners look pinched against a
 rounded control. Component libraries currently work around this by drawing
 rings as bordered overlays or pre-rendered SVGs.
+(`crates/herogpui-components/src/util/focus.rs`, `focus_ring_overlay`).
 
 This change:
 

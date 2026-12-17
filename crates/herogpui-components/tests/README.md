@@ -209,7 +209,7 @@ implementation under `src/` instead, and are not listed here.
 
 | Module | Covers |
 |---|---|
-| `source_scan/mod.rs` | Shared helper module (not a standalone test binary): finds a named consumer's enclosing function and asserts a reader/call appears inside it, for source-shape wiring tests. |
+| `harness/mod.rs` | Shared headless test helpers (`open_host`, `painted`, `style_probe`, `click`, `press`, `settle`). |
 
 ## How to run
 
@@ -259,67 +259,24 @@ DEVELOPER_DIR=/Library/Developer/CommandLineTools cargo test -p herogpui-compone
   the component's own timing is separated from the theme's by stretching the
   theme's `hover_fade_ms` to a minute (a component with a stylesheet-specific
   duration still settles within it; a Button is the positive control).
-- **Source-shape / contract tests.** A few modules (`cursor_token`,
-  `hover_overrides`, `sx_ownership`, `theme_tokens`, `i18n`) are inventories
-  or bans by design and read implementation source to check that a call site
-  is wired the way the contract requires. Every
-  other remaining source-text check is listed, with its reason, under
-  *Remaining source-text checks* below; no test includes a component source
-  with `include_str!`.
-- **`source_scan` helper.** `tests/source_scan/mod.rs` is a shared module
-  (`#![allow(dead_code, reason = "...")]`, no tests of its own) that reads a file from
-  `src/` and asserts a given call appears inside the enclosing top-level
-  function of a named consumer, so a sibling function's call cannot
-  satisfy the check. `tests/sx_ownership.rs` documents the fixtures it
-  relies on.
+- **Source-shape / contract tests.** `cursor_token` (a crate-wide ban on
+  calling GPUI's `cursor_pointer` directly) and `i18n` (every `UiString` key
+  resolved in its owning module) remain source-shape guards by design. Every
+  previous behavior check that used `include_str!` or `source_scan` has been
+  converted to headless `TestAppContext` / painted-scene / `a11y::observer`
+  behavioral tests.
 - **`#[gpui::test]` render/behavior tests.** Most modules use
   `#[gpui::test]` with a `TestAppContext`/`VisualTestContext` to mount a
   component, drive it with simulated pointer/keyboard input (including
   focus and typeahead), then assert on reported state, painted
-  `debug_bounds` geometry, the painted scene above, or `Window::debug_a11y_tree_json()`
-  (which exposes AccessKit roles, names and basic properties headlessly, though GPUI
-  0.3.0 omits `aria_current` and `disabled`; see `a11y_deep.rs`).
+  `debug_bounds` geometry, the painted scene above, `a11y::observer::snapshot_window`,
+  or `Window::debug_a11y_tree_json()`.
 - **`test-support` feature.** `gpui`'s own `test-support` feature is
   enabled only under `[dev-dependencies]` in
-  `crates/herogpui-components/Cargo.toml`; it is what supplies the
-  headless platform, `VisualTestContext`, and simulated input.
-  `herogpui-components` itself defines no `test-support` feature — its
-  only feature is `gallery-source`, unrelated to testing.
-
-## Remaining source-text checks
-
-Each check below reads implementation source because the behaviour it guards
-leaves no trace the headless platform can read back. They go through
-`source_scan::component_src`; none uses `include_str!`.
-
-| Test | What it pins | Why it cannot be observed headlessly |
-|---|---|
-| `alert_deep::pinned_source::the_unstyled_status_is_default` | `Alert::new` seeds `Color::Default` | Default and Accent differ only in the glyph/title colour: no quad, and no slot inside the title for a style probe. |
-| `alert_deep::pinned_source::every_status_draws_its_pinned_glyph` | Each status's icon path | `svg()` draws nothing on the test platform (no asset source), and sprites are not exposed. |
-| `alert_deep::pinned_source::the_paint_only_tokens_stay_pinned` | Title `font-medium`, muted description, `shadow-surface` | Text colour/weight have no slot to probe; shadows are not exposed. |
-| `buttons::toggle_button_press_rides_the_pinned_ramp` (one assertion) | A grouped member's instant `.active` swap to its hover fill | The pressing pointer also hovers it, and the hover-fade layer paints over the skin, so the active endpoint is not separable on the scene. |
-| `calendars_deep::calendar_unavailable_cells_ask_for_the_not_allowed_cursor` | `CursorStyle::OperationNotAllowed` on unavailable cells | The test platform keeps the requested cursor private. |
-| `close_button_deep::default_svg_uses_the_pinned_margins` | The glyph's `-mx-0.5 my-0.5` | Symmetric margins on a centred 16px child cancel, and the svg is not drawn. |
-| `component_themes::bare_textarea_and_input_group_suppress_theme_background_and_popover_arrow_matches_panel_bg` (two assertions) | `PopoverArrow` inherits `panel_bg` onto its `.text_color(color)` | Default arrow is an `svg()` sprite: no asset source and no sprite tint readback on headless GPUI (panel fill and mounted arrow bounds are observed). |
-| `focus_ring_overlay::{number_field_group_hands_its_ring_to_a_carrier, date_field_group_hands_its_ring_to_a_carrier, input_rings_both_spellings_as_an_overlay}` | Ringless field chrome plus a non-clipping ring carrier | Field rings have no offset, so they are the rasterised SVG band alone, which paints no quad. |
-| `font_seams::color_picker_readout_keeps_mono_and_accepts_a_family` | The hex readout's mono default and `font_family` | The readout is a bare text child with no caller slot, and the text system resolves every family to one font. |
-| `nav_deep::current_breadcrumb_publishes_accesskit_current_page_state` | `aria-current="page"` and disabled state on the last crumb | GPUI 0.3.0's `Window::debug_a11y_tree_json()` omits `aria_current` and `disabled`. |
-| `parts_pagination::active_page_publishes_accesskit_current_page_state` | `aria-current="page"` and disabled state on the active page | GPUI 0.3.0's `Window::debug_a11y_tree_json()` omits `aria_current` and `disabled`. |
-| `pickers_deep::picker_option_labels_never_add_a_virtual_row_ellipsis` | Fixed-height rows keep normal wrapping, no ellipsis | The label box has no selector or slot and glyph runs are not exposed (natural-height wrap is measured by `select_long_values_wrap_the_trigger_and_natural_option_row`). |
-| `pickers_deep::picker_trigger_chevrons_use_one_rotating_down_svg` | One down-chevron svg rotated by the shared helper | Svg not drawn; transforms not exposed (the indicator slot is measured by `picker_indicators_sit_in_the_pinned_absolute_end_slot`). |
-| `table_tabs_accordion::accordion_and_disclosure_indicators_use_the_down_chevron` | The down-chevron glyph path (`icons::CHEVRON_DOWN`) | Svg not drawn (the 250ms rotation is observed via `test_probe` in `accordion::tests` and `disclosure::tests`; panel motion is measured by `accordion_and_disclosure_panels_ease_open_and_closed`). |
-| `table_tabs_accordion::tabs_use_a_constrained_normal_whitespace_label_slot` | Tab labels wrap in a released-min-width slot | A constrained tab keeps its box whether the label wraps or overflows (verified: the box tests pass with `nowrap`), and the label slot has no selector. |
-| `tabs_deep::tabs_shadow_and_control_radius_are_wired_at_their_parts` | Indicator `shadow-surface`; the indicator's default radius call | Shadows are not exposed. The `.rounded(crate::util::control_radius(cx))` line is the `design_audit.py` fixture anchor and stays by design (audit-reader integrity). Tab accessible names are observed via `Window::debug_a11y_tree_json()` in `tabs_publish_their_labels_as_accesskit_tab_names`, and the pre-measurement fallback in `tabs_pre_measurement_fallback_paints_indicator_bg_and_defaults`. |
-| `text_fields::input_group_gates_chrome_and_forwards_the_seam` (one assertion) | InputGroup forwards `height` to the held field | The held field's box has no selector and its content centres in the group either way (the `padding_x` forward is measured). |
-
-The inventories and bans by design: `sx_ownership` (the part-scoped `sx`
-inventory, see `docs/agents/components.md`), `hover_overrides` and
-`theme_tokens` (token consumers scoped to their owning function, each with a
-negative fixture proving the scanner can fail), `cursor_token` (a crate-wide
-ban on calling GPUI's `cursor_pointer` directly),
-`color_field_blur::the_focus_out_listener_disarms_on_fire_so_every_frame_re_arms_fresh`
-(the active-window leg cannot be driven headlessly, where gpui blanks window
-focus events) and `i18n` (every `UiString` key resolved in its owning file).
+  `crates/herogpui-components/Cargo.toml` (supplying the headless platform,
+  `VisualTestContext`, and simulated input). `herogpui-components`'s
+  `test-support` feature enables the `a11y::observer` semantic snapshot
+  adapter for `herogpui::test` and `a11y` integration tests.
 
 `radius_builders::autocomplete_panel_override_does_not_reach_the_trigger_box`
 guards a defect the conversion found and 0.13 fixed: `Autocomplete::radius`

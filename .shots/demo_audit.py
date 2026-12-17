@@ -55,6 +55,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import api_audit  # noqa: E402  (reads the bundle and the sources on import)
 from design_audit import _balanced_block_end, mask_comments, mask_literals, strip_cfg_test
 import example_audit as ex  # noqa: E402
+import bundle
 from bundle import PINNED_RELEASE
 
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
@@ -81,15 +82,7 @@ WONT_DEMO_PROPS = {}
 # network path; `--pack` rewrites the archive after a deliberate refresh.
 DEMO_ARCHIVE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                             'heroui-demos-%s.tar.gz' % PINNED_RELEASE)
-if os.path.isfile(DEMO_ARCHIVE):
-    with open(DEMO_ARCHIVE, 'rb') as _archive:
-        _demo_digest = hashlib.sha256(_archive.read()).hexdigest()[:16]
-else:
-    _demo_digest = 'missing'
-PREVIEW_CACHE = os.path.join(
-    os.environ.get('TEMP', '/tmp'),
-    'heroui-demos-%s-%s' % (PINNED_RELEASE, _demo_digest),
-)
+PREVIEW_CACHE = bundle.cache_dir_for('heroui-demos', DEMO_ARCHIVE)
 FETCH_ATTEMPTS = 3
 _CACHE_MEMBER = re.compile(r'[0-9a-f]{64}\.txt\Z')
 
@@ -111,22 +104,19 @@ def preview_cache_path(url):
     return os.path.join(PREVIEW_CACHE, name)
 
 
+def _validate_demo_member(member):
+    rel = member.name.removeprefix('./')
+    if not member.isfile() or not _CACHE_MEMBER.fullmatch(rel):
+        raise RuntimeError('unexpected demo archive member: %s' % member.name)
+
+
 def demo_cache():
-    """Restore the vendored ComponentPreview sources. Returns whether they exist."""
-    if os.path.isdir(PREVIEW_CACHE) and any(
-            _CACHE_MEMBER.fullmatch(name) for name in os.listdir(PREVIEW_CACHE)):
-        return True
-    if not os.path.isfile(DEMO_ARCHIVE):
-        return False
-    os.makedirs(PREVIEW_CACHE, exist_ok=True)
-    with tarfile.open(DEMO_ARCHIVE, 'r:gz') as archive:
-        for member in archive.getmembers():
-            name = os.path.basename(member.name)
-            if not member.isfile() or not _CACHE_MEMBER.fullmatch(name):
-                raise RuntimeError('unexpected demo archive member: %s' % member.name)
-            member.name = name
-            archive.extract(member, PREVIEW_CACHE)
-    return True
+    """Restore the vendored ComponentPreview sources. Returns whether they are complete."""
+    return bundle.restore_cached_archive(
+        DEMO_ARCHIVE,
+        PREVIEW_CACHE,
+        validate_member=_validate_demo_member,
+    )
 
 
 def pack_demo_archive(paths=None):

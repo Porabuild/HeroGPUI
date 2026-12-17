@@ -434,19 +434,6 @@ WONT_PORT = {
     # and a hand-written separator table would be worse than not offering the
     # prop.
     'locale': 'no-intl-numbers',
-    # The year-picker heading `format` is `DateFormatterOptions`, i.e.
-    # `Intl.DateTimeFormatOptions`. Its two documented rows, `{month: 'short'}`
-    # and `{year: 'numeric'}`, are answerable now that the crate carries CLDR:
-    # `calendar.rs`'s `month_heading_for_locale` already asks `icu_datetime` for
-    # exactly that. The type is wider than its rows, and the rest is what blocks
-    # it -- `era` and a `calendar` identifier select a calendar *system*, and
-    # this port's `Date` is a plain proleptic-Gregorian triple with no era and
-    # no other system to switch to. Answering half an options object is the
-    # partial implementation this file exists to refuse; closing it means
-    # modelling non-Gregorian calendars, which is also what the four
-    # `International Calendars` examples in `example_audit.py` wait on.
-    'Calendar.format': 'gregorian-only-date',
-    'RangeCalendar.format': 'gregorian-only-date',
     # There is no browser to navigate or post to. `action` is the exception:
     # v3's type is `string | FormHTMLAttributes['action']`, and the function half
     # of that union -- the one handed the form data -- is `on_submit`, so it is
@@ -455,10 +442,8 @@ WONT_PORT = {
     'target': 'no-http', 'download': 'no-http', 'rel': 'no-http',
     # A hint for the browser's autofill, which there is none of here.
     'autoComplete': 'no-browser-autofill',
-    # ARIA roles have no accessibility layer to reach.
-    'role': 'no-a11y-attrs',
     # Browser-only input affordances.
- 'inputMode': 'no-soft-keyboard',
+    'inputMode': 'no-soft-keyboard',
    
 
     # Sub-component/table-parsing artefacts, not real props of ours.

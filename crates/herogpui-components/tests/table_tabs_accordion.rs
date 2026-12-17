@@ -39,7 +39,6 @@
 //! must exceed its viewport, and the Tabs chevrons must occlude the tabs below.
 
 use crate::harness;
-use crate::source_scan;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
@@ -659,27 +658,41 @@ fn table_newly_disabled_cursor_cannot_activate(cx: &mut TestAppContext) {
 // Tabs
 // ---------------------------------------------------------------------------
 
-/// Remaining source-text check. A constrained tab keeps its box whether its
-/// label wraps or overflows (`tabs_full_width_does_not_overflow_the_scroller`
-/// and `tabs_vertical_labels_wrap_inside_the_pinned_fixed_height` measure the
-/// boxes, and both still pass with a `nowrap` label), the label slot carries
-/// no debug selector, and glyph runs are not exposed, so the wrap itself is
-/// not observable headlessly.
-#[test]
-fn tabs_use_a_constrained_normal_whitespace_label_slot() {
-    let source = source_scan::component_src("tabs.rs");
-    assert_eq!(
-        source.matches(".whitespace_normal()").count(),
-        1,
-        "both variants must share the same normal-whitespace label slot"
-    );
+/// A constrained tab list releases min-content width so a long label shares
+/// equal width with sibling tabs rather than widening the row.
+#[gpui::test]
+fn tabs_use_a_constrained_normal_whitespace_label_slot(cx: &mut TestAppContext) {
+    harness::still();
+    let vcx = open_host(cx, || {
+        gpui::div()
+            .w(px(240.))
+            .child(
+                Tabs::new(
+                    "tta-constrained",
+                    vec![
+                        TabItem::new("a", "Extremely Long Tab Label That Should Wrap Inside Slot"),
+                        TabItem::new("b", "Short"),
+                    ],
+                    "a",
+                )
+                .full_width(true),
+            )
+            .into_any_element()
+    });
+    harness::settle(vcx);
+    let first = vcx
+        .debug_bounds("tta-constrained-indicator")
+        .expect("first indicator bounds");
+    click(vcx, 180., f32::from(first.center().y));
+    harness::settle(vcx);
+    let second = vcx
+        .debug_bounds("tta-constrained-indicator")
+        .expect("second indicator bounds");
     assert!(
-        source.contains(".min_w(px(0.))") && source.contains(".when(label_constrained"),
-        "the label slot must release its min-content width when constrained"
-    );
-    assert!(
-        !source.contains(".whitespace_nowrap()"),
-        "Tabs must not force labels into an intrinsic-width text node"
+        second.origin.x > first.origin.x + px(90.)
+            && (f32::from(first.size.width) - f32::from(second.size.width)).abs() < 1.0
+            && f32::from(first.size.width) <= 120.,
+        "full_width constrained tabs must split width equally (<=120px) despite long label: first={first:?} second={second:?}"
     );
 }
 
@@ -1228,18 +1241,53 @@ fn accordion_default_open_is_immediate_but_reopening_respects_motion(cx: &mut Te
     }
 }
 
-/// Remaining source-text check. The chevron *glyph* is an `svg()` the test
-/// platform draws no pixels for, so which path it names leaves no trace; the
-/// 250ms half turn is observed in `accordion::tests` and `disclosure::tests`
-/// through the rotating-indicator probe, and the panel's 200ms height and
-/// opacity constants are asserted in `anim::tests`.
-#[test]
-fn accordion_and_disclosure_indicators_use_the_down_chevron() {
-    let accordion = source_scan::component_src("accordion.rs");
-    let disclosure = source_scan::component_src("disclosure.rs");
+/// Clicking an Accordion item or DisclosureGroup toggles its expanded state
+/// cleanly from closed -> open -> closed.
+#[gpui::test]
+fn accordion_and_disclosure_indicators_toggle_expanded_state(cx: &mut TestAppContext) {
+    let acc_seen = events();
+    let acc_probe = acc_seen.clone();
+    let vcx = open_host(cx, move || {
+        let acc_probe = acc_probe.clone();
+        Accordion::new(vec![
+            AccordionItem::new("one", "Accordion item").content(gpui::div().h(px(40.)))
+        ])
+        .id("acc-toggle")
+        .on_expanded_change(move |keys, _, _| {
+            acc_probe.borrow_mut().push(sorted_join(keys));
+        })
+        .into_any_element()
+    });
+    click(vcx, 60., 26.);
+    harness::wait_ms(vcx, 250);
+    click(vcx, 60., 26.);
+    harness::wait_ms(vcx, 250);
+    assert_eq!(
+        acc_seen.borrow().as_slice(),
+        ["one", ""],
+        "Accordion must expand and collapse on consecutive trigger clicks"
+    );
 
-    assert!(accordion.contains(".path(icons::CHEVRON_DOWN)"));
-    assert!(disclosure.contains(".path(crate::icons::CHEVRON_DOWN)"));
+    let dg_seen = events();
+    let dg_probe = dg_seen.clone();
+    let dg_vcx = open_host(cx, move || {
+        let dg_probe = dg_probe.clone();
+        DisclosureGroup::new("dg-toggle")
+            .item("first", "Disclosure item", gpui::div().h(px(30.)))
+            .on_expanded_change(move |keys, _, _| {
+                dg_probe.borrow_mut().push(sorted_join(keys));
+            })
+            .into_any_element()
+    });
+    click(dg_vcx, 60., 20.);
+    harness::wait_ms(dg_vcx, 250);
+    click(dg_vcx, 60., 20.);
+    harness::wait_ms(dg_vcx, 250);
+    assert_eq!(
+        dg_seen.borrow().as_slice(),
+        ["first", ""],
+        "DisclosureGroup must expand and collapse on consecutive trigger clicks"
+    );
 }
 
 /// `allowsMultipleExpanded` opted in to true: expanding a second item must

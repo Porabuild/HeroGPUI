@@ -1004,7 +1004,7 @@ impl RenderOnce for Sidebar {
             })
             .child(menu)
             .child(footer);
-        util::apply_sx(root, &self.sx)
+        util::apply_sx(root, self.sx.as_deref())
     }
 }
 

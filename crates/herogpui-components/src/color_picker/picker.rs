@@ -1,6 +1,7 @@
 //! ColorPicker.
 
 use super::*;
+use crate::a11y::{ControlA11y as _, ControlState};
 
 // ColorPicker
 // ---------------------------------------------------------------------------
@@ -323,6 +324,11 @@ impl RenderOnce for ColorPicker {
             a11y::observe(el, cx, Some(&trigger_focus), |el| {
                 el.a11y_named(a11y::Role::Button, &trigger_name)
                     .a11y_expanded(is_open)
+                    .a11y_state(ControlState {
+                        disabled: self.is_disabled,
+                        popup: Some(gpui::accesskit::HasPopup::Dialog),
+                        ..ControlState::default()
+                    })
             })
         });
         let trigger = if self.is_disabled {
@@ -525,8 +531,7 @@ impl RenderOnce for ColorPicker {
                 );
             }
 
-            panel = panel.child(
-                div()
+            let readout = div()
                 .flex_shrink_0()
                 .text_size(px(12.))
                 // The text-xs readout must not inherit the host's leading.
@@ -538,8 +543,10 @@ impl RenderOnce for ColorPicker {
                         .unwrap_or_else(|| util::MONO_FONT.into()),
                 )
                 .text_color(colors.muted)
-                .child(self.value.to_hex()),
-            );
+                .child(self.value.to_hex());
+            #[cfg(test)]
+            let readout = crate::test_probe::observe_text_style("color-picker-hex", readout);
+            panel = panel.child(readout);
 
             px(248.)
         };
@@ -683,5 +690,33 @@ mod tests {
             ring_gap_state(&painted_quads(window), scale, bg, gap).is_none(),
             "blurred trigger focus ring must disappear once the 150ms tween settles"
         );
+    }
+
+    #[gpui::test]
+    fn hex_readout_uses_mono_token_and_accepts_font_family_override(cx: &mut gpui::TestAppContext) {
+        let hex = PickerColor::from_hex("#336699").expect("valid hex");
+        let (default_rendered, vcx) = render_in(cx, move |_, _| {
+            ColorPicker::new("cp-mono-probe", hex)
+                .is_open(true)
+                .into_any_element()
+        });
+        let muted = vcx.read(|cx| cx.colors().muted);
+        let mono_style = default_rendered.text_style("color-picker-hex");
+        assert_eq!(mono_style.font_family.as_ref(), util::MONO_FONT);
+        assert_eq!(mono_style.font_size, gpui::AbsoluteLength::Pixels(px(12.)));
+        assert_eq!(
+            mono_style.line_height,
+            gpui::DefiniteLength::Absolute(gpui::AbsoluteLength::Pixels(px(16.)))
+        );
+        assert!(crate::test_probe::same_hsla(mono_style.color, muted));
+
+        let custom_rendered = crate::test_probe::render(cx, move |_, _| {
+            ColorPicker::new("cp-custom-probe", hex)
+                .font_family("Custom Family")
+                .is_open(true)
+                .into_any_element()
+        });
+        let custom_style = custom_rendered.text_style("color-picker-hex");
+        assert_eq!(custom_style.font_family.as_ref(), "Custom Family");
     }
 }

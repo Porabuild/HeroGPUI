@@ -466,3 +466,49 @@ fn two_color_pickers_open_independently(cx: &mut TestAppContext) {
         "the right picker must hold its own open flag, not the left one's"
     );
 }
+
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
+#[gpui::test]
+fn picker_triggers_report_expected_has_popup(cx: &mut TestAppContext) {
+    use gpui::accesskit::HasPopup;
+    use herogpui_components::a11y::{observer, Role};
+    use herogpui_components::{Autocomplete, DateRangePicker, DateRangeState, PickerItem};
+
+    harness::still();
+    let auto_state = cx.new(|cx| InputState::new(cx));
+    let dp_state = cx.new(|cx| CalendarState::new(cx));
+    let drp_state = cx.new(|cx| DateRangeState::new(cx));
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .gap(px(8.))
+            .child(
+                Autocomplete::new(auto_state.clone(), vec![PickerItem::new("rust", "Rust")])
+                    .label("Language"),
+            )
+            .child(DatePicker::new(dp_state.clone()).label("Start"))
+            .child(DateRangePicker::new(drp_state.clone()).label("Trip"))
+            .child(ColorPicker::new("pick-color", PickerColor::default()).label("Brand color"))
+            .into_any_element()
+    });
+    let nodes = cx.update(observer::snapshot_window);
+    let auto_btn = nodes
+        .iter()
+        .find(|c| c.node.role() == Role::Button && c.node.label() == Some("Language"))
+        .expect("Autocomplete trigger");
+    assert_eq!(auto_btn.node.has_popup(), Some(HasPopup::Listbox));
+
+    let color_btn = nodes
+        .iter()
+        .find(|c| c.node.role() == Role::Button && c.node.label() == Some("Brand color"))
+        .expect("ColorPicker trigger");
+    assert_eq!(color_btn.node.has_popup(), Some(HasPopup::Dialog));
+
+    let calendar_triggers: Vec<_> = nodes
+        .iter()
+        .filter(|c| c.node.role() == Role::Button && c.node.has_popup() == Some(HasPopup::Dialog))
+        .collect();
+    // DatePicker + DateRangePicker + ColorPicker all expose HasPopup::Dialog.
+    assert_eq!(calendar_triggers.len(), 3);
+}

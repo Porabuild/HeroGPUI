@@ -173,7 +173,10 @@ test("chromeCandidates honors Windows conventions regardless of the host", () =>
     "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
     "C:\\Users\\u\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe",
   ]);
-  assert.equal(resolveChrome({ env: { Path: "C:\\tools" }, platform: "win32", exists }), "C:\\tools\\chrome.exe");
+  assert.equal(
+    resolveChrome({ env: { Path: "C:\\tools" }, platform: "win32", exists }),
+    "C:\\tools\\chrome.exe",
+  );
 });
 
 test("resolveChrome returns the first existing candidate or null", () => {

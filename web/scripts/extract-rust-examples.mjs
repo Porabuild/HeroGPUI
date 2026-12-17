@@ -793,9 +793,7 @@ const KEYED_CONSTRUCTOR =
 
 export function humanizeGalleryIds(code, pageSlug) {
   const edits = namedCalls(code, new Set(["id", "new"]))
-    .filter(
-      (call) => call.name !== "new" || !KEYED_CONSTRUCTOR.test(code.slice(0, call.start)),
-    )
+    .filter((call) => call.name !== "new" || !KEYED_CONSTRUCTOR.test(code.slice(0, call.start)))
     .map((call) => callArgs(code, call)[0])
     .filter(Boolean)
     .map((arg) => {

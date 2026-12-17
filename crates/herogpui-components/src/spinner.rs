@@ -221,12 +221,12 @@ impl RenderOnce for Spinner {
                     .path(icons::SPINNER)
                     .text_color(color);
                 if ActiveTheme::reduce_motion(cx) {
-                    crate::util::apply_sx(spinner, &self.sx).into_any_element()
+                    crate::util::apply_sx(spinner, self.sx.as_deref()).into_any_element()
                 } else {
                     // `with_animation` hands back an `AnimationElement`, which has no
                     // style of its own to refine, so the slot lands on the svg the
                     // rotation wraps.
-                    crate::util::apply_sx(spinner, &self.sx)
+                    crate::util::apply_sx(spinner, self.sx.as_deref())
                         .with_animation(
                             self.id.clone(),
                             Animation::new(Duration::from_millis(self.duration_ms)).repeat(),
@@ -268,7 +268,7 @@ impl RenderOnce for Spinner {
                     .child(spinning);
                 // The slot lands on the spinner-owned container, the same
                 // "box around the glyph" the arc's svg occupies.
-                crate::util::apply_sx(container, &self.sx).into_any_element()
+                crate::util::apply_sx(container, self.sx.as_deref()).into_any_element()
             }
         };
 

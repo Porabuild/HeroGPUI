@@ -17,11 +17,8 @@
 
 use crate::harness;
 
-use crate::source_scan;
-
 use gpui::{prelude::*, px, TestAppContext, VisualTestContext};
 use herogpui_components::{ColorChannel, ColorField, InputState, PickerColor, ValidationBehavior};
-use source_scan::{component_src, scope_contains};
 
 use harness::{click, events, open_host, press};
 
@@ -441,55 +438,61 @@ fn revert_without_the_hook_and_a_click_blur(cx: &mut TestAppContext) {
     );
 }
 
-/// The active-window leg cannot be driven on the headless platform — gpui
-/// blanks its focus events there — so its wiring is pinned in source, the way
-/// `tabs_deep.rs` pins paint-only contracts. The `on_focus_out` listener must
-/// clear its subscription slot when it fires and be re-armed every frame,
-/// because the revert closure captures that frame's committed value: a
-/// listener left armed across keystrokes restores the seed a real window has
-/// already typed past.
-#[test]
-fn the_focus_out_listener_disarms_on_fire_so_every_frame_re_arms_fresh() {
-    let source = component_src("color_picker/field.rs");
-    // No armed-once gate may sit in front of the registration: every render
-    // must rebuild the listener with a fresh revert.
-    assert!(
-        !source.contains("let armed ="),
-        "the blur listener must re-arm every frame; an armed-once gate pins \
-         the first render's committed value onto every later blur"
-    );
-    // The listener is a one-shot: it downgrades the subscription slot and
-    // clears it on fire, between its registration and the store.
-    let listener_at = source
-        .find("window.on_focus_out(&blur_focus")
-        .expect("the enabled path must arm an on_focus_out listener");
-    let stored_at = source[listener_at..]
-        .find("*slot = Some(listener)")
-        .expect("the listener must be stored in the subscription slot");
-    let arming = &source[listener_at..listener_at + stored_at];
-    assert!(
-        arming.contains("disarmer.upgrade()") && arming.contains("*slot = None"),
-        "the on_focus_out listener must clear the subscription slot when it \
-         fires, so the next frame re-arms with a fresh committed value"
-    );
-    // The disarmer must be this slot's own weak handle, not another state's.
-    scope_contains(
-        &source,
-        "window.on_focus_out(&blur_focus",
-        "blur_subscription.downgrade()",
-    )
-    .unwrap_or_else(|err| panic!("{err}"));
-    // The render-time leg defers the revert out of render, so the InputState
-    // mutation and the caller's hook run the way the event leg runs them.
-    let leg_at = source
-        .find("The inactive-window leg")
-        .expect("the inactive-window leg must keep its comment");
-    let disabled_at = source[leg_at..]
-        .find("} else if blur_subscription.read(cx).is_some()")
-        .expect("the disabled-path disarm must follow the enabled path");
-    assert!(
-        source[leg_at..leg_at + disabled_at].contains("window.defer(cx"),
-        "the render-time leg must defer the revert out of render"
+/// After committing a new hex color, blurring with invalid text reverts to the
+/// *latest* committed value rather than stalling on the initial render's seed.
+#[gpui::test]
+fn the_focus_out_listener_disarms_on_fire_so_every_frame_re_arms_fresh(cx: &mut TestAppContext) {
+    let initial = PickerColor::from_hex("#FF0000").expect("red");
+    let green = PickerColor::from_hex("#00FF00").expect("green");
+    let committed = std::rc::Rc::new(std::cell::Cell::new(initial));
+    let committed_view = committed.clone();
+    let state = cx.new(|cx| InputState::with_value(cx, "#FF0000"));
+    let state_for_view = state.clone();
+    let sibling = cx.new(|cx| InputState::with_value(cx, "#00FF00"));
+    let sibling_for_view = sibling;
+    let cx = open_host(cx, move || {
+        let committed_cb = committed_view.clone();
+        gpui::div()
+            .flex()
+            .flex_col()
+            .gap(px(20.))
+            .child(
+                ColorField::new("blur-rearm", committed_view.get())
+                    .on_change(move |next, _, _| {
+                        if let Some(color) = *next {
+                            committed_cb.set(color);
+                        }
+                    })
+                    .state(state_for_view.clone()),
+            )
+            .child(
+                ColorField::new("blur-rearm-target", green)
+                    .default_value(green)
+                    .state(sibling_for_view.clone()),
+            )
+            .into_any_element()
+    });
+
+    // Commit a new valid color on frame 1+.
+    click(cx, 60., 18.);
+    press(cx, "ctrl-a");
+    cx.simulate_input("#112233");
+    flush_frame(cx);
+    assert_eq!(committed.get().to_hex(), "#112233");
+
+    // Type invalid text and blur via pointer to the sibling field: must revert
+    // to `#112233`, not the stale `#FF0000` initial seed.
+    press(cx, "ctrl-a");
+    cx.simulate_input("zz");
+    flush_frame(cx);
+    assert_eq!(text(cx, &state), "zz");
+
+    click(cx, 60., 74.);
+    flush_frame(cx);
+    assert_eq!(
+        text(cx, &state),
+        "#112233",
+        "blur revert must track the latest committed color across frames"
     );
 }
 

@@ -17,15 +17,7 @@ use crate::a11y::{self, A11y as _};
 // ToggleButton
 // ---------------------------------------------------------------------------
 
-/// Visual variant of a toggle button.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum ToggleVariant {
-    /// Filled when unselected (the default).
-    #[default]
-    Default,
-    /// Transparent when unselected.
-    Ghost,
-}
+pub use herogpui_core::ToggleVariant;
 
 #[derive(Clone, Default)]
 struct ToggleGroupFocusState {
@@ -51,6 +43,7 @@ pub struct ToggleButton {
     /// included, and drawn in place of the label.
     content: Option<std::sync::Arc<dyn Fn(crate::util::InteractiveState) -> AnyElement + 'static>>,
     variant: ToggleVariant,
+    variant_explicit: bool,
     size: Size,
     /// Whether the child explicitly set `size`. HeroUI's group context only
     /// supplies a size when the child did not override it.
@@ -88,6 +81,7 @@ pub struct ToggleButton {
     on_change: Option<std::sync::Arc<dyn Fn(&bool, &mut Window, &mut App) + 'static>>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
+    recipes: Vec<SharedString>,
 }
 
 impl ToggleButton {
@@ -114,6 +108,7 @@ impl ToggleButton {
             label: None,
             aria_label: None,
             variant: ToggleVariant::Default,
+            variant_explicit: false,
             size: Size::Md,
             size_explicit: false,
             is_selected: None,
@@ -131,6 +126,7 @@ impl ToggleButton {
             sx: None,
             hover_bg: None,
             radius: None,
+            recipes: Vec::new(),
         }
     }
 
@@ -162,6 +158,14 @@ impl ToggleButton {
     /// Sets the variant.
     pub fn variant(mut self, v: ToggleVariant) -> Self {
         self.variant = v;
+        self.variant_explicit = true;
+        self
+    }
+
+    /// Named theme overlay from [`herogpui_theme::ComponentThemes::toggle_button`].
+    /// Stackable; a missing name adds no override.
+    pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
+        self.recipes.push(name.into());
         self
     }
 
@@ -196,6 +200,15 @@ impl ToggleButton {
     /// size and the active theme chose, so they win.
     pub fn sx(mut self, style: impl FnOnce(gpui::Div) -> gpui::Div) -> Self {
         crate::util::refine_sx(&mut self.sx, style);
+        self
+    }
+
+    fn group_recipes(mut self, group: &[SharedString]) -> Self {
+        if !group.is_empty() {
+            let mut combined = group.to_vec();
+            combined.append(&mut self.recipes);
+            self.recipes = combined;
+        }
         self
     }
 
@@ -332,16 +345,45 @@ impl RenderOnce for ToggleButton {
             window,
             cx,
         ));
+        let toggle_theme = cx
+            .theme()
+            .components
+            .toggle_button
+            .resolve_named("toggle_button", &self.recipes);
+        if !self.variant_explicit {
+            if let Some(variant) = toggle_theme.variant {
+                self.variant = variant;
+            }
+        }
+        if !self.size_explicit {
+            if let Some(size) = toggle_theme.size {
+                self.size = size;
+            }
+        }
         let colors = cx.colors().clone();
         let sem = colors.accent;
         let disabled_opacity = cx.layout().disabled_opacity;
+        self.radius = self.radius.or(toggle_theme.radius);
         let radius = self
             .radius
             .unwrap_or_else(|| crate::util::control_radius(cx));
         let is_grouped = self.group_edge.is_some();
 
-        let sx_background = crate::util::sx_background(&self.sx);
-        let sx_corners = crate::util::sx_radius(&self.sx);
+        let theme_bg = toggle_theme.background.map(|c| c.resolve(&colors));
+        let theme_fg = toggle_theme.foreground.map(|c| c.resolve(&colors));
+        let theme_hover_bg = toggle_theme.hover_bg.map(|c| c.resolve(&colors));
+        let theme_hover_fg = toggle_theme.hover_foreground.map(|c| c.resolve(&colors));
+        let theme_selected_bg = toggle_theme.selected_bg.map(|c| c.resolve(&colors));
+        let theme_selected_fg = toggle_theme.selected_foreground.map(|c| c.resolve(&colors));
+        if self.hover_bg.is_none() {
+            self.hover_bg = theme_hover_bg;
+        }
+        let sx_background = crate::util::sx_background(self.sx.as_deref()).or(if is_selected {
+            theme_selected_bg
+        } else {
+            theme_bg
+        });
+        let sx_corners = crate::util::sx_radius(self.sx.as_deref());
         let fade = (!self.is_disabled)
             .then(|| {
                 let idle = if is_selected {
@@ -351,6 +393,11 @@ impl RenderOnce for ToggleButton {
                         ToggleVariant::Default => colors.default.color,
                         ToggleVariant::Ghost => gpui::transparent_black(),
                     }
+                };
+                let idle = if is_selected {
+                    theme_selected_bg.unwrap_or(idle)
+                } else {
+                    theme_bg.unwrap_or(idle)
                 };
                 let hover = if is_selected {
                     colors.accent.soft_hover()
@@ -369,6 +416,7 @@ impl RenderOnce for ToggleButton {
         // `role = 'radio'`, `aria-checked`, and `delete aria-pressed`.
         let single = self.group_single_selection;
         let name = a11y::Name::maybe(self.aria_label.clone().or(self.label.clone()));
+        let (_, resting_hovered) = interaction.as_ref().map_or_default(|slot| *slot.read(cx));
         let mut el = div()
             .id(self.id.clone())
             .flex()
@@ -376,16 +424,24 @@ impl RenderOnce for ToggleButton {
             .justify_center()
             // `.toggle-button` is not `overflow-hidden` -- `Button`, whose box
             // this one mirrors, is not either. The clip that used to be here
-            // only kept the hover fade's fill inside the rounded box on the
-            // patched renderer; the fill carries the same `group_radius_any`
-            // corners as the box now, and dropping the clip is what lets the
-            // focus ring below be the overlay, which hangs outside the box.
+            // only kept the hover fade's fill inside the rounded box now,
+            // and dropping the clip is what lets the focus ring below be the
+            // overlay, which hangs outside the box.
             .whitespace_nowrap()
             .flex_shrink_0()
             .font_weight(gpui::FontWeight::MEDIUM)
             .when(is_selected, |e| {
                 let e = if fade.is_none() { e.bg(sem.soft()) } else { e };
                 e.text_color(sem.soft_foreground(colors.foreground))
+                    .when(fade.is_none(), |e| e.when_some(theme_selected_bg, |e, bg| e.bg(bg)))
+                    .when_some(
+                        if resting_hovered && !self.is_disabled {
+                            theme_hover_fg.or(theme_selected_fg)
+                        } else {
+                            theme_selected_fg
+                        },
+                        |e, fg| e.text_color(fg),
+                    )
             })
             .when(!is_selected, |e| match self.variant {
                 ToggleVariant::Default => {
@@ -395,14 +451,27 @@ impl RenderOnce for ToggleButton {
                         e
                     };
                     e.text_color(colors.foreground)
+                        .when(fade.is_none(), |e| e.when_some(theme_bg, |e, bg| e.bg(bg)))
+                        .when_some(
+                            if resting_hovered && !self.is_disabled {
+                                theme_hover_fg.or(theme_fg)
+                            } else {
+                                theme_fg
+                            },
+                            |e, fg| e.text_color(fg),
+                        )
                 }
                 ToggleVariant::Ghost => {
-                    let e = if fade.is_none() {
-                        e.bg(gpui::transparent_black())
+                    let bg = theme_bg.unwrap_or_else(gpui::transparent_black);
+                    let fg = if resting_hovered && !self.is_disabled {
+                        theme_hover_fg
+                            .or(theme_fg)
+                            .unwrap_or(colors.default.foreground)
                     } else {
-                        e
+                        theme_fg.unwrap_or(colors.default.foreground)
                     };
-                    e.text_color(colors.default.foreground)
+                    let e = if fade.is_none() { e.bg(bg) } else { e };
+                    e.text_color(fg)
                 }
             });
 
@@ -416,21 +485,35 @@ impl RenderOnce for ToggleButton {
             Size::Md => (px(36.), px(16.), px(8.), crate::anim::PRESSED_SCALE),
             Size::Lg => (px(40.), px(16.), px(8.), crate::anim::PRESSED_SCALE_FIRM),
         };
-        let height = crate::util::responsive_control_size(height, window);
+        let height = toggle_theme
+            .height
+            .unwrap_or_else(|| crate::util::responsive_control_size(height, window));
+        let pad_x = toggle_theme.padding_x.unwrap_or(pad_x);
+        let gap = toggle_theme.gap.unwrap_or(gap);
         let (text, line) = match self.size {
             Size::Sm | Size::Md => (px(14.), px(20.)),
             Size::Lg => (px(16.), px(24.)),
         };
+        let text = toggle_theme.text_size.unwrap_or(text);
+        let line = toggle_theme
+            .line_height
+            .or_else(|| toggle_theme.text_size.and_then(crate::util::leading_for))
+            .unwrap_or(line);
         el = el.h(height).text_size(text).line_height(line);
         el = if self.is_icon_only {
             if self.fill_group_slot {
                 el.w_full()
             } else {
-                el.w(height)
+                el.w(toggle_theme.width.unwrap_or(height))
             }
         } else {
-            el.px(pad_x).gap(gap)
+            el.px(pad_x)
+                .gap(gap)
+                .when_some(toggle_theme.width, |e, w| e.w(w))
         };
+        if let Some(min_w) = toggle_theme.min_width {
+            el = el.min_w(min_w);
+        }
 
         el = crate::button::group_radius_any(el, self.group_edge, radius);
         el = crate::util::round_sx_corners(el, &sx_corners);
@@ -473,8 +556,14 @@ impl RenderOnce for ToggleButton {
             );
         }
 
+        let theme_opacity = toggle_theme
+            .opacity
+            .filter(|v| v.is_finite())
+            .map(|v| v.clamp(0.0, 1.0));
         if self.is_disabled {
-            el = el.opacity(disabled_opacity);
+            el = el.opacity(disabled_opacity * theme_opacity.unwrap_or(1.0));
+        } else if let Some(opacity) = theme_opacity {
+            el = el.opacity(opacity);
         }
 
         if let Some(render) = self.content.clone() {
@@ -513,7 +602,7 @@ impl RenderOnce for ToggleButton {
         let icon_color = el.style().text.color.unwrap_or(colors.foreground);
         crate::button::style_button_icons(&mut self.children, self.size, icon_color, window);
         el = el.children(self.children);
-        let sx_size = crate::util::sx_pixel_size(&self.sx);
+        let sx_size = crate::util::sx_pixel_size(self.sx.as_deref());
         // The press wrap (or the disabled dimming, which must cover the label
         // above the skin too) comes after every visual child: children added
         // after `pressed` land on the slot and fight the skin for width.
@@ -681,6 +770,7 @@ pub struct ToggleButtonGroup {
     on_change: Option<std::sync::Arc<dyn Fn(&[SharedString], &mut Window, &mut App) + 'static>>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
+    recipes: Vec<SharedString>,
 }
 
 impl ToggleButtonGroup {
@@ -729,6 +819,7 @@ impl ToggleButtonGroup {
             children: Vec::new(),
             on_change: None,
             sx: None,
+            recipes: Vec::new(),
         }
     }
 
@@ -741,6 +832,13 @@ impl ToggleButtonGroup {
     /// `size` — inherited by children that do not set their own size.
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
+        self
+    }
+
+    /// Named theme overlay from [`herogpui_theme::ComponentThemes::toggle_button`]
+    /// forwarded to every button in the group before its own recipes.
+    pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
+        self.recipes.push(name.into());
         self
     }
 
@@ -877,6 +975,7 @@ impl RenderOnce for ToggleButtonGroup {
                     .group_selection_mode(mode)
                     .group_disabled(self.is_disabled)
                     .group_size(self.size)
+                    .group_recipes(&self.recipes)
             })
             .collect::<Vec<_>>();
         let members = children
@@ -1089,7 +1188,7 @@ impl RenderOnce for ToggleButtonGroup {
             row = row.child(slot);
         }
 
-        row = crate::util::apply_sx(row, &self.sx);
+        row = crate::util::apply_sx(row, self.sx.as_deref());
         row
     }
 }

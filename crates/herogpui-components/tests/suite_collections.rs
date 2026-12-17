@@ -2,8 +2,6 @@
 
 #[path = "harness/mod.rs"]
 mod harness;
-#[path = "source_scan/mod.rs"]
-mod source_scan;
 
 #[path = "collection_contracts.rs"]
 mod collection_contracts;

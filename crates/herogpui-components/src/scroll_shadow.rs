@@ -385,7 +385,7 @@ impl RenderOnce for ScrollShadow {
             if let Some(bar) = bar {
                 root = root.child(bar);
             }
-            return crate::util::apply_sx(root, &self.sx).into_any_element();
+            return crate::util::apply_sx(root, self.sx.as_deref()).into_any_element();
         }
 
         // The scroll handle is populated by the preceding child's prepaint.
@@ -401,7 +401,7 @@ impl RenderOnce for ScrollShadow {
         } else {
             px(10.)
         };
-        let corners = crate::util::sx_radius(&self.sx);
+        let corners = crate::util::sx_radius(self.sx.as_deref());
         let max_before_layout = scroll.max_offset();
         let fades = canvas(
             move |_, window, cx| {
@@ -487,7 +487,7 @@ impl RenderOnce for ScrollShadow {
             .child(scroller)
             .child(fades)
             .when_some(bar, |el, bar| el.child(bar));
-        crate::util::apply_sx(root, &self.sx).into_any_element()
+        crate::util::apply_sx(root, self.sx.as_deref()).into_any_element()
     }
 }
 

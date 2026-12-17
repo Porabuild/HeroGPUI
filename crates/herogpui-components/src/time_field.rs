@@ -1892,7 +1892,7 @@ impl RenderOnce for TimeField {
             root = root.child(crate::field::Description::new(description));
         }
 
-        root = util::apply_sx(root, &self.sx);
+        root = util::apply_sx(root, self.sx.as_deref());
         root.into_any_element()
     }
 }

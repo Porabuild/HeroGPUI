@@ -933,3 +933,16 @@ pub fn seen_style(sink: &StyleSink, what: &str) -> gpui::TextStyle {
         .clone()
         .unwrap_or_else(|| panic!("{what}: the style probe was never laid out"))
 }
+
+/// First semantic control in `nodes` matching `(role, label)`.
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
+pub fn find_semantic<'a>(
+    nodes: &'a [herogpui_components::a11y::observer::PaintedControl],
+    role: herogpui_components::a11y::Role,
+    label: &str,
+) -> &'a herogpui_components::a11y::observer::PaintedControl {
+    nodes
+        .iter()
+        .find(|c| c.node.role() == role && c.node.label() == Some(label))
+        .unwrap_or_else(|| panic!("missing ({role:?}, {label:?})"))
+}

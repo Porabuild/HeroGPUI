@@ -439,6 +439,10 @@ impl Gallery {
         h::Time::new(now.hour() as u32, now.minute() as u32).with_second(now.second() as u32)
     }
 
+    pub fn demo_today(&self, cx: &App) -> h::Date {
+        crate::control::gallery_today(cx)
+    }
+
     /// The time state for one demo, created on first use.
     pub fn demo_time(&mut self, key: &'static str, cx: &mut App) -> Entity<h::TimeState> {
         if let Some(state) = self.demo_time.get(key) {
@@ -469,7 +473,15 @@ impl Gallery {
         if let Some(state) = self.demo_calendar.get(key) {
             return state.clone();
         }
-        let state = cx.new(|cx| h::CalendarState::new(cx));
+        let t = self.demo_today(cx);
+        let state = cx.new(|_| h::CalendarState {
+            view_year: t.year,
+            view_month: t.month,
+            view_day: t.day,
+            selected: None,
+            selected_dates: Vec::new(),
+            user_navigated: false,
+        });
         self.demo_calendar.insert(key, state.clone());
         state
     }
@@ -479,7 +491,16 @@ impl Gallery {
         if let Some(state) = self.demo_range.get(key) {
             return state.clone();
         }
-        let state = cx.new(|cx| h::DateRangeState::new(cx));
+        let t = self.demo_today(cx);
+        let state = cx.new(|_| h::DateRangeState {
+            view_year: t.year,
+            view_month: t.month,
+            view_day: t.day,
+            start: None,
+            end: None,
+            hovered: None,
+            user_navigated: false,
+        });
         self.demo_range.insert(key, state.clone());
         state
     }

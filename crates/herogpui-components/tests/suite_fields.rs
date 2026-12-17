@@ -2,8 +2,6 @@
 
 #[path = "harness/mod.rs"]
 mod harness;
-#[path = "source_scan/mod.rs"]
-mod source_scan;
 
 #[path = "autocomplete_hover_deep.rs"]
 mod autocomplete_hover_deep;

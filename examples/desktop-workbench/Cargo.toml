@@ -1,0 +1,19 @@
+[package]
+name = "herogpui-example-desktop-workbench"
+description = "HeroGPUI example: desktop-workbench"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+herogpui = { workspace = true, features = ["serde"] }
+
+[dev-dependencies]
+gpui.workspace = true
+herogpui = { workspace = true, features = ["serde", "test-support"] }
+
+[lints]
+workspace = true

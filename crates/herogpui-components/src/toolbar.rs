@@ -480,7 +480,7 @@ impl RenderOnce for Toolbar {
             ToolbarChild::Sized(build) => build(size),
         }));
         let el = if self.full_width { el.w_full() } else { el };
-        let el = crate::util::apply_sx(el, &self.sx);
+        let el = crate::util::apply_sx(el, self.sx.as_deref());
 
         // Stated after the layout chain, not inside it: `.shots/design_audit.py`
         // reads this toolbar's padding and gap out of the builder chain with

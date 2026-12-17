@@ -16,11 +16,13 @@
 //! at the bottom of this file.
 
 use crate::harness;
-use crate::source_scan;
 
 use gpui::{prelude::*, px, AnyElement, TestAppContext};
 use harness::{open_host, painted, press, settle, still, Painted};
-use herogpui_components::{Checkbox, Switch, ToggleButton};
+use herogpui_components::{
+    Checkbox, DateField, Input, InputState, NumberField, NumberState, Switch, TextArea,
+    ToggleButton,
+};
 use herogpui_theme::ActiveTheme;
 
 /// Renders `build()` 24px in, optionally Tabs into it, and returns the scene
@@ -117,65 +119,92 @@ fn checkbox_rings_without_a_clip(cx: &mut TestAppContext) {
 }
 
 // ---------------------------------------------------------------------------
-// Remaining source-text checks: the field family's ring is the SVG band
-// alone (no offset gap quad), so nothing on the painted scene shows it.
+// Field-family focus rings: captured from paint-time ring overlays so both
+// inline overlays (single-line Input) and non-clipping carrier overlays
+// (NumberField, DateField, multiline Input) are verified without clipping or
+// duplicate rings across ramp + settled states.
 // ---------------------------------------------------------------------------
 
-/// The implementation half of a component source, without its `#[cfg(test)]`
-/// module, so a string an assertion looks for cannot be satisfied by a test.
-fn implementation(file: &str) -> String {
-    source_scan::component_src(file)
-        .split("#[cfg(test)]")
-        .next()
-        .expect("the implementation section is always present")
-        .to_owned()
+fn assert_field_focus_ring_unclipped(
+    cx: &mut TestAppContext,
+    name: &str,
+    build: impl Fn() -> AnyElement + 'static,
+) {
+    use herogpui_components::__private::capture_painted_focus_rings;
+
+    let vcx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .items_start()
+            .p(px(24.))
+            .child(build())
+            .into_any_element()
+    });
+    settle(vcx);
+    let before = vcx.update(capture_painted_focus_rings);
+    assert!(
+        before.is_empty(),
+        "{name}: must paint 0 focus rings before focus, got {before:?}"
+    );
+
+    press(vcx, "tab");
+    harness::wait_ms(vcx, 30);
+    let early = vcx.update(capture_painted_focus_rings);
+    assert_eq!(
+        early.len(),
+        1,
+        "{name}: focused control must paint exactly 1 ring on initial focus frame, got {early:?}"
+    );
+    assert!(
+        early[0].content_mask.contains(&early[0].bounds.origin)
+            && early[0].content_mask.right() >= early[0].bounds.right()
+            && early[0].content_mask.bottom() >= early[0].bounds.bottom(),
+        "{name}: early focus ring must not be clipped by overflow_hidden: {:?}",
+        early[0]
+    );
+
+    harness::wait_ms(vcx, 220);
+    settle(vcx);
+    let settled = vcx.update(capture_painted_focus_rings);
+    assert_eq!(
+        settled.len(),
+        1,
+        "{name}: settled focused control must paint exactly 1 ring (no duplicate ramp + settled rings), got {settled:?}"
+    );
+    assert!(
+        settled[0].content_mask.contains(&settled[0].bounds.origin)
+            && settled[0].content_mask.right() >= settled[0].bounds.right()
+            && settled[0].content_mask.bottom() >= settled[0].bounds.bottom(),
+        "{name}: settled focus ring must not be clipped by overflow_hidden: {:?}",
+        settled[0]
+    );
 }
 
-#[test]
-fn number_field_group_hands_its_ring_to_a_carrier() {
-    let source = implementation("number_field.rs");
-    assert!(
-        source.contains("crate::util::apply_field_chrome_ringless("),
-        "the clipping group must take the chrome without a ring"
-    );
-    assert!(
-        source.contains("crate::util::field_ring_carrier("),
-        "the ring must hang on the non-clipping carrier outside the clip"
-    );
-    assert!(
-        source.contains("if ramp_owns_ring {"),
-        "past its first flip the chrome ramp owns the ring; the carrier must \
-         stand down so the group never draws two"
-    );
+#[gpui::test]
+fn number_field_group_hands_its_ring_to_a_carrier(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| NumberState::new(cx, 12.));
+    assert_field_focus_ring_unclipped(cx, "NumberField", move || {
+        NumberField::new(state.clone()).into_any_element()
+    });
 }
 
-#[test]
-fn date_field_group_hands_its_ring_to_a_carrier() {
-    let source = implementation("date_picker/field.rs");
-    assert!(
-        source.contains("crate::util::apply_field_chrome_ringless("),
-        "the clipping `.date-input-group` must take the chrome without a ring"
-    );
-    assert!(
-        source.contains("crate::util::field_ring_carrier("),
-        "the ring must hang on the non-clipping carrier outside the clip"
-    );
+#[gpui::test]
+fn date_field_group_hands_its_ring_to_a_carrier(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| InputState::with_value(cx, "2025-12-25"));
+    assert_field_focus_ring_unclipped(cx, "DateField", move || {
+        DateField::new(state.clone()).into_any_element()
+    });
 }
 
-#[test]
-fn input_rings_both_spellings_as_an_overlay() {
-    let source = implementation("input.rs");
-    assert!(
-        source.contains("crate::util::apply_field_chrome_ringless("),
-        "both Input spellings must take the chrome without an inline ring"
-    );
-    assert!(
-        source.contains("crate::util::with_field_ring_overlay(field, ring, radius, cx)"),
-        "the single-line field does not clip, so it hosts the overlay itself"
-    );
-    assert!(
-        source.contains("crate::util::field_ring_carrier(field_element, ring, radius, cx)"),
-        "the multi-line field clips its wrapped text, so its ring rides the \
-         non-clipping carrier"
-    );
+#[gpui::test]
+fn input_rings_both_spellings_as_an_overlay(cx: &mut TestAppContext) {
+    let single = cx.new(|cx| InputState::new(cx));
+    assert_field_focus_ring_unclipped(cx, "Input single-line", move || {
+        Input::new(single.clone()).into_any_element()
+    });
+
+    let multi = cx.new(|cx| InputState::new(cx));
+    assert_field_focus_ring_unclipped(cx, "Input multiline", move || {
+        TextArea::new(multi.clone()).into_any_element()
+    });
 }

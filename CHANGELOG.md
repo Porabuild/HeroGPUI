@@ -8,9 +8,27 @@ version covers `herogpui`, `herogpui-core`, `herogpui-theme`,
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-17
+
+Upgrading from 0.16: see the
+[migration guide](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.17.md)
+for each breaking or additive change, with before/after code.
+
+### Added
+
+- Serializable component recipes (`ThemeDocument::components`, `ComponentThemesDocument`, `ThemeDocument::from_theme`, `ThemeSerializeError`, and `ThemeBuilder::refine_components`) across all 19 `ComponentThemes` style documents (`serde` feature).
+- Newly supported HeroUI v3.2.7 props and native AccessKit semantics: `Modal::role`, `Drawer::role`, and `AlertDialog::role` (`DialogRole`), `InputGroup::role` (`InputGroupRole`), `Calendar::format` and `RangeCalendar::format` (`DateFormatOptions`), AccessKit `SortDirection` (`aria-sort`) on sorted `Table` column headers, and AccessKit `HasPopup` on owned popup-opening controls (`Select`, `Autocomplete`, `ComboBox`, `DatePicker`, `DateRangePicker`, `ColorPicker`, `Sheet`, `MenuBar`, and `Menu` submenus).
+- Semantic headless UI test helpers in `herogpui::test` (`SemanticNode`, `TestWindowExt::{semantic_nodes, by_role, get_by_role, click_by_role}`, and re-exported `Role`, `HasPopup`, `SortDirection`, `Toggled`).
+- Desktop integration helpers: `MenuBar::{menus, to_os_menus}` and `MenuBarMenu::{key, label, to_os_menu}` for native OS menu bars, `extend::record_focus_bounds` (wired into `Calendar` and `RangeCalendar` active day cells for keyboard `ContextMenu` anchoring), and the `examples/desktop-workbench` multi-pane reference example.
+
 ### Changed
 
 - **Breaking (`herogpui-components`):** `anim::hover_fade` now takes 6 parameters with a `HoverFadeSpec` parameter struct (`anim::hover_fade(el, id, HoverFadeSpec::new((idle, hovered)), round_corners, window, cx)`) instead of 8 positional parameters, eliminating the `clippy::too_many_arguments` suppression.
+- Replaced remaining Rust source-text pin assertions with behavioral tests (`docs/parity/source-pins.json` baseline burned down to 0) and split the `input`, `select`, `slider`, `table`, and `util` modules into focused submodules.
+
+### Fixed
+
+- Gallery and design token consistency (`REFERENCE_TODAY` `2025-12-25` determinism across native and web previews, tokenized scrollbar/skeleton/calendar surfaces, and refreshed upstream GPUI `=0.3.0` patch notes under `docs/upstream/prs/`).
 
 ## [0.16.3] - 2026-12-14
 
@@ -1056,7 +1074,8 @@ for each breaking change with before/after code.
   `herogpui-components` and the `herogpui-gallery` CLI, built on the
   published `gpui-pre` 0.3.5 crates with no GPUI fork.
 
-[Unreleased]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.3...HEAD
+[Unreleased]: https://github.com/Porabuild/HeroGPUI/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.3...v0.17.0
 [0.16.3]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.2...v0.16.3
 [0.16.2]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.1...v0.16.2
 [0.16.1]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.0...v0.16.1

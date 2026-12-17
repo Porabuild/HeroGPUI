@@ -294,7 +294,7 @@ impl RenderOnce for ColorArea {
             element_id::keyed_state(window, cx, &self.id, "area-thumb-hovered", |_, _| false);
         // The CSS edge is an unblurred inset shadow, with no theme border.
         // A single inside stroke avoids stacking two translucent edges.
-        let (edge_width, edge_color) = match util::sx_border_color(&self.sx) {
+        let (edge_width, edge_color) = match util::sx_border_color(self.sx.as_deref()) {
             Some(color) => (cx.layout().border_width, color),
             None => (px(1.), gpui::black().alpha(0.1)),
         };
@@ -847,7 +847,7 @@ impl RenderOnce for ColorArea {
             );
         }
 
-        area = util::apply_sx(area, &self.sx);
+        area = util::apply_sx(area, self.sx.as_deref());
         if !self.is_disabled {
             area = util::record_focus_bounds(area, &area_focus, window, cx);
         }

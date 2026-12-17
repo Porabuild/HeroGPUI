@@ -1,22 +1,19 @@
 # 05: gpui_web: Resync the IME mirror after paste
 
 Patch: [`05-gpui-web-ime-mirror-resync-after-paste.patch`](05-gpui-web-ime-mirror-resync-after-paste.patch).
-Base: `zed@d89e9c2`. File: `crates/gpui_web/src/events.rs` (+9), two call
+Base: `zed@d89e9c2`. Patch path: `crates/gpui_web/src/events.rs` (+9; renamed to `crates/gpui_platform_web/src/events.rs` in GPUI `0.3.0`), two call
 sites in `register_paste`.
 
 `git apply --check`: OK on `/tmp/zedapply` and on `zed@d89e9c2`.
 `cargo +nightly check -p gpui-pre-web --target wasm32-unknown-unknown`
 passes. `rustfmt --check` is clean.
 
-Still needed at d89e9c2: yes. `register_paste` (0.3.5 `src/events.rs:1041`)
+Still needed at `zed@d89e9c2` and HeroGPUI's pinned `gpui_platform = "=0.3.0"` (`zed@d68056d`):
+yes. `register_paste` (`gpui_platform_web-0.3.0/src/events.rs:1065-1138`)
 calls `event.prevent_default()` and routes the clipboard through
-`handler.paste(..)` on both its paths, but calls neither
-`schedule_ime_mirror_sync()` nor `ImeMirror::schedule_sync`. Every other
-prevented edit in the file resyncs: keydown (`:742`, `:764`), pointer up
-(`:368`, `:391`), rejected selection import (`:987`), `beforeinput` line
-breaks (`:1019`), composition end (`:1158`). Re-checked at `gpui-pre` 0.3.11
-(`zed@f816e1f`): neither `register_paste` path schedules an IME-mirror sync
-(`events.rs:1055-1128`).
+`handler.paste(..)` on both its synchronous text path and async image/mixed
+`spawn_local` path, and neither path calls `this.schedule_ime_mirror_sync()`.
+Other prevented edits in `events.rs` still schedule an IME-mirror sync.
 
 Re-verified against 0.3.5's rewritten `ime_mirror.rs`. The retired 0.3.3
 note predates it. Two things are new:

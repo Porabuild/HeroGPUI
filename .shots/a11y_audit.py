@@ -162,7 +162,11 @@ EXPOSES_A_ROLE = {
     ('field.rs', 'Description'):
         'Role::Label only for an explicitly identified standalone description. '
         'Otherwise the control carries its description through Name::field.',
-    ('sheet.rs', 'Sheet'): 'Role::Dialog or Role::AlertDialog, named by the heading or literal aria_label; SheetContent in react-aria-components 1.22.1 delegates to useDialog.',
+    ('sheet.rs', 'Sheet'):
+        'Role::Dialog or Role::AlertDialog (configurable via `Sheet::role`), '
+        'named by the heading or literal aria_label; `SheetContent` in '
+        'react-aria-components 1.22.1 delegates to `useDialog`. Owned trigger '
+        'reports `aria-expanded` and `HasPopup::Dialog`.',
 
     ('button.rs', 'Button'):
         'Role::Button. `@heroui/react/dist/components/button/button.js` renders '
@@ -310,9 +314,10 @@ EXPOSES_A_ROLE = {
         'Role::Group. RAC `Group` in `button-group/button-group.js` is '
         '`role="group"`. Only a group the caller named reports a node.',
     ('input_group.rs', 'InputGroup'):
-        'Role::Group. RAC `Group` in `input-group/input-group.js` is '
-        '`role="group"`. The held field carries its own node; the group '
-        'reports only when the caller named it.',
+        'Role::Group or Role::Region (or Presentation omitting the node, '
+        'via `InputGroup::role`). RAC `Group` defaults to `role="group"`. '
+        'The held field carries its own node; the group reports only when '
+        'the caller named it.',
     ('progress.rs', 'ProgressCircle'):
         'Role::ProgressIndicator with the same `a11y::Range` contract as '
         '`ProgressBar`. `useProgressBar.js` is `role="progressbar"` for '
@@ -329,23 +334,23 @@ EXPOSES_A_ROLE = {
 
     # ---- wave 2: overlays and disclosure --------------------------------
     ('modal.rs', 'Modal'):
-        'Role::Dialog on the panel. `modal/modal.js` wraps RAC `Modal` / '
-        '`ModalOverlay` around a `Dialog`, and `react-aria/.../dialog/'
-        'useDialog.js` defaults it to `role: \'dialog\'`, named by the '
-        'composed `Heading` through `aria-labelledby` (inlined as the title '
-        'here). Nothing says "modal": `useDialog` sets no `aria-modal` on '
-        'purpose, and AccessKit\'s single role enum has no modality flag.',
+        'Role::Dialog (or Role::AlertDialog via `Modal::role`) on the panel. '
+        '`modal/modal.js` wraps RAC `Modal` / `ModalOverlay` around a '
+        '`Dialog`, and `react-aria/.../dialog/useDialog.js` defaults it to '
+        '`role: \'dialog\'`, named by the composed `Heading` through '
+        '`aria-labelledby` (inlined as the title here). Nothing says "modal": '
+        '`useDialog` sets no `aria-modal` on purpose, and AccessKit\'s single '
+        'role enum has no modality flag.',
     ('drawer.rs', 'Drawer'):
-        'Role::Dialog on the panel. `drawer/drawer.js` is the same RAC '
-        '`Modal`/`ModalOverlay` + `Dialog` composition as the modal, on a '
-        'window edge, so `useDialog.js` gives it the identical contract.',
+        'Role::Dialog (or Role::AlertDialog via `Drawer::role`) on the panel. '
+        '`drawer/drawer.js` is the same RAC `Modal`/`ModalOverlay` + `Dialog` '
+        'composition as the modal, on a window edge, so `useDialog.js` gives it '
+        'the identical contract.',
     ('alert_dialog.rs', 'AlertDialog'):
-        'Role::AlertDialog on the panel. `alert-dialog/alert-dialog.js` is '
-        'the one dialog in v3 that names its own role (`role: '
-        '"alertdialog"` on the RAC `Dialog`). `useDialog.js` also makes the '
-        'body the description for that role alone — `aria-describedby` falls '
-        'back to the content id only `when role === \'alertdialog\'` — so the '
-        'description text joins the accessible name here.',
+        'Role::AlertDialog by default (configurable via `AlertDialog::role`) on '
+        'the panel. `alert-dialog/alert-dialog.js` passes `role: "alertdialog"` '
+        'to the RAC `Dialog`, and `react-aria/.../dialog/useDialog.js` makes the '
+        'body the description for that role alone (`when role === \'alertdialog\'`).',
     ('popover.rs', 'Popover'):
         'Role::Dialog on the panel. `popover/popover.js` composes RAC '
         '`Popover` around a `Dialog`; the `Popover` wrapper reports nothing '
@@ -517,7 +522,9 @@ EXPOSES_A_ROLE = {
         'Tree rows report level and position among direct siblings and '
         'expandable rows report their expanded state. The web observer '
         'forwards sort direction. Multiple-selection grids set the AccessKit '
-        'multiselectable flag. Native sort direction has no GPUI builder. The header has no separate rowgroup.',
+        'multiselectable flag. Sorted columns set native `SortDirection` through AccessKit '
+        '(`ControlState::sort_direction`); only unsorted `"none"` has no native enum variant. '
+        'The header has no separate rowgroup.',
     ('select.rs', 'Select'):
         'Role::Button plus `aria-expanded` on the trigger, Role::ListBox on '
         'the popover list, Role::ListBoxOption plus `aria-selected` on each '
@@ -1282,7 +1289,7 @@ def self_test():
     labelled = SAMPLE_GOOD.replace('.child("ok")',
                                    '.aria_label("Close").child("ok")')
     expect(sample({'button.rs': labelled})[0] == [],
-           'a component-builder \`.aria_label(..)\` must not count as a raw '
+           'a component-builder `.aria_label(..)` must not count as a raw '
            'gpui call: %r' % (sample({'button.rs': labelled})[0],))
 
     # --- state with no role is dead code -----------------------------------

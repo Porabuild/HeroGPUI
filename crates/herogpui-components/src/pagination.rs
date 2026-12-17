@@ -645,7 +645,7 @@ impl RenderOnce for Pagination {
         if self.full_width {
             el = el.w_full();
         }
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 

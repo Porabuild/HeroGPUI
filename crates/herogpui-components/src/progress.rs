@@ -452,7 +452,7 @@ impl RenderOnce for ProgressBar {
         };
 
         el = el.child(track);
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 
@@ -537,24 +537,63 @@ mod tests {
         }
     }
 
-    // The ring's track and arc are canvas paths the test platform records no
-    // geometry for, so which node spins has no observable handle. Easing of
-    // the determinate fill is observed by
-    // `feedback::idless_progress_circle_value_change_still_eases` and
-    // `feedback::idless_progress_circles_keep_separate_fill_tweens`; the
-    // value output's tabular figures by
-    // `progress_observed::the_value_output_uses_tabular_numbers`. The old
-    // "animation id is instance scoped" pin is dropped: two indeterminate bars
-    // keep independent sweeps even when the id is a shared literal (the keyed
-    // state sits under each bar's own element id), so it guarded no behaviour.
-    #[test]
-    fn indeterminate_circle_rotates_track_and_fill_as_one_surface() {
-        let source = include_str!("progress.rs")
-            .rsplit("/// Circular progress ring")
-            .next()
-            .expect("the ProgressCircle implementation is always present");
-        assert!(source.contains(".child(track).child(arc)"));
-        assert!(source.contains("progress_visual\n                .with_animation("));
+    #[gpui::test]
+    fn indeterminate_circle_omits_numeric_value_and_rotates_cleanly(cx: &mut gpui::TestAppContext) {
+        use gpui::prelude::*;
+        use std::cell::RefCell;
+
+        let seen: Rc<RefCell<Vec<(f32, String, bool)>>> = Rc::default();
+        let det_seen = seen.clone();
+        let ind_seen = seen.clone();
+        let (_, vcx) = crate::test_probe::render_in(cx, move |_, _| {
+            let det = det_seen.clone();
+            let ind = ind_seen.clone();
+            gpui::div()
+                .flex()
+                .gap(gpui::px(8.))
+                .child(
+                    super::ProgressCircle::new()
+                        .id("pc-det")
+                        .value(45.)
+                        .show_value_label(true)
+                        .value_content(move |pct, text, ind| {
+                            det.borrow_mut().push((pct, text.to_owned(), ind));
+                            gpui::div().into_any_element()
+                        }),
+                )
+                .child(
+                    super::ProgressCircle::new()
+                        .id("pc-ind")
+                        .value(45.)
+                        .is_indeterminate(true)
+                        .show_value_label(true)
+                        .value_content(move |pct, text, is_ind| {
+                            ind.borrow_mut().push((pct, text.to_owned(), is_ind));
+                            gpui::div().into_any_element()
+                        }),
+                )
+                .into_any_element()
+        });
+        vcx.executor()
+            .advance_clock(std::time::Duration::from_millis(
+                crate::anim::PROGRESS_CIRCLE_SPIN_MS / 2,
+            ));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+
+        let captured = seen.borrow();
+        assert!(
+            captured
+                .iter()
+                .any(|(pct, text, ind)| !*ind && (*pct - 45.).abs() < 0.1 && text == "45%"),
+            "determinate ring must pass 45% to value_content: {captured:?}"
+        );
+        assert!(
+            captured
+                .iter()
+                .any(|(pct, text, ind)| *ind && pct.abs() < f32::EPSILON && text.is_empty()),
+            "indeterminate ring must omit numeric progress and report (0.0, \"\", true): {captured:?}"
+        );
     }
 }
 
@@ -954,7 +993,7 @@ impl RenderOnce for ProgressCircle {
                     ),
                 }
             });
-        let el = crate::util::apply_sx(el, &self.sx);
+        let el = crate::util::apply_sx(el, self.sx.as_deref());
         match self.id {
             Some(id) => {
                 let range = if self.is_indeterminate {

@@ -188,7 +188,7 @@ impl RenderOnce for Separator {
                 ),
             };
             return finish_separator(
-                crate::util::apply_sx(slot, &self.sx),
+                crate::util::apply_sx(slot, self.sx.as_deref()),
                 self.id,
                 self.orientation,
                 cx,
@@ -209,7 +209,7 @@ impl RenderOnce for Separator {
             Orientation::Vertical => el.h_full().min_h(gpui::px(8.)).w(weight),
         };
         finish_separator(
-            crate::util::apply_sx(el, &self.sx),
+            crate::util::apply_sx(el, self.sx.as_deref()),
             self.id,
             self.orientation,
             cx,
@@ -226,7 +226,7 @@ fn finish_separator(
     match id {
         Some(id) => {
             let el = el.id(id);
-            #[cfg(feature = "gallery-source")]
+            #[cfg(any(feature = "gallery-source", feature = "test-support"))]
             if _cx.has_global::<crate::a11y::observer::Observer>() {
                 return crate::a11y::observer::separator(el, _orientation).into_any_element();
             }

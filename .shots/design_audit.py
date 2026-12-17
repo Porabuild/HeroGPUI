@@ -96,6 +96,10 @@ COVERED_ELSEWHERE = {
     ('number-field', '.number-field__input', 'py'): 'drives-the-height',
     ('color-input-group', '.color-input-group__input', 'py'): 'drives-the-height',
     ('date-input-group', '.date-input-group__input', 'py'): 'drives-the-height',
+    # Icon-only SVG chevron (`icons::CHEVRON_DOWN`): renders no text line box.
+    ('calendar-year-picker', '.calendar-year-picker__trigger-indicator', 'leading'): 'icon-only',
+    # `.input-group` owns the 12px field shell radius and suppresses inner corners via `.when(self.in_group.is_none(), ...)`.
+    ('input-group', '.input-group__input', 'radius'): 'group-owns-radius',
 }
 
 CORE = 'crates/herogpui-core/src/enums.rs'
@@ -167,6 +171,33 @@ def helper_px(name):
     if 'field_radius' in body.group(1):
         return RADIUS['field']
     return None
+
+
+def field_value_leading_px(_name):
+    """Desktop line-height returned by `util::field_value_metrics`."""
+    src = read_path(SRC + 'util.rs')
+    body = re.search(
+        r'pub\(crate\) fn field_value_metrics\(window: &gpui::Window\)[\s\S]{0,400}?\}\s*else\s*\{([^}]*)\}',
+        src,
+    )
+    if not body:
+        return None
+    m = re.search(r'\(FIELD_HEIGHT,\s*FIELD_TEXT,\s*(?:gpui::)?px\((\d+(?:\.\d*)?)\.\)\)', body.group(1))
+    return float(m.group(1)) if m else None
+
+
+def leading_for_px(text_px_str):
+    """Resolve `util::leading_for` for a captured pixel size string (e.g. '12' or '14')."""
+    src = read_path(SRC + 'util.rs')
+    body = re.search(r'pub\(crate\) fn leading_for\(text_size: Pixels\)[\s\S]{0,600}?\n\}', src)
+    if not body:
+        return None
+    target = '%.1f' % float(text_px_str)
+    m = re.search(
+        r'\(size\s*-\s*' + re.escape(target) + r'\)\.abs\(\)\s*<\s*f32::EPSILON\s*\{\s*Some\((?:gpui::)?px\((\d+(?:\.\d*)?)\.\)\)',
+        body.group(0),
+    )
+    return float(m.group(1)) if m else None
 
 
 # The two override forms a hoisted radius binding may take. `bound_radius_px`
@@ -2097,6 +2128,236 @@ CHECKS = [
      # to span the interaction wiring between those two builders.
      r'with `sm:border border-border sm:bg-overlay`[\s\S]{0,3200}?'
      r'\.border\(cx\.layout\(\)\.(border_width)\)', lambda _: 1.0),
+
+    # --- sheet ----------------------------------------------------------------
+    ('sheet', '.sheet__handle', 'py', 'Sheet handle py', SRC + 'sheet.rs',
+     r'let mut handle = gpui::div\(\)[\s\S]{0,200}?\.py\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('sheet', '.sheet__handle-bar', 'w', 'Sheet handle bar width', SRC + 'sheet.rs',
+     r'handle = gpui::div\(\)[\s\S]{0,400}?\.w\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('sheet', '.sheet__handle-bar', 'radius', 'Sheet handle bar pill radius', SRC + 'sheet.rs',
+     r'handle = gpui::div\(\)[\s\S]{0,450}?\.w\(px\(32\.\)\)\s*\.(rounded_full)\(\)',
+     lambda _: RADIUS['full']),
+    ('sheet', '.sheet__header', 'gap', 'Sheet header gap', SRC + 'sheet.rs',
+     r'if let Some\(title\) = self\.title \{[\s\S]{0,200}?\.gap\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('sheet', '.sheet__header', 'px', 'Sheet header px', SRC + 'sheet.rs',
+     r'if let Some\(title\) = self\.title \{[\s\S]{0,220}?\.px\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('sheet', '.sheet__header', 'pt', 'Sheet header pt', SRC + 'sheet.rs',
+     r'if let Some\(title\) = self\.title \{[\s\S]{0,240}?\.pt\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('sheet', '.sheet__heading', 'text', 'Sheet heading text', SRC + 'sheet.rs',
+     r'if let Some\(title\) = self\.title \{[\s\S]{0,280}?\.text_size\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('sheet', '.sheet__heading', 'leading', 'Sheet heading leading', SRC + 'sheet.rs',
+     r'if let Some\(title\) = self\.title \{[\s\S]{0,360}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('sheet', '.sheet__body', 'px', 'Sheet body px', SRC + 'sheet.rs',
+     r'let mut body = gpui::div\(\)[\s\S]{0,240}?\.px\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('sheet', '.sheet__body', 'py', 'Sheet body py', SRC + 'sheet.rs',
+     r'let mut body = gpui::div\(\)[\s\S]{0,280}?\.py\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('sheet', '.sheet__footer', 'gap', 'Sheet footer gap', SRC + 'sheet.rs',
+     r'let mut footer = gpui::div\(\)[\s\S]{0,240}?\.gap\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('sheet', '.sheet__footer', 'px', 'Sheet footer px', SRC + 'sheet.rs',
+     r'let mut footer = gpui::div\(\)[\s\S]{0,260}?\.px\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('sheet', '.sheet__footer', 'pt', 'Sheet footer pt', SRC + 'sheet.rs',
+     r'let mut footer = gpui::div\(\)[\s\S]{0,280}?\.pt\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+
+    # --- select, autocomplete, color-picker, avatar-group, header -------------
+    ('select', '.select__clear-button', 'p', 'Select clear button padding', SRC + 'select.rs',
+     r'let mut visual = gpui::div\(\)[\s\S]{0,200}?\.p\(px\((\d+(?:\.\d*)?)\.\s*\*\s*scale\)\)', None),
+    ('select', '.select__clear-button', 'size', 'Select clear button size', SRC + 'select.rs',
+     r'let mut visual = gpui::div\(\)[\s\S]{0,240}?\.size\(px\((\d+(?:\.\d*)?)\.\s*\*\s*scale\)\)', None),
+    ('select', '.select__clear-button', 'radius', 'Select clear button radius', SRC + 'select.rs',
+     r'let mut visual = gpui::div\(\)[\s\S]{0,300}?\.rounded\(px\(f32::from\(util::(\w+_radius)\(cx\)\)',
+     helper_px),
+    ('avatar-group', '.avatar-group--grid', 'gap', 'AvatarGroup grid gap', SRC + 'avatar_group.rs',
+     r'\.when\(self\.is_grid,\s*\|el\|\s*el\.flex_wrap\(\)\.gap\(px\((\d+(?:\.\d*)?)\.\)\)\)', None),
+    ('autocomplete', '.autocomplete__popover', 'pt', 'Autocomplete popover pt',
+     SRC + 'autocomplete.rs',
+     r'`\.autocomplete__popover` is `p-0 pt-2`[\s\S]{0,120}?\.pt\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('color-picker', '.color-picker__popover', 'pt', 'ColorPicker popover pt',
+     SRC + 'color_picker.rs', r'\.px\(px\(8\.\)\)\s*\.pt\(px\((\d+(?:\.\d*)?)\.\)\)\s*\.pb\(', None),
+    ('header', '.header', 'pt', 'Section header pt', SRC + 'list_box.rs',
+     r'ListBoxItem::Section\([^)]*\)\s*=>\s*sized\([\s\S]{0,160}?\.pt\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('header', '.header', 'leading', 'Section header leading', SRC + 'list_box.rs',
+     r'ListBoxItem::Section\([^)]*\)\s*=>\s*sized\([\s\S]{0,320}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+
+    # --- shared surface & overlay container radii -----------------------------
+    ('accordion', '.accordion--surface', 'radius', 'Accordion surface -> container_radius',
+     SRC + 'accordion.rs', r'None => crate::util::(container_radius)\(cx\),', helper_px),
+    ('alert-dialog', '.alert-dialog__dialog', 'radius', 'AlertDialog panel -> container_radius',
+     SRC + 'alert_dialog.rs', r'let radius = self\.radius\.unwrap_or_else\(\|\| util::(container_radius)\(cx\)\);',
+     helper_px),
+    ('modal', '.modal__dialog', 'radius', 'Modal panel -> container_radius',
+     SRC + 'modal.rs', r'let panel_radius = radius\.unwrap_or_else\(\|\| crate::util::(container_radius)\(cx\)\);',
+     helper_px),
+    ('popover', '.popover', 'radius', 'Popover panel -> container_radius',
+     SRC + 'popover.rs', r'\.unwrap_or_else\(\|\| crate::util::(container_radius)\(cx\)\);',
+     helper_px),
+    ('toast', '.toast', 'radius', 'Toast card -> container_radius',
+     SRC + 'toast.rs', r'\.unwrap_or_else\(\|\| crate::util::(container_radius)\(cx\)\);',
+     helper_px),
+    ('dropdown', '.dropdown__popover', 'radius', 'Dropdown panel -> picker_radius',
+     SRC + 'dropdown.rs', r'if dropdown_composition \{\s*crate::util::(picker_radius)\(cx\)',
+     helper_px),
+    ('tooltip', '.tooltip', 'radius', 'Tooltip -> small_radius',
+     SRC + 'tooltip.rs', r'\.unwrap_or_else\(\|\| util::(small_radius)\(cx\)\);', helper_px),
+
+    # --- typography line-heights (leading) ------------------------------------
+    ('accordion', '.accordion__trigger', 'leading', 'Accordion trigger leading', SRC + 'accordion.rs',
+     r'let mut title_col = gpui::div\(\)[\s\S]{0,200}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('alert', '.alert__title', 'leading', 'Alert title leading', SRC + 'alert.rs',
+     r'\.line_height\(px\((24)\.\)\)', None),
+    ('alert', '.alert__description', 'leading', 'Alert description leading', SRC + 'alert.rs',
+     r'\.line_height\(px\((20)\.\)\)', None),
+    ('alert-dialog', '.alert-dialog__heading', 'leading', 'AlertDialog heading leading',
+     SRC + 'alert_dialog.rs', r'\.text_size\(px\(16\.\)\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('autocomplete', '.autocomplete__trigger', 'leading',
+     'Autocomplete trigger leading -> field_value_metrics', SRC + 'autocomplete.rs',
+     r'let \(height, text, line_height\) = util::(field_value_metrics)\(window\);',
+     field_value_leading_px),
+    ('autocomplete', '.autocomplete__value', 'leading',
+     'Autocomplete value leading -> field_value_metrics', SRC + 'autocomplete.rs',
+     r'let \(height, text, line_height\) = util::(field_value_metrics)\(window\);',
+     field_value_leading_px),
+    ('autocomplete', '.autocomplete__popover', 'leading', 'Autocomplete popover row leading',
+     SRC + 'autocomplete.rs',
+     r'\.gap\(px\(12\.\)\)\s*\.text_size\(util::FIELD_TEXT\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('avatar', '.avatar__fallback', 'leading', 'Avatar Md fallback leading', SRC + 'avatar.rs',
+     r'let leading = if self\.large \{[\s\S]{0,90}?else \{\s*px\((\d+(?:\.\d*)?)\.\)\s*\};', None),
+    ('button', '.button', 'leading', 'Button Md leading', SRC + 'button.rs',
+     r'fn button_metrics\([^)]*\)\s*->\s*ButtonMetrics\s*\{[\s\S]{0,220}?Size::Sm\s*\|\s*Size::Md\s*=>\s*\(gpui::px\(14\.\),\s*gpui::px\((\d+(?:\.\d*)?)\.\)\)',
+     None),
+    ('button', '.button--lg', 'leading', 'Button Lg leading', SRC + 'button.rs',
+     r'fn button_metrics\([^)]*\)\s*->\s*ButtonMetrics\s*\{[\s\S]{0,260}?Size::Lg\s*=>\s*\(gpui::px\(16\.\),\s*gpui::px\((\d+(?:\.\d*)?)\.\)\)',
+     None),
+    ('calendar', '.calendar__heading', 'leading', 'Calendar heading leading', SRC + 'calendar.rs',
+     r'let label = gpui::div\(\)[\s\S]{0,160}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('calendar', '.calendar__header-cell', 'leading', 'Calendar header cell leading', SRC + 'calendar.rs',
+     r'`\.calendar__header-cell` is `text-xs`\.[\s\S]{0,80}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('calendar', '.calendar__cell', 'leading', 'Calendar cell leading', SRC + 'calendar.rs',
+     r'\.size\(frame\.cell_size\)[\s\S]{0,200}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('calendar-year-picker', '.calendar-year-picker__trigger-heading', 'leading',
+     'Year picker trigger heading leading', SRC + 'calendar.rs',
+     r'let label = gpui::div\(\)[\s\S]{0,160}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('calendar-year-picker', '.calendar-year-picker__year-cell', 'leading',
+     'Year picker cell leading', SRC + 'calendar.rs',
+     r'\.h\(px\(32\.\)\)[\s\S]{0,240}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('checkbox', '.checkbox__content', 'leading', 'Checkbox content leading', SRC + 'checkbox.rs',
+     r'\.text_size\(text\)\s*\.line_height\(crate::util::leading_for\(text\)\.unwrap_or\(px\((\d+(?:\.\d*)?)\.\)\)\)',
+     None),
+    ('color-input-group', '.color-input-group', 'leading', 'ColorInputGroup leading',
+     SRC + 'color_picker.rs', r'\.text_size\(util::FIELD_TEXT\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)',
+     None),
+    ('color-input-group', '.color-input-group__input', 'leading', 'ColorInputGroup input leading',
+     SRC + 'color_picker.rs', r'\.text_size\(util::FIELD_TEXT\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)',
+     None),
+    ('color-picker', '.color-picker__trigger', 'leading', 'ColorPicker trigger leading',
+     SRC + 'color_picker.rs',
+     r'\.gap\(px\(12\.\)\)\s*\.rounded\(util::hairline_radius\(cx\)\)\s*\.text_size\(px\(14\.\)\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)',
+     None),
+    ('combo-box', '.combo-box__value', 'leading', 'ComboBox value leading', SRC + 'combo_box.rs',
+     r'let default_children = div\(\)[\s\S]{0,280}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('combo-box', '.combo-box__popover', 'leading', 'ComboBox popover empty/row leading',
+     SRC + 'combo_box.rs', r'\.text_size\(util::FIELD_TEXT\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('date-input-group', '.date-input-group', 'leading', 'DateInputGroup leading',
+     SRC + 'time_field.rs', r'\.text_size\(util::FIELD_TEXT\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('date-input-group', '.date-input-group__input', 'leading', 'DateInputGroup input leading',
+     SRC + 'time_field.rs', r'\.text_size\(util::FIELD_TEXT\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('date-picker', '.date-picker__trigger', 'leading', 'DatePicker trigger leading',
+     SRC + 'date_picker.rs', r'\.text_size\(crate::util::FIELD_TEXT\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)',
+     None),
+    ('date-range-picker', '.date-range-picker__trigger', 'leading', 'DateRangePicker trigger leading',
+     SRC + 'date_picker.rs', r'let mut field = gpui::div\(\)(?:(?!;)[\s\S])*?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)',
+     None),
+    ('description', '.description', 'leading', 'Description leading', SRC + 'field.rs',
+     r'impl RenderOnce for Description[\s\S]{0,280}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('drawer', '.drawer__heading', 'leading', 'Drawer heading leading', SRC + 'drawer.rs',
+     r'let mut header = gpui::div\(\)\.flex\(\)\.flex_col\(\)\.gap\(px\(12\.\)\);[\s\S]{0,240}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)',
+     None),
+    ('dropdown', '.dropdown__popover', 'leading', 'Dropdown menu item leading', SRC + 'dropdown.rs',
+     r'\.text_size\(row_text_size\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('empty-state', '.empty-state', 'leading', 'EmptyState leading', SRC + 'tag_group.rs',
+     r'`\.empty-state` is `p-2 text-sm text-muted`\.[\s\S]{0,160}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('error-message', '.error-message', 'leading', 'ErrorMessage leading', SRC + 'field.rs',
+     r'impl RenderOnce for ErrorMessage[\s\S]{0,240}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('field-error', '.field-error', 'leading', 'FieldError leading', SRC + 'anim.rs',
+     r'let panel_id = element_id::scoped\(id, "field-error-panel"\);[\s\S]{0,240}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)',
+     None),
+    ('fieldset', '.fieldset__legend', 'leading', 'Fieldset legend leading', SRC + 'field.rs',
+     r'impl RenderOnce for Fieldset[\s\S]{0,500}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('input', '.input', 'leading', 'Input leading -> field_value_metrics', SRC + 'input.rs',
+     r'let \(h, text, line_height\) = crate::util::(field_value_metrics)\(window\);',
+     field_value_leading_px),
+    ('input-group', '.input-group', 'leading', 'InputGroup leading', SRC + 'input_group.rs',
+     r'\.text_size\(util::FIELD_TEXT\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('input-group', '.input-group__input', 'leading', 'InputGroup input leading -> field_value_metrics',
+     SRC + 'input.rs', r'let \(h, text, line_height\) = crate::util::(field_value_metrics)\(window\);',
+     field_value_leading_px),
+    ('input-otp', '.input-otp__slot', 'leading', 'InputOtp slot leading', SRC + 'input_otp.rs',
+     r'\.text_size\(text\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('input-otp', '.input-otp__slot-value', 'leading', 'InputOtp slot value leading',
+     SRC + 'input_otp.rs', r'\.text_size\(px\(18\.\)\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('number-field', '.number-field__group', 'leading', 'NumberField group leading',
+     SRC + 'number_field.rs', r'\.text_size\(crate::util::FIELD_TEXT\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\);',
+     None),
+    ('number-field', '.number-field__input', 'leading', 'NumberField input leading',
+     SRC + 'number_field.rs', r'\.text_size\(crate::util::FIELD_TEXT\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\);',
+     None),
+    ('pagination', '.pagination__link', 'leading', 'Pagination link Md leading', SRC + 'pagination.rs',
+     r'let cell_leading = match self\.size \{[\s\S]{0,120}?Size::Md\s*=>\s*px\((\d+(?:\.\d*)?)\.\)', None),
+    ('pagination', '.pagination__ellipsis', 'leading', 'Pagination ellipsis Md leading', SRC + 'pagination.rs',
+     r'let cell_leading = match self\.size \{[\s\S]{0,120}?Size::Md\s*=>\s*px\((\d+(?:\.\d*)?)\.\)', None),
+    ('pagination', '.pagination__summary', 'leading', 'Pagination summary Md leading', SRC + 'pagination.rs',
+     r'let cell_leading = match self\.size \{[\s\S]{0,120}?Size::Md\s*=>\s*px\((\d+(?:\.\d*)?)\.\)', None),
+    ('popover', '.popover', 'leading', 'Popover body leading', SRC + 'popover.rs',
+     r'\.text_size\(px\(14\.\)\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('radio', '.radio__content', 'leading', 'Radio content leading', SRC + 'radio_group.rs',
+     r'\.text_size\(label_text\)\s*\.line_height\(crate::util::leading_for\(label_text\)\.unwrap_or\(px\((\d+(?:\.\d*)?)\.\)\)\)',
+     None),
+    ('range-calendar', '.range-calendar__heading', 'leading', 'RangeCalendar heading leading',
+     SRC + 'range_calendar.rs', r'let label = div\(\)[\s\S]{0,220}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('range-calendar', '.range-calendar__header-cell', 'leading', 'RangeCalendar header cell leading',
+     SRC + 'range_calendar.rs',
+     r'`\.range-calendar__header-cell` is `text-xs`\.[\s\S]{0,80}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('search-field', '.search-field__group', 'leading', 'SearchField delegates to Input field_value_metrics',
+     SRC + 'input.rs', r'let \(h, text, line_height\) = crate::util::(field_value_metrics)\(window\);',
+     field_value_leading_px),
+    ('search-field', '.search-field__input', 'leading', 'SearchField input delegates to Input field_value_metrics',
+     SRC + 'input.rs', r'let \(h, text, line_height\) = crate::util::(field_value_metrics)\(window\);',
+     field_value_leading_px),
+    ('select', '.select__trigger', 'leading', 'Select trigger leading -> field_value_metrics',
+     SRC + 'select.rs', r'let \(height, size, line_height\) = util::(field_value_metrics)\(window\);',
+     field_value_leading_px),
+    ('select', '.select__value', 'leading', 'Select value leading -> field_value_metrics',
+     SRC + 'select.rs', r'let \(height, size, line_height\) = util::(field_value_metrics)\(window\);',
+     field_value_leading_px),
+    ('select', '.select__popover', 'leading', 'Select popover item leading',
+     SRC + 'select.rs', r'\.text_size\(row_text_size\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('switch', '.switch__content', 'leading', 'Switch content leading', SRC + 'switch.rs',
+     r'\.gap\(px\(12\.\)\)\s*\.text_size\(px\(14\.\)\)\s*\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('table', '.table__content', 'leading', 'Table content leading', SRC + 'table.rs',
+     r'let mut table = gpui::div\([\s\S]{0,240}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('table', '.table__cell', 'leading', 'Table cell leading', SRC + 'table.rs',
+     r'let mut table = gpui::div\([\s\S]{0,240}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('table', '.table__column', 'leading', 'Table column header leading', SRC + 'table.rs',
+     r'`\.table__column` is[\s\S]{0,160}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('tabs', '.tabs__tab', 'leading', 'Tabs Md leading', SRC + 'tabs.rs',
+     r'crate::util::leading_for\(tab_text\)\.unwrap_or\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+    ('textarea', '.textarea', 'leading', 'TextArea leading -> field_value_metrics', SRC + 'input.rs',
+     r'let \(h, text, line_height\) = crate::util::(field_value_metrics)\(window\);',
+     field_value_leading_px),
+    ('toast', '.toast__title', 'leading', 'Toast title leading', SRC + 'toast.rs',
+     r'`\.toast__title` is `text-sm leading-5 font-medium`\.[\s\S]{0,80}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)',
+     None),
+    ('toast', '.toast__description', 'leading', 'Toast description leading', SRC + 'toast.rs',
+     r'`\.toast__description` is `text-sm text-muted`\.[\s\S]{0,80}?\.line_height\(px\((\d+(?:\.\d*)?)\.\)\)',
+     None),
+    ('toggle-button', '.toggle-button', 'leading', 'ToggleButton Md leading -> Size::text_size Md',
+     CORE, r'text-base` ladder[\s\S]{0,400}?Size::Md\s*=>\s*gpui::px\((\d+(?:\.\d*)?)\)',
+     leading_for_px),
+    ('toggle-button', '.toggle-button--lg', 'leading', 'ToggleButton Lg leading -> Size::text_size Lg',
+     CORE, r'text-base` ladder[\s\S]{0,400}?Size::Lg\s*=>\s*gpui::px\((\d+(?:\.\d*)?)\)',
+     leading_for_px),
+    ('tooltip', '.tooltip', 'leading', 'Tooltip leading', SRC + 'tooltip.rs',
+     r'let line_height = util::leading_for\(spec\.text_size\)\.unwrap_or\(px\((\d+(?:\.\d*)?)\.\)\);',
+     None),
 ]
 
 
@@ -4035,6 +4296,10 @@ def coverage():
     print('covered elsewhere   : %d  (%s)'
           % (len(excused), ', '.join(sorted({r for r in COVERED_ELSEWHERE.values()}))))
     print('UNCHECKED           : %d  (--all lists them)' % len(todo))
+    if not rows:
+        sys.stderr.write('design_audit: parsed 0 CSS metrics from %s\n' % CACHE)
+        return 2
+    return 0
 
 
 def self_test():
@@ -4949,12 +5214,11 @@ def main():
     if '--fetch' in sys.argv:
         fetch()
         return
-    if '--coverage' in sys.argv:
-        coverage()
-        return
     if not unpack():
         print('no cache: run `python .shots/design_audit.py --fetch` first')
         sys.exit(2)
+    if '--coverage' in sys.argv:
+        sys.exit(coverage())
 
     rows, mismatched, unreadable = [], 0, 0
     for comp, selector, metric, label, path, pattern, transform in CHECKS:

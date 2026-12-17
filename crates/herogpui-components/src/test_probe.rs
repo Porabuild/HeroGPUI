@@ -87,6 +87,24 @@ thread_local! {
     static MOTIONS: RefCell<Vec<MotionCall>> = const { RefCell::new(Vec::new()) };
     static HOVER_FADES: RefCell<Vec<HoverFadeCall>> = const { RefCell::new(Vec::new()) };
     static PRESSES: RefCell<Vec<PressCall>> = const { RefCell::new(Vec::new()) };
+    static TEXT_STYLES: RefCell<Vec<(String, gpui::TextStyle)>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Attaches a zero-size canvas inside `el` to capture the composed `window.text_style()` at prepaint.
+pub(crate) fn observe_text_style(tag: impl Into<String>, el: gpui::Div) -> gpui::Div {
+    let tag = tag.into();
+    el.child(
+        gpui::canvas(
+            move |_, window, _| {
+                let style = window.text_style();
+                TEXT_STYLES.with_borrow_mut(|styles| styles.push((tag.clone(), style)));
+            },
+            |_, _, _, _| {},
+        )
+        .absolute()
+        .w(gpui::px(0.))
+        .h(gpui::px(0.)),
+    )
 }
 
 /// Keeps `listener` for [`a11y_frame`] and hands back the closure to register.
@@ -134,9 +152,20 @@ pub(crate) struct Rendered {
     pub indicators: Vec<IndicatorCall>,
     /// The colour each rendered `Spinner` resolved, in render order.
     pub spinner_colors: Vec<Hsla>,
+    /// Recorded `(tag, TextStyle)` observations in paint order.
+    pub text_styles: Vec<(String, gpui::TextStyle)>,
 }
 
 impl Rendered {
+    /// The latest recorded `TextStyle` for `tag`.
+    pub(crate) fn text_style(&self, tag: &str) -> &gpui::TextStyle {
+        &self
+            .text_styles
+            .iter()
+            .rfind(|(name, _)| name == tag)
+            .unwrap_or_else(|| panic!("no text style observed for tag {tag:?}"))
+            .1
+    }
     /// The latest frame's fade whose element id contains `needle`. A window
     /// draws more than once before it settles, so the last call is the one
     /// that reflects the settled render.
@@ -196,6 +225,7 @@ pub(crate) fn render_in(
     MOTIONS.with_borrow_mut(Vec::clear);
     SPINNERS.with_borrow_mut(Vec::clear);
     INDICATORS.with_borrow_mut(Vec::clear);
+    TEXT_STYLES.with_borrow_mut(Vec::clear);
     let (_view, cx) = cx.add_window_view(|_, _| Host(Box::new(content)));
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();
@@ -210,6 +240,7 @@ pub(crate) fn take() -> Rendered {
         motions: MOTIONS.with_borrow_mut(std::mem::take),
         spinner_colors: SPINNERS.with_borrow_mut(std::mem::take),
         indicators: INDICATORS.with_borrow_mut(std::mem::take),
+        text_styles: TEXT_STYLES.with_borrow_mut(std::mem::take),
     }
 }
 

@@ -10,7 +10,7 @@ use std::sync::{Arc, RwLock};
 use gpui::{Div, Hsla, Pixels, SharedString, StyleRefinement, Styled};
 
 use crate::ThemeColors;
-use herogpui_core::{Color, FieldVariant, Size, Variant};
+use herogpui_core::{Backdrop, ChipVariant, Color, FieldVariant, Size, ToggleVariant, Variant};
 
 /// Diagnostic report emitted when a component requests a recipe name that is
 /// absent from [`ComponentTheme::recipes`] while a diagnostic handler is
@@ -77,6 +77,171 @@ pub fn with_unknown_recipe_diagnostic_handler<R>(
     f()
 }
 
+/// Semantic color token name resolved dynamically against [`ThemeColors`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ComponentColorToken {
+    /// The theme's `--background`.
+    Background,
+    /// The theme's `--foreground`.
+    Foreground,
+    /// The theme's `--muted`.
+    Muted,
+    /// The `--surface` background.
+    Surface,
+    /// The `--surface-foreground` color.
+    SurfaceForeground,
+    /// The `--surface-secondary` color.
+    SurfaceSecondary,
+    /// The `--surface-tertiary` color.
+    SurfaceTertiary,
+    /// The theme's `--border`.
+    Border,
+    /// The theme's `--separator`.
+    Separator,
+    /// The theme's `--focus`.
+    Focus,
+    /// The `--overlay` background.
+    Overlay,
+    /// The `--overlay-foreground` color.
+    OverlayForeground,
+    /// The `--field-background` color.
+    FieldBackground,
+    /// The `--field-foreground` color.
+    FieldForeground,
+    /// The `--field-placeholder` color.
+    FieldPlaceholder,
+    /// The `--field-border` color.
+    FieldBorder,
+    /// A role's base color.
+    Role(Color),
+    /// A role's on-color foreground.
+    RoleForeground(Color),
+    /// A role's hover shade.
+    RoleHover(Color),
+    /// A role's soft (tinted) shade.
+    RoleSoft(Color),
+    /// A role's soft hover shade.
+    RoleSoftHover(Color),
+}
+
+impl ComponentColorToken {
+    /// Canonical lowercase CSS token name for JSON serialization.
+    pub fn token_name(self) -> &'static str {
+        match self {
+            Self::Background => "background",
+            Self::Foreground => "foreground",
+            Self::Muted => "muted",
+            Self::Surface => "surface",
+            Self::SurfaceForeground => "surface-foreground",
+            Self::SurfaceSecondary => "surface-secondary",
+            Self::SurfaceTertiary => "surface-tertiary",
+            Self::Border => "border",
+            Self::Separator => "separator",
+            Self::Focus => "focus",
+            Self::Overlay => "overlay",
+            Self::OverlayForeground => "overlay-foreground",
+            Self::FieldBackground => "field-background",
+            Self::FieldForeground => "field-foreground",
+            Self::FieldPlaceholder => "field-placeholder",
+            Self::FieldBorder => "field-border",
+            Self::Role(Color::Default) => "default",
+            Self::Role(Color::Accent) => "accent",
+            Self::Role(Color::Success) => "success",
+            Self::Role(Color::Warning) => "warning",
+            Self::Role(Color::Danger) => "danger",
+            Self::RoleForeground(Color::Default) => "default-foreground",
+            Self::RoleForeground(Color::Accent) => "accent-foreground",
+            Self::RoleForeground(Color::Success) => "success-foreground",
+            Self::RoleForeground(Color::Warning) => "warning-foreground",
+            Self::RoleForeground(Color::Danger) => "danger-foreground",
+            Self::RoleHover(Color::Default) => "default-hover",
+            Self::RoleHover(Color::Accent) => "accent-hover",
+            Self::RoleHover(Color::Success) => "success-hover",
+            Self::RoleHover(Color::Warning) => "warning-hover",
+            Self::RoleHover(Color::Danger) => "danger-hover",
+            Self::RoleSoft(Color::Default) => "default-soft",
+            Self::RoleSoft(Color::Accent) => "accent-soft",
+            Self::RoleSoft(Color::Success) => "success-soft",
+            Self::RoleSoft(Color::Warning) => "warning-soft",
+            Self::RoleSoft(Color::Danger) => "danger-soft",
+            Self::RoleSoftHover(Color::Default) => "default-soft-hover",
+            Self::RoleSoftHover(Color::Accent) => "accent-soft-hover",
+            Self::RoleSoftHover(Color::Success) => "success-soft-hover",
+            Self::RoleSoftHover(Color::Warning) => "warning-soft-hover",
+            Self::RoleSoftHover(Color::Danger) => "danger-soft-hover",
+        }
+    }
+
+    /// Parses a lowercase hyphenated CSS token name.
+    pub fn from_token_name(name: &str) -> Option<Self> {
+        match name {
+            "background" => Some(Self::Background),
+            "foreground" => Some(Self::Foreground),
+            "muted" => Some(Self::Muted),
+            "surface" => Some(Self::Surface),
+            "surface-foreground" => Some(Self::SurfaceForeground),
+            "surface-secondary" => Some(Self::SurfaceSecondary),
+            "surface-tertiary" => Some(Self::SurfaceTertiary),
+            "border" => Some(Self::Border),
+            "separator" => Some(Self::Separator),
+            "focus" => Some(Self::Focus),
+            "overlay" => Some(Self::Overlay),
+            "overlay-foreground" => Some(Self::OverlayForeground),
+            "field-background" => Some(Self::FieldBackground),
+            "field-foreground" => Some(Self::FieldForeground),
+            "field-placeholder" => Some(Self::FieldPlaceholder),
+            "field-border" => Some(Self::FieldBorder),
+            _ => {
+                if let Some(prefix) = name.strip_suffix("-soft-hover") {
+                    Color::from_token(prefix).map(Self::RoleSoftHover)
+                } else if let Some(prefix) = name.strip_suffix("-foreground") {
+                    Color::from_token(prefix).map(Self::RoleForeground)
+                } else if let Some(prefix) = name.strip_suffix("-hover") {
+                    Color::from_token(prefix).map(Self::RoleHover)
+                } else if let Some(prefix) = name.strip_suffix("-soft") {
+                    Color::from_token(prefix).map(Self::RoleSoft)
+                } else {
+                    Color::from_token(name).map(Self::Role)
+                }
+            }
+        }
+    }
+
+    /// Resolves this semantic token against `colors`.
+    pub fn resolve(self, colors: &ThemeColors) -> Hsla {
+        let role = |role| match role {
+            Color::Default => &colors.default,
+            Color::Accent => &colors.accent,
+            Color::Success => &colors.success,
+            Color::Warning => &colors.warning,
+            Color::Danger => &colors.danger,
+        };
+        match self {
+            Self::Background => colors.background,
+            Self::Foreground => colors.foreground,
+            Self::Muted => colors.muted,
+            Self::Surface => colors.surface.background,
+            Self::SurfaceForeground => colors.surface.foreground,
+            Self::SurfaceSecondary => colors.surface_secondary,
+            Self::SurfaceTertiary => colors.surface_tertiary,
+            Self::Border => colors.border,
+            Self::Separator => colors.separator,
+            Self::Focus => colors.focus,
+            Self::Overlay => colors.overlay.background,
+            Self::OverlayForeground => colors.overlay.foreground,
+            Self::FieldBackground => colors.field.background,
+            Self::FieldForeground => colors.field.foreground,
+            Self::FieldPlaceholder => colors.field.placeholder,
+            Self::FieldBorder => colors.field.border,
+            Self::Role(color) => role(color).color,
+            Self::RoleForeground(color) => role(color).foreground,
+            Self::RoleHover(color) => role(color).hover(),
+            Self::RoleSoft(color) => role(color).soft(),
+            Self::RoleSoftHover(color) => role(color).soft_hover(),
+        }
+    }
+}
+
 /// A color resolved from the active palette, or an application-defined literal.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ComponentColor {
@@ -98,12 +263,22 @@ pub enum ComponentColor {
     SurfaceTertiary,
     /// The theme's `--border`.
     Border,
+    /// The theme's `--separator`.
+    Separator,
+    /// The theme's `--focus`.
+    Focus,
+    /// The `--overlay` background.
+    Overlay,
+    /// The `--overlay-foreground` color.
+    OverlayForeground,
     /// The `--field-background` color.
     FieldBackground,
     /// The `--field-foreground` color.
     FieldForeground,
     /// The `--field-placeholder` color.
     FieldPlaceholder,
+    /// The `--field-border` color.
+    FieldBorder,
     /// A role's base color.
     Role(Color),
     /// A role's on-color foreground.
@@ -112,6 +287,10 @@ pub enum ComponentColor {
     RoleHover(Color),
     /// A role's soft (tinted) shade.
     RoleSoft(Color),
+    /// A role's soft hover shade.
+    RoleSoftHover(Color),
+    /// A semantic token with a multiplicative alpha factor in `0.0..=1.0`.
+    Alpha(ComponentColorToken, f32),
 }
 
 impl From<Hsla> for ComponentColor {
@@ -120,33 +299,98 @@ impl From<Hsla> for ComponentColor {
     }
 }
 
+impl From<ComponentColorToken> for ComponentColor {
+    fn from(token: ComponentColorToken) -> Self {
+        Self::from_token(token, None)
+    }
+}
+
+fn clamp_alpha(alpha: f32) -> f32 {
+    if alpha.is_finite() {
+        alpha.clamp(0.0, 1.0)
+    } else {
+        1.0
+    }
+}
+
 impl ComponentColor {
+    /// Constructs a [`ComponentColor`] from a semantic token and optional alpha factor.
+    pub fn from_token(token: ComponentColorToken, alpha: Option<f32>) -> Self {
+        if let Some(alpha) = alpha {
+            return Self::Alpha(token, clamp_alpha(alpha));
+        }
+        match token {
+            ComponentColorToken::Background => Self::Background,
+            ComponentColorToken::Foreground => Self::Foreground,
+            ComponentColorToken::Muted => Self::Muted,
+            ComponentColorToken::Surface => Self::Surface,
+            ComponentColorToken::SurfaceForeground => Self::SurfaceForeground,
+            ComponentColorToken::SurfaceSecondary => Self::SurfaceSecondary,
+            ComponentColorToken::SurfaceTertiary => Self::SurfaceTertiary,
+            ComponentColorToken::Border => Self::Border,
+            ComponentColorToken::Separator => Self::Separator,
+            ComponentColorToken::Focus => Self::Focus,
+            ComponentColorToken::Overlay => Self::Overlay,
+            ComponentColorToken::OverlayForeground => Self::OverlayForeground,
+            ComponentColorToken::FieldBackground => Self::FieldBackground,
+            ComponentColorToken::FieldForeground => Self::FieldForeground,
+            ComponentColorToken::FieldPlaceholder => Self::FieldPlaceholder,
+            ComponentColorToken::FieldBorder => Self::FieldBorder,
+            ComponentColorToken::Role(role) => Self::Role(role),
+            ComponentColorToken::RoleForeground(role) => Self::RoleForeground(role),
+            ComponentColorToken::RoleHover(role) => Self::RoleHover(role),
+            ComponentColorToken::RoleSoft(role) => Self::RoleSoft(role),
+            ComponentColorToken::RoleSoftHover(role) => Self::RoleSoftHover(role),
+        }
+    }
+
+    /// Returns the underlying semantic token and optional alpha factor, or
+    /// `Err(hsla)` when this color is a literal value.
+    pub fn into_token(self) -> Result<(ComponentColorToken, Option<f32>), Hsla> {
+        match self {
+            Self::Literal(color) => Err(color),
+            Self::Background => Ok((ComponentColorToken::Background, None)),
+            Self::Foreground => Ok((ComponentColorToken::Foreground, None)),
+            Self::Muted => Ok((ComponentColorToken::Muted, None)),
+            Self::Surface => Ok((ComponentColorToken::Surface, None)),
+            Self::SurfaceForeground => Ok((ComponentColorToken::SurfaceForeground, None)),
+            Self::SurfaceSecondary => Ok((ComponentColorToken::SurfaceSecondary, None)),
+            Self::SurfaceTertiary => Ok((ComponentColorToken::SurfaceTertiary, None)),
+            Self::Border => Ok((ComponentColorToken::Border, None)),
+            Self::Separator => Ok((ComponentColorToken::Separator, None)),
+            Self::Focus => Ok((ComponentColorToken::Focus, None)),
+            Self::Overlay => Ok((ComponentColorToken::Overlay, None)),
+            Self::OverlayForeground => Ok((ComponentColorToken::OverlayForeground, None)),
+            Self::FieldBackground => Ok((ComponentColorToken::FieldBackground, None)),
+            Self::FieldForeground => Ok((ComponentColorToken::FieldForeground, None)),
+            Self::FieldPlaceholder => Ok((ComponentColorToken::FieldPlaceholder, None)),
+            Self::FieldBorder => Ok((ComponentColorToken::FieldBorder, None)),
+            Self::Role(role) => Ok((ComponentColorToken::Role(role), None)),
+            Self::RoleForeground(role) => Ok((ComponentColorToken::RoleForeground(role), None)),
+            Self::RoleHover(role) => Ok((ComponentColorToken::RoleHover(role), None)),
+            Self::RoleSoft(role) => Ok((ComponentColorToken::RoleSoft(role), None)),
+            Self::RoleSoftHover(role) => Ok((ComponentColorToken::RoleSoftHover(role), None)),
+            Self::Alpha(token, alpha) => Ok((token, Some(alpha))),
+        }
+    }
+
+    /// Scales this color's opacity by `alpha` (clamped to `0.0..=1.0`),
+    /// preserving dynamic light/dark token resolution when semantic.
+    pub fn with_alpha(self, alpha: f32) -> Self {
+        let clamped = clamp_alpha(alpha);
+        match self.into_token() {
+            Err(color) => Self::Literal(color.opacity(clamped)),
+            Ok((token, Some(existing))) => Self::Alpha(token, clamp_alpha(existing) * clamped),
+            Ok((token, None)) => Self::Alpha(token, clamped),
+        }
+    }
+
     /// Resolves this color against `colors`.
     pub fn resolve(self, colors: &ThemeColors) -> Hsla {
-        let role = |role| match role {
-            Color::Default => &colors.default,
-            Color::Accent => &colors.accent,
-            Color::Success => &colors.success,
-            Color::Warning => &colors.warning,
-            Color::Danger => &colors.danger,
-        };
-        match self {
-            Self::Literal(color) => color,
-            Self::Background => colors.background,
-            Self::Foreground => colors.foreground,
-            Self::Muted => colors.muted,
-            Self::Surface => colors.surface.background,
-            Self::SurfaceForeground => colors.surface.foreground,
-            Self::SurfaceSecondary => colors.surface_secondary,
-            Self::SurfaceTertiary => colors.surface_tertiary,
-            Self::Border => colors.border,
-            Self::FieldBackground => colors.field.background,
-            Self::FieldForeground => colors.field.foreground,
-            Self::FieldPlaceholder => colors.field.placeholder,
-            Self::Role(color) => role(color).color,
-            Self::RoleForeground(color) => role(color).foreground,
-            Self::RoleHover(color) => role(color).hover(),
-            Self::RoleSoft(color) => role(color).soft(),
+        match self.into_token() {
+            Err(color) => color,
+            Ok((token, None)) => token.resolve(colors),
+            Ok((token, Some(alpha))) => token.resolve(colors).opacity(clamp_alpha(alpha)),
         }
     }
 }
@@ -197,8 +441,24 @@ impl<T> ComponentTheme<T> {
 }
 
 impl<T: ComponentStyle> ComponentTheme<T> {
-    fn resolve_with(&self, names: &[SharedString], mut on_missing: impl FnMut(&SharedString)) -> T {
-        let mut style = self.defaults.clone();
+    /// Merges `overlay` onto `self`, refining `defaults` and merging each
+    /// named recipe by key instead of discarding existing entries.
+    pub fn refine(&mut self, overlay: &Self) {
+        self.defaults.refine(&overlay.defaults);
+        for (name, style) in &overlay.recipes {
+            self.recipes
+                .entry(name.clone())
+                .and_modify(|existing| existing.refine(style))
+                .or_insert_with(|| style.clone());
+        }
+    }
+
+    fn apply_with(
+        &self,
+        style: &mut T,
+        names: &[SharedString],
+        mut on_missing: impl FnMut(&SharedString),
+    ) {
         for name in names {
             if let Some(recipe) = self.recipes.get(name) {
                 style.refine(recipe);
@@ -206,20 +466,21 @@ impl<T: ComponentStyle> ComponentTheme<T> {
                 on_missing(name);
             }
         }
-        style
     }
 
     /// Resolve defaults, then named recipes in order. Missing names add no
     /// override, so switching to a stock theme restores stock presentation.
     pub fn resolve(&self, names: &[SharedString]) -> T {
-        self.resolve_with(names, |_| {})
+        let mut style = self.defaults.clone();
+        self.apply_with(&mut style, names, |_| {});
+        style
     }
 
-    /// Like [`ComponentTheme::resolve`], while also notifying any handler
-    /// registered with [`set_unknown_recipe_diagnostic_handler`] when a
-    /// requested recipe name is absent from `self.recipes`.
-    pub fn resolve_named(&self, component: &str, names: &[SharedString]) -> T {
-        self.resolve_with(names, |name| {
+    /// Applies named recipes onto an already-resolved `style` without
+    /// re-applying `self.defaults`, notifying any active
+    /// [`UnknownRecipeDiagnosticHandler`] for missing recipe names.
+    pub fn refine_named(&self, component: &str, style: &mut T, names: &[SharedString]) {
+        self.apply_with(style, names, |name| {
             if let Some(handler) = SCOPED_UNKNOWN_RECIPE_HANDLER
                 .with(|slot| slot.borrow().clone())
                 .or_else(|| {
@@ -237,7 +498,16 @@ impl<T: ComponentStyle> ComponentTheme<T> {
                     available,
                 });
             }
-        })
+        });
+    }
+
+    /// Like [`ComponentTheme::resolve`], while also notifying any handler
+    /// registered with [`set_unknown_recipe_diagnostic_handler`] when a
+    /// requested recipe name is absent from `self.recipes`.
+    pub fn resolve_named(&self, component: &str, names: &[SharedString]) -> T {
+        let mut style = self.defaults.clone();
+        self.refine_named(component, &mut style, names);
+        style
     }
 }
 
@@ -490,6 +760,187 @@ component_style! {
         vertical_tab_min_width: Pixels,
     }
 }
+component_style! {
+    /// ToggleButton defaults and named recipes.
+    ToggleButtonStyle {
+        /// Toggle variant.
+        variant: @exact ToggleVariant,
+        /// Size step.
+        size: @exact Size,
+        /// Corner radius.
+        radius: Pixels,
+        /// Explicit height.
+        height: Pixels,
+        /// Minimum width.
+        min_width: Pixels,
+        /// Explicit width.
+        width: Pixels,
+        /// Horizontal padding.
+        padding_x: Pixels,
+        /// Label text size.
+        text_size: Pixels,
+        /// Label line height.
+        line_height: Pixels,
+        /// Gap between child elements.
+        gap: Pixels,
+        /// Overall opacity multiplier in `0.0..=1.0`.
+        opacity: @exact f32,
+        /// Resting background color when unselected.
+        background: ComponentColor,
+        /// Resting foreground color when unselected.
+        foreground: ComponentColor,
+        /// Background color while hovered.
+        hover_bg: ComponentColor,
+        /// Foreground color while hovered.
+        hover_foreground: ComponentColor,
+        /// Background color while selected.
+        selected_bg: ComponentColor,
+        /// Foreground color while selected.
+        selected_foreground: ComponentColor,
+    }
+}
+component_style! {
+    /// Badge defaults and named recipes.
+    BadgeStyle {
+        /// Size step.
+        size: @exact Size,
+        /// Corner radius.
+        radius: Pixels,
+        /// Background fill color.
+        background: ComponentColor,
+        /// Text foreground color.
+        foreground: ComponentColor,
+        /// Cutout border/ring color separating the badge from its anchor.
+        border_color: ComponentColor,
+    }
+}
+component_style! {
+    /// Chip defaults and named recipes.
+    ChipStyle {
+        /// Visual variant.
+        variant: @exact ChipVariant,
+        /// Size step.
+        size: @exact Size,
+        /// Corner radius.
+        radius: Pixels,
+        /// Explicit height.
+        height: Pixels,
+        /// Horizontal padding.
+        padding_x: Pixels,
+        /// Label text size.
+        text_size: Pixels,
+        /// Gap between child elements.
+        gap: Pixels,
+        /// Background color.
+        background: ComponentColor,
+        /// Foreground color.
+        foreground: ComponentColor,
+    }
+}
+component_style! {
+    /// Checkbox defaults and named recipes.
+    CheckboxStyle {
+        /// Control box corner radius.
+        radius: Pixels,
+        /// Square control indicator box size.
+        control_size: Pixels,
+        /// Selected/indeterminate fill color.
+        accent_bg: ComponentColor,
+        /// Checkmark/dash stroke color inside the selected box.
+        accent_foreground: ComponentColor,
+        /// Border color for an unselected or outlined box.
+        border_color: ComponentColor,
+    }
+}
+component_style! {
+    /// RadioGroup / Radio defaults and named recipes.
+    RadioStyle {
+        /// Outer radio circle size.
+        control_size: Pixels,
+        /// Inner selected dot size.
+        indicator_size: Pixels,
+        /// Selected fill / accent ring color.
+        accent_color: ComponentColor,
+        /// Unselected border color.
+        border_color: ComponentColor,
+    }
+}
+component_style! {
+    /// Modal dialog panel and backdrop defaults and named recipes.
+    ModalStyle {
+        /// Panel corner radius.
+        radius: Pixels,
+        /// Inner dialog padding.
+        padding: Pixels,
+        /// Backdrop scrim style.
+        backdrop: @exact Backdrop,
+        /// Dialog panel background color.
+        background: ComponentColor,
+        /// Dialog panel foreground color.
+        foreground: ComponentColor,
+    }
+}
+component_style! {
+    /// Sheet panel and handle defaults and named recipes.
+    SheetStyle {
+        /// Panel corner radius.
+        radius: Pixels,
+        /// Backdrop scrim style.
+        backdrop: @exact Backdrop,
+        /// Sheet panel background color.
+        background: ComponentColor,
+        /// Sheet panel foreground color.
+        foreground: ComponentColor,
+        /// Drag handle bar color.
+        handle_color: ComponentColor,
+    }
+}
+component_style! {
+    /// Toast card and viewport defaults and named recipes.
+    ToastStyle {
+        /// Toast card corner radius.
+        radius: Pixels,
+        /// Uniform inner card padding.
+        padding: Pixels,
+        /// Toast card width in the viewport.
+        width: Pixels,
+        /// Vertical gap between stacked expanded toasts.
+        gap: Pixels,
+        /// Card background color.
+        background: ComponentColor,
+        /// Card foreground color.
+        foreground: ComponentColor,
+        /// Card border / dark-mode hairline color.
+        border_color: ComponentColor,
+    }
+}
+component_style! {
+    /// Table metrics and surface defaults and named recipes.
+    TableStyle {
+        /// Shell corner radius.
+        radius: Pixels,
+        /// Header row height.
+        header_height: Pixels,
+        /// Body row height.
+        row_height: Pixels,
+        /// Horizontal cell padding.
+        cell_padding_x: Pixels,
+        /// Vertical cell padding.
+        cell_padding_y: Pixels,
+        /// Header cell text size.
+        header_text_size: Pixels,
+        /// Body cell text size.
+        cell_text_size: Pixels,
+        /// Header row background color.
+        header_bg: ComponentColor,
+        /// Unselected body row hover wash color.
+        row_hover_bg: ComponentColor,
+        /// Selected row background tint color.
+        selected_row_bg: ComponentColor,
+        /// Header rule and cell divider color.
+        separator_color: ComponentColor,
+    }
+}
 
 /// Button recipes can combine semantic colors with a sparse GPUI root style.
 /// Instance `sx` is refined over this style; instance builders retain precedence.
@@ -503,6 +954,22 @@ pub struct ButtonStyle {
     pub size: Option<Size>,
     /// Corner radius.
     pub radius: Option<Pixels>,
+    /// Explicit height.
+    pub height: Option<Pixels>,
+    /// Minimum width.
+    pub min_width: Option<Pixels>,
+    /// Explicit width.
+    pub width: Option<Pixels>,
+    /// Horizontal padding.
+    pub padding_x: Option<Pixels>,
+    /// Label text size.
+    pub text_size: Option<Pixels>,
+    /// Label line height.
+    pub line_height: Option<Pixels>,
+    /// Gap between child elements.
+    pub gap: Option<Pixels>,
+    /// Overall opacity multiplier in `0.0..=1.0`.
+    pub opacity: Option<f32>,
     /// Resting background.
     pub background: Option<ComponentColor>,
     /// Resting foreground.
@@ -544,6 +1011,54 @@ impl ButtonStyle {
     /// Sets the corner radius.
     pub fn radius(mut self, radius: impl Into<Pixels>) -> Self {
         self.radius = Some(radius.into());
+        self
+    }
+
+    /// Sets the explicit height.
+    pub fn height(mut self, height: impl Into<Pixels>) -> Self {
+        self.height = Some(height.into());
+        self
+    }
+
+    /// Sets the minimum width.
+    pub fn min_width(mut self, min_width: impl Into<Pixels>) -> Self {
+        self.min_width = Some(min_width.into());
+        self
+    }
+
+    /// Sets the explicit width.
+    pub fn width(mut self, width: impl Into<Pixels>) -> Self {
+        self.width = Some(width.into());
+        self
+    }
+
+    /// Sets the horizontal padding.
+    pub fn padding_x(mut self, padding_x: impl Into<Pixels>) -> Self {
+        self.padding_x = Some(padding_x.into());
+        self
+    }
+
+    /// Sets the label text size.
+    pub fn text_size(mut self, text_size: impl Into<Pixels>) -> Self {
+        self.text_size = Some(text_size.into());
+        self
+    }
+
+    /// Sets the label line height.
+    pub fn line_height(mut self, line_height: impl Into<Pixels>) -> Self {
+        self.line_height = Some(line_height.into());
+        self
+    }
+
+    /// Sets the gap between child elements.
+    pub fn gap(mut self, gap: impl Into<Pixels>) -> Self {
+        self.gap = Some(gap.into());
+        self
+    }
+
+    /// Sets the opacity multiplier in `0.0..=1.0`.
+    pub fn opacity(mut self, opacity: f32) -> Self {
+        self.opacity = Some(opacity);
         self
     }
 
@@ -610,6 +1125,14 @@ impl ComponentStyle for ButtonStyle {
             variant,
             size,
             radius,
+            height,
+            min_width,
+            width,
+            padding_x,
+            text_size,
+            line_height,
+            gap,
+            opacity,
             background,
             foreground,
             hover_bg,
@@ -652,6 +1175,24 @@ pub struct ComponentThemes {
     pub textarea: ComponentTheme<TextAreaStyle>,
     /// Tabs defaults and recipes.
     pub tabs: ComponentTheme<TabsStyle>,
+    /// ToggleButton defaults and recipes.
+    pub toggle_button: ComponentTheme<ToggleButtonStyle>,
+    /// Badge defaults and recipes.
+    pub badge: ComponentTheme<BadgeStyle>,
+    /// Chip defaults and recipes.
+    pub chip: ComponentTheme<ChipStyle>,
+    /// Checkbox defaults and recipes.
+    pub checkbox: ComponentTheme<CheckboxStyle>,
+    /// RadioGroup / Radio defaults and recipes.
+    pub radio: ComponentTheme<RadioStyle>,
+    /// Modal defaults and recipes.
+    pub modal: ComponentTheme<ModalStyle>,
+    /// Sheet defaults and recipes.
+    pub sheet: ComponentTheme<SheetStyle>,
+    /// Toast defaults and recipes.
+    pub toast: ComponentTheme<ToastStyle>,
+    /// Table defaults and recipes.
+    pub table: ComponentTheme<TableStyle>,
 }
 
 impl ComponentThemes {
@@ -713,6 +1254,83 @@ impl ComponentThemes {
     pub fn tabs(mut self, tabs: ComponentTheme<TabsStyle>) -> Self {
         self.tabs = tabs;
         self
+    }
+
+    /// Sets the toggle button defaults and recipes.
+    pub fn toggle_button(mut self, toggle_button: ComponentTheme<ToggleButtonStyle>) -> Self {
+        self.toggle_button = toggle_button;
+        self
+    }
+
+    /// Sets the badge defaults and recipes.
+    pub fn badge(mut self, badge: ComponentTheme<BadgeStyle>) -> Self {
+        self.badge = badge;
+        self
+    }
+
+    /// Sets the chip defaults and recipes.
+    pub fn chip(mut self, chip: ComponentTheme<ChipStyle>) -> Self {
+        self.chip = chip;
+        self
+    }
+
+    /// Sets the checkbox defaults and recipes.
+    pub fn checkbox(mut self, checkbox: ComponentTheme<CheckboxStyle>) -> Self {
+        self.checkbox = checkbox;
+        self
+    }
+
+    /// Sets the radio defaults and recipes.
+    pub fn radio(mut self, radio: ComponentTheme<RadioStyle>) -> Self {
+        self.radio = radio;
+        self
+    }
+
+    /// Sets the modal defaults and recipes.
+    pub fn modal(mut self, modal: ComponentTheme<ModalStyle>) -> Self {
+        self.modal = modal;
+        self
+    }
+
+    /// Sets the sheet defaults and recipes.
+    pub fn sheet(mut self, sheet: ComponentTheme<SheetStyle>) -> Self {
+        self.sheet = sheet;
+        self
+    }
+
+    /// Sets the toast defaults and recipes.
+    pub fn toast(mut self, toast: ComponentTheme<ToastStyle>) -> Self {
+        self.toast = toast;
+        self
+    }
+
+    /// Sets the table defaults and recipes.
+    pub fn table(mut self, table: ComponentTheme<TableStyle>) -> Self {
+        self.table = table;
+        self
+    }
+
+    /// Merges `overlay` onto `self` without discarding unmentioned families or recipes.
+    pub fn refine(&mut self, overlay: &Self) {
+        self.slider.refine(&overlay.slider);
+        self.switch.refine(&overlay.switch);
+        self.select.refine(&overlay.select);
+        self.menu.refine(&overlay.menu);
+        self.button.refine(&overlay.button);
+        self.text_field.refine(&overlay.text_field);
+        self.tooltip.refine(&overlay.tooltip);
+        self.popover.refine(&overlay.popover);
+        self.textarea.refine(&overlay.textarea);
+        self.tabs.refine(&overlay.tabs);
+        self.toggle_button.refine(&overlay.toggle_button);
+        self.badge.refine(&overlay.badge);
+        self.chip.refine(&overlay.chip);
+        self.checkbox.refine(&overlay.checkbox);
+        self.radio.refine(&overlay.radio);
+        self.modal.refine(&overlay.modal);
+        self.sheet.refine(&overlay.sheet);
+        self.toast.refine(&overlay.toast);
+        self.table.refine(&overlay.table);
     }
 }
 
@@ -919,5 +1537,64 @@ mod tests {
         );
         let literal = oklch(0.2, 0.0, 0.0);
         assert_eq!(ComponentColor::from(literal).resolve(&colors), literal);
+
+        fn assert_copy<T: Copy>(v: T) -> (T, T) {
+            (v, v)
+        }
+        let (a, b) = assert_copy(ComponentColor::Foreground.with_alpha(0.15));
+        assert_eq!(a, b);
+        assert_eq!(
+            a.resolve(&colors),
+            colors.foreground.opacity(0.15),
+            "semantic alpha adapts to the active light/dark palette"
+        );
+        let dark = ThemeColors::dark();
+        assert_eq!(a.resolve(&dark), dark.foreground.opacity(0.15));
+
+        assert_eq!(
+            ComponentColor::from_token(ComponentColorToken::Foreground, Some(f32::NAN)),
+            ComponentColor::Alpha(ComponentColorToken::Foreground, 1.0)
+        );
+        assert_eq!(
+            ComponentColor::Alpha(ComponentColorToken::Foreground, f32::NAN).with_alpha(0.5),
+            ComponentColor::Alpha(ComponentColorToken::Foreground, 0.5)
+        );
+    }
+
+    #[test]
+    fn button_promoted_box_metrics_and_theme_refine_merge_cleanly() {
+        let mut base = ComponentThemes::default().button(
+            ComponentTheme::new(ButtonStyle::default().height(px(36.)).gap(px(6.))).recipe(
+                "overlay",
+                ButtonStyle::default()
+                    .width(px(48.))
+                    .padding_x(px(8.))
+                    .opacity(0.9),
+            ),
+        );
+        let overlay = ComponentThemes::default().button(
+            ComponentTheme::new(ButtonStyle::default().text_size(px(13.)))
+                .recipe(
+                    "overlay",
+                    ButtonStyle::default()
+                        .height(px(32.))
+                        .min_width(px(40.))
+                        .line_height(px(16.)),
+                )
+                .recipe("added", ButtonStyle::default().gap(px(4.))),
+        );
+        base.refine(&overlay);
+        let resolved_default = base.button.resolve(&[]);
+        assert_eq!(resolved_default.height, Some(px(36.)));
+        assert_eq!(resolved_default.text_size, Some(px(13.)));
+
+        let resolved_overlay = base.button.resolve(&["overlay".into()]);
+        assert_eq!(resolved_overlay.height, Some(px(32.)));
+        assert_eq!(resolved_overlay.width, Some(px(48.)));
+        assert_eq!(resolved_overlay.min_width, Some(px(40.)));
+        assert_eq!(resolved_overlay.padding_x, Some(px(8.)));
+        assert_eq!(resolved_overlay.line_height, Some(px(16.)));
+        assert_eq!(resolved_overlay.opacity, Some(0.9));
+        assert_eq!(base.button.resolve(&["added".into()]).gap, Some(px(4.)));
     }
 }

@@ -135,7 +135,7 @@ impl RenderOnce for Skeleton {
                 self.h.or_else(|| (!has_children).then(|| px(24.))),
                 |el, h| el.h(h),
             );
-        let mut base = crate::util::apply_sx(base, &self.sx);
+        let mut base = crate::util::apply_sx(base, self.sx.as_deref());
         let corners: gpui::Corners<gpui::AbsoluteLength> = base.style().corner_radii.clone().into();
 
         // Each nested solid fill gets the same phase in the parent's

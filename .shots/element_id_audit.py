@@ -92,7 +92,7 @@ GALLERY_ROOT = 'gallery'
 # in that exact file, so an entry whose site was fixed or moved fails this
 # audit until the entry goes too.
 CONSTANT_ALLOWED = {
-    ('crates/herogpui-components/src/util.rs', 'herogpui-focus-root'):
+    ('crates/herogpui-components/src/util/focus.rs', 'herogpui-focus-root'):
         'there is exactly one app focus root per window by construction -- '
         '`util::app_focus_root` wraps the window\'s root element -- so the '
         'singleton is the contract rather than an accident. A second one on '

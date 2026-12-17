@@ -10,6 +10,7 @@ members = [
     "examples/hello-button",
     "examples/form",
     "examples/theme-switch",
+    "examples/desktop-workbench",
 ]
 
 # No `exclude` table: the workspace has no generated source trees. (An earlier
@@ -17,7 +18,7 @@ members = [
 # root; that mechanism is retired -- see `docs/upstream/retired-patches/`.)
 
 [workspace.package]
-version = "0.16.3"
+version = "0.17.0"
 edition = "2024"
 rust-version = "1.100"
 license = "Apache-2.0"
@@ -89,11 +90,11 @@ unicode-segmentation = "1.13"
 proptest = { version = "1", default-features = false, features = ["std"] }
 prettyplease = "0.3.0"
 syn = { version = "3.0.9", features = ["full", "parsing"] }
-herogpui-core = { version = "0.16.3", path = "crates/herogpui-core" }
-herogpui-theme = { version = "0.16.3", path = "crates/herogpui-theme" }
-herogpui-components = { version = "0.16.3", path = "crates/herogpui-components" }
-herogpui = { version = "0.16.3", path = "crates/herogpui" }
-herogpui-gallery = { version = "0.16.3", path = "gallery" }
+herogpui-core = { version = "0.17.0", path = "crates/herogpui-core" }
+herogpui-theme = { version = "0.17.0", path = "crates/herogpui-theme" }
+herogpui-components = { version = "0.17.0", path = "crates/herogpui-components" }
+herogpui = { version = "0.17.0", path = "crates/herogpui" }
+herogpui-gallery = { version = "0.17.0", path = "gallery" }
 
 # Lint policy lives here so every crate gets the same one via
 # `lints.workspace = true`; a crate that forgets that line is the only way to

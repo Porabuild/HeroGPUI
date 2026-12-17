@@ -16,7 +16,6 @@
 //! row/column.
 
 use crate::harness;
-use crate::source_scan;
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -112,17 +111,69 @@ fn calendar_unavailable_cells_use_status_disabled_visuals_without_losing_keyboar
     );
 }
 
-/// Remaining source-text check: the not-allowed cursor. The test platform
-/// records the cursor it is asked for privately and offers no readback.
-#[test]
-fn calendar_unavailable_cells_ask_for_the_not_allowed_cursor() {
-    for file in ["calendar.rs", "range_calendar.rs"] {
-        let source = source_scan::component_src(file);
-        assert!(
-            source.contains("CursorStyle::OperationNotAllowed"),
-            "{file}: unavailable calendar cells need the v3 not-allowed cursor"
-        );
-    }
+/// An unavailable date keeps keyboard focusability above, and rejects pointer
+/// selection on both Calendar and RangeCalendar.
+#[gpui::test]
+fn calendar_unavailable_cells_reject_pointer_selection(cx: &mut TestAppContext) {
+    let cal_state = cx.new(|cx| {
+        let mut s = CalendarState::new(cx);
+        s.view_year = 2025;
+        s.view_month = 12;
+        s.view_day = 1;
+        s
+    });
+    let range_state = cx.new(|cx| {
+        let mut s = DateRangeState::new(cx);
+        s.view_year = 2025;
+        s.view_month = 12;
+        s.view_day = 1;
+        s
+    });
+    let cal_id = cal_state.entity_id().as_u64();
+    let range_id = range_state.entity_id().as_u64();
+
+    let cal_view = cal_state.clone();
+    let cal_cx = open_host(cx, move || {
+        Calendar::new(cal_view.clone())
+            .is_date_unavailable(|d| d.day == 15)
+            .into_any_element()
+    });
+    let unavail = cal_cx
+        .debug_bounds(Box::leak(
+            cal_cell_selector(cal_id, 2025, 12, 15).into_boxed_str(),
+        ))
+        .expect("calendar day 15 bounds");
+    click(
+        cal_cx,
+        f32::from(unavail.center().x),
+        f32::from(unavail.center().y),
+    );
+    assert_eq!(
+        cal_cx.update(|_, cx| cal_state.read(cx).selected()),
+        None,
+        "clicking an unavailable date on Calendar must not select it"
+    );
+
+    let range_view = range_state.clone();
+    let range_cx = open_host(cx, move || {
+        RangeCalendar::new(range_view.clone())
+            .is_date_unavailable(|d, _| d.day == 15)
+            .into_any_element()
+    });
+    let range_unavail_key = format!("range-cal-{range_id}-2025-12-day-15");
+    let unavail = range_cx
+        .debug_bounds(Box::leak(range_unavail_key.into_boxed_str()))
+        .expect("range calendar day 15 bounds");
+    click(
+        range_cx,
+        f32::from(unavail.center().x),
+        f32::from(unavail.center().y),
+    );
+    assert_eq!(
+        range_cx.update(|_, cx| (range_state.read(cx).start, range_state.read(cx).end)),
+        (None, None),
+        "clicking an unavailable date on RangeCalendar must not start a range"
+    );
 }
 
 #[gpui::test]

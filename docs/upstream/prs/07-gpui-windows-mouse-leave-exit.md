@@ -1,12 +1,12 @@
 # 07: gpui_windows: Emit pointer exit and out-of-window move on `WM_MOUSELEAVE` / `WM_NCMOUSELEAVE`
 
 Patch: [`07-gpui-windows-mouse-leave-exit.patch`](07-gpui-windows-mouse-leave-exit.patch).
-Base: `gpui-pre-windows 0.3.11` (`zed@f816e1f`). File: `crates/gpui_windows/src/events.rs` (+78/-2).
+Base: `zed@f816e1f`. Patch path: `crates/gpui_windows/src/events.rs` (+78/-2; renamed to `crates/gpui_platform_windows/src/events.rs` in GPUI `0.3.0`).
 
-`git apply --check`: OK on the `gpui-pre-windows 0.3.11` source tree (`crates/gpui_windows`).
-Cross-compile `cargo check -p gpui-pre-windows --tests --target x86_64-pc-windows-msvc`: OK (with `llvm-rc`). Live Windows message-loop verification must be run on Windows.
+`git apply --check`: OK on the `zed@f816e1f` `crates/gpui_windows` source tree.
+Cross-compile `cargo check -p gpui_platform_windows --tests --target x86_64-pc-windows-msvc`: OK (with `llvm-rc`). Live Windows message-loop verification must be run on Windows.
 
-Still needed at `f816e1f` (`gpui-pre 0.3.11`): yes. `handle_mouse_leave_msg` clears `self.state.hovered` and notifies the cursor-visibility callback, but never updates `mouse_position` or emits `PlatformInput::MouseMove` / `PlatformInput::MouseExited`, leaving hover states stuck when the pointer leaves fast or across window edges (`events.rs:395-409`).
+Still needed at HeroGPUI's pinned `gpui_platform = "=0.3.0"` (`zed@d68056d`): yes. `handle_mouse_leave_msg` clears `self.state.hovered` and notifies the cursor-visibility callback, but never updates `mouse_position` or emits `PlatformInput::MouseMove` / `PlatformInput::MouseExited`, leaving hover states stuck when the pointer leaves fast or across window edges (`gpui_platform_windows-0.3.0/src/events.rs:399-413`).
 
 ---
 
@@ -28,7 +28,7 @@ This updates `handle_mouse_leave_msg(&self, handle: HWND)`:
 
 Motivation: HeroGPUI controls and downstream Windows apps (including Poratake) rely on prompt hover cleanup when the pointer leaves a compact window or crosses over another window.
 
-Testing: `cargo test -p gpui_windows` on Windows, plus manual verification moving the cursor rapidly out of a window with hovered buttons/tooltips and behind an overlapping window.
+Testing: `cargo test -p gpui_platform_windows` on Windows, plus manual verification moving the cursor rapidly out of a window with hovered buttons/tooltips and behind an overlapping window.
 
 Release Notes:
 
@@ -36,4 +36,4 @@ Release Notes:
 
 ---
 
-HeroGPUI follow-up once released: remove the corresponding local `events.rs` workaround in downstream Windows forks (`gpui-pre-windows`).
+HeroGPUI follow-up once released: remove the corresponding local `events.rs` workaround in any downstream Windows fork once adopted in published `gpui_platform_windows`.

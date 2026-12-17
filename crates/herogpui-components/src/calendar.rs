@@ -200,24 +200,113 @@ pub(crate) fn month_heading_for_locale(locale: &str, year: i32, month: u32) -> O
 
 /// Format the month containing this actual Gregorian day.
 pub(crate) fn date_heading_for_locale(locale: &str, date: Date) -> Option<String> {
-    use icu_datetime::{fieldsets, input::Date as IcuDate, options::YearStyle, DateTimeFormatter};
-    use icu_locale_core::Locale as IcuLocale;
+    date_heading_with_options(locale, date, None)
+}
 
-    let hindi = locale.split('-').next() == Some("hi");
-    let locale = locale.parse::<IcuLocale>().ok()?;
-    let formatter = DateTimeFormatter::try_new(
-        locale.into(),
-        fieldsets::YM::long().with_year_style(YearStyle::Full),
-    )
-    .ok()?;
+/// Format a visible month heading applying optional `DateFormatOptions`.
+pub(crate) fn date_heading_with_options(
+    locale: &str,
+    date: Date,
+    options: Option<&herogpui_core::DateFormatOptions>,
+) -> Option<String> {
+    use herogpui_core::{DateMonthStyle, DateYearStyle};
+    use icu_datetime::{
+        fieldsets,
+        input::Date as IcuDate,
+        options::{Alignment, YearStyle},
+        DateTimeFormatter,
+    };
+    use unicode_segmentation::UnicodeSegmentation as _;
+
+    let active = options.filter(|opts| !opts.is_empty());
+    let icu_locale = crate::calendar_system::apply_date_format_locale(locale, active)?;
+    let hindi = icu_locale.id.language.as_str() == "hi";
     let month = u8::try_from(date.month).ok()?;
     let day = u8::try_from(date.day).ok()?;
-    let heading = formatter
-        .format(&IcuDate::try_new_iso(date.year, month, day).ok()?)
-        .to_string();
+    let iso = IcuDate::try_new_iso(date.year, month, day).ok()?;
+
+    let year_style = match active.and_then(|opts| opts.era) {
+        Some(_) => YearStyle::WithEra,
+        None => YearStyle::Full,
+    };
+    let month_style = active.and_then(|opts| opts.month);
+    let mut heading = match month_style {
+        None | Some(DateMonthStyle::Long) => DateTimeFormatter::try_new(
+            icu_locale.clone().into(),
+            fieldsets::YM::long().with_year_style(year_style),
+        )
+        .ok()?
+        .format(&iso)
+        .to_string(),
+        Some(DateMonthStyle::Short) => DateTimeFormatter::try_new(
+            icu_locale.clone().into(),
+            fieldsets::YM::medium().with_year_style(year_style),
+        )
+        .ok()?
+        .format(&iso)
+        .to_string(),
+        Some(DateMonthStyle::Narrow) => {
+            let mut ym = DateTimeFormatter::try_new(
+                icu_locale.clone().into(),
+                fieldsets::YM::medium().with_year_style(year_style),
+            )
+            .ok()?
+            .format(&iso)
+            .to_string();
+            if let Ok(m_fmt) =
+                DateTimeFormatter::try_new(icu_locale.clone().into(), fieldsets::M::medium())
+            {
+                let m_text = m_fmt.format(&iso).to_string();
+                if let Some(first) = m_text.graphemes(true).next() {
+                    if let Some(pos) = ym.find(&m_text) {
+                        ym.replace_range(pos..pos + m_text.len(), first);
+                    }
+                }
+            }
+            ym
+        }
+        Some(DateMonthStyle::Numeric) => DateTimeFormatter::try_new(
+            icu_locale.clone().into(),
+            fieldsets::YM::short().with_year_style(year_style),
+        )
+        .ok()?
+        .format(&iso)
+        .to_string(),
+        Some(DateMonthStyle::TwoDigit) => DateTimeFormatter::try_new(
+            icu_locale.clone().into(),
+            fieldsets::YM::short()
+                .with_year_style(year_style)
+                .with_alignment(Alignment::Column),
+        )
+        .ok()?
+        .format(&iso)
+        .to_string(),
+    };
+
+    if active.is_some_and(|opts| opts.year == Some(DateYearStyle::TwoDigit)) {
+        let locale_tag = icu_locale.to_string();
+        let fallback_year = crate::calendar_system::CalendarSystem::for_locale(&locale_tag)
+            .map_or(date.year, |sys| sys.from_gregorian(date).0);
+        let full_year = DateTimeFormatter::try_new(
+            icu_locale.into(),
+            fieldsets::Y::long().with_year_style(YearStyle::Full),
+        )
+        .ok()
+        .map_or_else(
+            || fallback_year.to_string(),
+            |fmt| fmt.format(&iso).to_string(),
+        );
+        heading = crate::calendar_system::shorten_year_token(&heading, &full_year, fallback_year);
+    }
+
     // Intl's Hindi Saka month heading places era and year before
     // the month. ICU4X's YM skeleton places both at the end.
-    if hindi {
+    if hindi
+        && !matches!(
+            month_style,
+            Some(DateMonthStyle::Numeric | DateMonthStyle::TwoDigit)
+        )
+    {
         if let Some((month, year)) = heading.strip_suffix(" शक").and_then(|s| s.rsplit_once(' '))
         {
             return Some(format!("शक {year} {month}"));
@@ -571,6 +660,8 @@ pub struct Calendar {
     visible_years: Option<usize>,
     /// `Calendar.YearPickerTriggerHeading.offset.months`.
     year_heading_offset_months: i32,
+    /// `Calendar.YearPickerTriggerHeading.format` / `Calendar.YearPickerGrid.format`.
+    format: Option<herogpui_core::DateFormatOptions>,
     on_year_picker_open_change:
         Option<std::sync::Arc<dyn Fn(&bool, &mut Window, &mut App) + 'static>>,
     on_focus_change: Option<std::sync::Arc<dyn Fn(&Date, &mut Window, &mut App) + 'static>>,
@@ -691,6 +782,7 @@ impl Calendar {
             year_picker: false,
             visible_years: None,
             year_heading_offset_months: 0,
+            format: None,
             on_year_picker_open_change: None,
             on_focus_change: None,
             on_change: None,
@@ -888,6 +980,12 @@ impl Calendar {
         self
     }
 
+    /// `Calendar.YearPickerTriggerHeading.format` / `Calendar.YearPickerGrid.format` — customizes month/year/era formatting.
+    pub fn format(mut self, format: herogpui_core::DateFormatOptions) -> Self {
+        self.format = Some(format);
+        self
+    }
+
     /// `onYearPickerOpenChange` — reports the built-in heading trigger opening
     /// or closing the year grid.
     pub fn on_year_picker_open_change(
@@ -953,6 +1051,8 @@ struct Frame<'a> {
     /// it, otherwise wherever the arrow keys have walked to. `None` while the
     /// grid does not hold the keyboard.
     focused: Option<Date>,
+    grid_focus: &'a gpui::FocusHandle,
+    recorded_active_cell: std::cell::Cell<bool>,
     anchor: Date,
     visible_start: Option<Date>,
     cell_size: gpui::Pixels,
@@ -966,7 +1066,8 @@ impl Calendar {
         outside_month: bool,
         frame: &Frame<'_>,
         key: String,
-        cx: &App,
+        window: &Window,
+        cx: &mut App,
     ) -> gpui::AnyElement {
         let colors = cx.colors();
         let accent = colors.accent;
@@ -1173,7 +1274,7 @@ impl Calendar {
         // `Calendar.CellIndicator` — a dot under the day, which is what v3's
         // event calendar draws.
         let marked = self.cell_indicator.as_ref().is_some_and(|f| f(date));
-        gpui::div()
+        let mut cell = gpui::div()
             .flex_1()
             .h(frame.cell_size)
             .relative()
@@ -1201,8 +1302,12 @@ impl Calendar {
                         .bg(if is_sel { accent.foreground } else { marker }),
                 )
             })
-            .when(outside_month, |cell| cell.opacity(0.5))
-            .into_any_element()
+            .when(outside_month, |cell| cell.opacity(0.5));
+        if frame.focused == Some(date) && !outside_month && !frame.recorded_active_cell.get() {
+            frame.recorded_active_cell.set(true);
+            cell = crate::util::record_focus_bounds(cell, frame.grid_focus, window, cx);
+        }
+        cell.into_any_element()
     }
 
     /// The visible weekday headers.
@@ -1253,7 +1358,7 @@ impl Calendar {
         let Some(date) = system.to_gregorian(year, month, 1) else {
             return String::new();
         };
-        date_heading_for_locale(system.locale(), date)
+        date_heading_with_options(system.locale(), date, self.format.as_ref())
             .unwrap_or_else(|| month_year_heading(date.year, date.month))
     }
 
@@ -1278,16 +1383,24 @@ impl Calendar {
         outside_month: bool,
         frame: &Frame<'_>,
         key: String,
-        cx: &App,
+        window: &Window,
+        cx: &mut App,
     ) -> gpui::AnyElement {
         match date {
-            Some(date) => self.day_cell(date, outside_month, frame, key, cx),
+            Some(date) => self.day_cell(date, outside_month, frame, key, window, cx),
             None => gpui::div().size(frame.cell_size).into_any_element(),
         }
     }
 
     /// The 7-column grid for a single month, including both adjacent months.
-    fn month_grid(&self, y: i32, m: u32, frame: &Frame<'_>, cx: &App) -> gpui::AnyElement {
+    fn month_grid(
+        &self,
+        y: i32,
+        m: u32,
+        frame: &Frame<'_>,
+        window: &Window,
+        cx: &mut App,
+    ) -> gpui::AnyElement {
         let system = self.system();
         let lead = self.constraints.lead_cells_in(system, y, m);
         let dim = system.days_in_month(y, m) as usize;
@@ -1314,6 +1427,7 @@ impl Calendar {
                         true,
                         frame,
                         format!("{}-{y}-{m}-outside-{py}-{pm}-d{day}", frame.base),
+                        window,
                         cx,
                     )
                 } else {
@@ -1332,6 +1446,7 @@ impl Calendar {
                             true,
                             frame,
                             format!("{}-{y}-{m}-outside-{ny}-{nm}-d{nd}", frame.base),
+                            window,
                             cx,
                         )
                     } else {
@@ -1340,6 +1455,7 @@ impl Calendar {
                             false,
                             frame,
                             format!("{}-{y}-{m}-d{day_num}", frame.base),
+                            window,
                             cx,
                         )
                     }
@@ -1386,7 +1502,7 @@ impl Calendar {
             .flex()
             .flex_col()
             .gap(px(4.));
-        let year_label = self.system().year_labels();
+        let year_label = self.system().year_labels_with_format(self.format.as_ref());
         for chunk in view.years.chunks(3) {
             let mut row = gpui::div().flex().flex_shrink_0().gap(px(4.));
             for &year in chunk {
@@ -1754,6 +1870,8 @@ impl RenderOnce for Calendar {
             cursor: &cursor,
             base: &base,
             focused: ring_at,
+            grid_focus: &grid_focus,
+            recorded_active_cell: std::cell::Cell::new(false),
             anchor,
             visible_start: matches!(self.duration, VisibleDuration::Days(_)).then_some(anchor),
             cell_size: column_width / 7.,
@@ -2303,7 +2421,7 @@ impl RenderOnce for Calendar {
                         .child(calendar_view::panel_header(title, previous, next)),
                 );
                 col = col.child(self.weekday_header(visible_start, window, cx));
-                col = col.child(self.month_grid(y, m, &frame, cx));
+                col = col.child(self.month_grid(y, m, &frame, window, cx));
                 row = row.child(col);
             }
             root = root.child(headings);
@@ -2356,6 +2474,7 @@ impl RenderOnce for Calendar {
                             false,
                             &frame,
                             format!("{base}-{}", date.format_iso()),
+                            window,
                             cx,
                         ),
                         None => gpui::div().flex_1().h(px(36.)).into_any_element(),
@@ -2395,7 +2514,7 @@ impl RenderOnce for Calendar {
         }
         root = root.child(viewport);
 
-        root = crate::util::apply_sx(root, &self.sx);
+        root = crate::util::apply_sx(root, self.sx.as_deref());
         // `useCalendarBase` is `role: 'application'`, named by the visible
         // range description. Stated after the layout chain.
         let app_name = if let Some(&(year, month)) = months.first() {
@@ -2420,7 +2539,9 @@ impl RenderOnce for Calendar {
                 },
             )
         });
-        root = crate::util::record_focus_bounds(root, &grid_focus, window, cx);
+        if !frame.recorded_active_cell.get() {
+            root = crate::util::record_focus_bounds(root, &grid_focus, window, cx);
+        }
 
         if columns > 1 {
             let heading = heading_focuses
@@ -2882,6 +3003,108 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn date_heading_with_options_formats_month_year_era_and_calendar() {
+        use herogpui_core::{DateEraStyle, DateFormatOptions, DateMonthStyle, DateYearStyle};
+        let jan = Date::new(2026, 1, 1);
+
+        let short = date_heading_with_options(
+            "en-US",
+            jan,
+            Some(&DateFormatOptions::new().month(DateMonthStyle::Short)),
+        )
+        .unwrap();
+        assert_eq!(short, "Jan 2026");
+
+        let two_digit = date_heading_with_options(
+            "en-US",
+            jan,
+            Some(
+                &DateFormatOptions::new()
+                    .month(DateMonthStyle::TwoDigit)
+                    .year(DateYearStyle::TwoDigit),
+            ),
+        )
+        .unwrap();
+        assert_eq!(two_digit, "01/26");
+
+        let narrow_two_digit = date_heading_with_options(
+            "en-US",
+            jan,
+            Some(
+                &DateFormatOptions::new()
+                    .month(DateMonthStyle::Narrow)
+                    .year(DateYearStyle::TwoDigit),
+            ),
+        )
+        .unwrap();
+        assert_eq!(narrow_two_digit, "J 26");
+
+        let with_era = date_heading_with_options(
+            "en-US",
+            jan,
+            Some(&DateFormatOptions::new().era(DateEraStyle::Short)),
+        )
+        .unwrap();
+        assert!(
+            with_era.contains("2026") && with_era.contains("AD"),
+            "expected era heading, got {with_era:?}"
+        );
+
+        let buddhist = date_heading_with_options(
+            "en-US",
+            jan,
+            Some(&DateFormatOptions::new().calendar("buddhist")),
+        )
+        .unwrap();
+        assert!(
+            buddhist.contains("2569"),
+            "buddhist year for 2026 must appear in {buddhist:?}"
+        );
+
+        assert_eq!(
+            crate::calendar_system::shorten_year_token("January 2569 BE", "2569 BE", 2569),
+            "January 69 BE"
+        );
+        assert_eq!(
+            crate::calendar_system::shorten_year_token("Pausha 1948 शक", "1948 शक", 1948),
+            "Pausha 48 शक"
+        );
+        assert_eq!(
+            crate::calendar_system::shorten_year_token("2026年1月", "2026年", 2026),
+            "26年1月"
+        );
+
+        let opts_two_digit = DateFormatOptions::new().year(DateYearStyle::TwoDigit);
+        let buddhist_2d =
+            date_heading_with_options("en-US-u-ca-buddhist", jan, Some(&opts_two_digit)).unwrap();
+        assert!(
+            buddhist_2d.contains("69") && !buddhist_2d.contains("2569"),
+            "buddhist two-digit heading must shorten 2569 to 69, got {buddhist_2d:?}"
+        );
+
+        let indian_2d =
+            date_heading_with_options("hi-IN-u-ca-indian", jan, Some(&opts_two_digit)).unwrap();
+        assert!(
+            !indian_2d.contains("1947"),
+            "indian two-digit heading must not retain 4-digit Saka year, got {indian_2d:?}"
+        );
+
+        let ja_2d = date_heading_with_options("ja-JP", jan, Some(&opts_two_digit)).unwrap();
+        assert!(
+            ja_2d.contains("26年") && !ja_2d.contains("2026"),
+            "Japanese two-digit heading must keep 年 unit, got {ja_2d:?}"
+        );
+
+        let buddhist_sys =
+            crate::calendar_system::CalendarSystem::for_locale("en-US-u-ca-buddhist").unwrap();
+        let buddhist_label = buddhist_sys.year_labels_with_format(Some(&opts_two_digit))(2569);
+        assert!(
+            buddhist_label.contains("69") && !buddhist_label.contains("2569"),
+            "buddhist two-digit year label must preserve era and shorten digits, got {buddhist_label:?}"
+        );
     }
 }
 

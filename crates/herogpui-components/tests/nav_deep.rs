@@ -88,7 +88,6 @@
 //! gpui's `div.rs`, which maps Enter/Space and nothing else).
 
 use crate::harness;
-use crate::source_scan;
 
 use std::{cell::Cell, collections::HashSet, rc::Rc, time::Duration};
 
@@ -1278,13 +1277,33 @@ fn disclosure_group_duplicate_titles_keep_distinct_key_identity(cx: &mut TestApp
 // Breadcrumbs
 // ---------------------------------------------------------------------------
 
-/// GPUI's debug tree omits current-page flags. The foundation test checks
-/// AccessKit serialization and this checks which item supplies the flag.
-#[test]
-fn current_breadcrumb_publishes_accesskit_current_page_state() {
-    let source = source_scan::component_src("breadcrumbs.rs");
-    assert!(source.contains("current: is_last.then_some(a11y::AriaCurrent::Page)"));
-    assert!(source.contains("ControlState::disabled(!is_link)"));
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
+#[gpui::test]
+fn current_breadcrumb_publishes_accesskit_current_page_state(cx: &mut TestAppContext) {
+    use gpui::accesskit::AriaCurrent;
+    use herogpui_components::a11y::{observer, Role};
+
+    let vcx = open_host(cx, || {
+        Breadcrumbs::new(vec![
+            Crumb::new("Home"),
+            Crumb::new("Library"),
+            Crumb::new("Live"),
+        ])
+        .into_any_element()
+    });
+    let nodes = vcx.update(observer::snapshot_window);
+    let home = harness::find_semantic(&nodes, Role::Link, "Home");
+    let lib = harness::find_semantic(&nodes, Role::Link, "Library");
+    let live = harness::find_semantic(&nodes, Role::Link, "Live");
+    assert_eq!(home.node.aria_current(), None);
+    assert!(!home.node.is_disabled());
+    assert_eq!(lib.node.aria_current(), None);
+    assert!(!lib.node.is_disabled());
+    assert_eq!(live.node.aria_current(), Some(AriaCurrent::Page));
+    assert!(
+        live.node.is_disabled(),
+        "the current page crumb must be disabled like React Aria's current link"
+    );
 }
 
 //

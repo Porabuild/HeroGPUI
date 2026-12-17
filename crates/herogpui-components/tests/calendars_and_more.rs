@@ -3611,3 +3611,73 @@ fn range_calendar_value_builder_seeds_once_and_never_clobbers_edits(cx: &mut Tes
         "a re-render must not re-apply the value seed over the user's pick"
     );
 }
+
+#[gpui::test]
+fn calendar_and_range_calendar_apply_date_format_options(cx: &mut TestAppContext) {
+    use herogpui_core::{DateFormatOptions, DateMonthStyle, DateYearStyle};
+
+    harness::still();
+    let cal = cx.new(|cx| CalendarState::with_selected(cx, Date::new(2026, 3, 15)));
+    let range = cx.new(|cx| {
+        DateRangeState::with_range(
+            cx,
+            Some(Date::new(2026, 3, 10)),
+            Some(Date::new(2026, 3, 15)),
+        )
+    });
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_row()
+            .gap(px(16.))
+            .child(
+                Calendar::new(cal.clone())
+                    .aria_label("Single")
+                    .locale("en-US")
+                    .is_year_picker_open(true)
+                    .format(
+                        DateFormatOptions::new()
+                            .month(DateMonthStyle::Short)
+                            .year(DateYearStyle::TwoDigit),
+                    ),
+            )
+            .child(
+                RangeCalendar::new(range.clone())
+                    .aria_label("Range")
+                    .locale("en-US")
+                    .format(DateFormatOptions::new().calendar("buddhist")),
+            )
+            .into_any_element()
+    });
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let json = window
+            .debug_a11y_tree_json()
+            .expect("active AccessKit tree");
+        let tree: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let nodes = tree["nodes"].as_object().unwrap();
+        assert!(
+            nodes
+                .values()
+                .any(|node| node["aria"]["role"] == "Application"
+                    && node["aria"]["label"] == "Single, Mar 26"),
+            "Calendar::format must reflect formatted heading: {json}"
+        );
+        assert!(
+            nodes
+                .values()
+                .any(|node| node["aria"]["role"] == "Button" && node["aria"]["label"] == "26"),
+            "Calendar::format must format year picker cells: {json}"
+        );
+        assert!(
+            nodes.values().any(|node| {
+                node["aria"]["role"] == "Application"
+                    && node["aria"]["label"]
+                        .as_str()
+                        .is_some_and(|l| l.starts_with("Range, ") && l.contains("2569"))
+            }),
+            "RangeCalendar::format(.calendar(\"buddhist\")) must format heading in BE 2569: {json}"
+        );
+    });
+}

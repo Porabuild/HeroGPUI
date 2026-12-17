@@ -197,7 +197,8 @@ export function helperItems(src) {
   const structs = new Map();
   // A RenderOnce helper can derive IntoElement. The derive belongs to the
   // exported snippet too, while gallery-only visibility does not.
-  const structItem = /^((?:#\[derive\([^()]*\)\]\s*)*)(?:pub(?:\([a-z]+\))? )?struct\s+([A-Za-z_][A-Za-z0-9_]*)/gm;
+  const structItem =
+    /^((?:#\[derive\([^()]*\)\]\s*)*)(?:pub(?:\([a-z]+\))? )?struct\s+([A-Za-z_][A-Za-z0-9_]*)/gm;
   for (const m of src.matchAll(structItem)) {
     const start = m.index + m[1].length;
     const end = statementEnd(src, start, src.length, true);

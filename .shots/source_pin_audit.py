@@ -50,8 +50,6 @@ AUDITS = ('behaviour_audit.py', 'design_audit.py', 'anim_audit.py',
 
 # Files that mention source text without being pins, with the reason.
 EXEMPT = {
-    'crates/herogpui-components/tests/source_scan/mod.rs':
-        'the scanner helpers themselves; their call sites are counted',
     'crates/herogpui-components/src/gallery_source.rs':
         'embeds gallery sources for display, asserts nothing on them',
 }

@@ -678,7 +678,7 @@ impl RenderOnce for DatePicker {
                     is_focus_visible: is_focus_within && crate::util::focus_visible(cx),
                     is_open: open,
                 }));
-            return crate::util::apply_sx(content_root, &self.sx).into_any_element();
+            return crate::util::apply_sx(content_root, self.sx.as_deref()).into_any_element();
         }
         let (overlay_phase, dismissal_token) = crate::util::overlay_scope(
             window,
@@ -789,8 +789,7 @@ impl RenderOnce for DatePicker {
             cx,
         );
         // `useDatePicker` derives the trigger from `useOverlayTrigger`, so
-        // it is a button with `aria-expanded`. `aria-haspopup` has no gpui
-        // builder (see `crate::a11y`).
+        // it is a button with `aria-expanded` and `aria-haspopup="dialog"`.
         if self.is_disabled {
             trigger = trigger.opacity(cx.layout().disabled_opacity);
         }
@@ -804,9 +803,11 @@ impl RenderOnce for DatePicker {
                     )),
                 )
                 .a11y_expanded(open)
-                .a11y_state(a11y::ControlState::disabled(
-                    self.is_disabled || self.is_read_only,
-                ))
+                .a11y_state(a11y::ControlState {
+                    disabled: self.is_disabled || self.is_read_only,
+                    popup: Some(gpui::accesskit::HasPopup::Dialog),
+                    ..a11y::ControlState::default()
+                })
             })
         });
         if !self.is_disabled && !self.is_read_only {
@@ -1117,7 +1118,7 @@ impl RenderOnce for DatePicker {
             ));
         }
 
-        crate::util::apply_sx(root.track_focus(&blur_scope), &self.sx).into_any_element()
+        crate::util::apply_sx(root.track_focus(&blur_scope), self.sx.as_deref()).into_any_element()
     }
 }
 

@@ -25,6 +25,7 @@ sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILDER = os.path.join(ROOT, 'crates/herogpui-theme/src/theme.rs')
 DOCUMENT = os.path.join(ROOT, 'crates/herogpui-theme/src/theme_document.rs')
+COMPONENTS = os.path.join(ROOT, 'crates/herogpui-theme/src/components.rs')
 THEME_TOML = os.path.join(ROOT, 'crates/herogpui-theme/Cargo.toml')
 FACADE_TOML = os.path.join(ROOT, 'crates/herogpui/Cargo.toml')
 
@@ -37,18 +38,27 @@ RENAME = {
 DOCUMENT_ONLY = {'base'}
 
 # Builder methods that are not JSON keys.
-# `components` is a typed Rust subtree (`ComponentThemes` + recipes), not a
-# CSS-variable-style sparse JSON token.
+# `refine_components` is a Rust helper that merges typed overrides atop loaded
+# component recipes (`components` is serialized via `ThemeDocument::components`).
 # `role_hover`/`accent_hover` are the imperative spellings of the per-role
 # `hover` key on a `roles` entry (`roles.accent.hover`); a JSON document
 # carries the value there, not under a key of its own.
-BUILDER_ONLY = {'build', 'components', 'role_hover', 'accent_hover'}
+BUILDER_ONLY = {'build', 'refine_components', 'role_hover', 'accent_hover'}
+
+# Runtime-only fields intentionally excluded from JSON `*StyleDocument` DTOs.
+STYLE_ONLY = {
+    'ButtonStyle': {'style'},
+}
 
 PUB_FN = re.compile(r'pub fn ([A-Za-z_][A-Za-z0-9_]*)\s*\(')
 # A field of ThemeDocument: `pub name:` at struct indent, skipping serde attrs.
 FIELD = re.compile(r'^\s+pub ([A-Za-z_][A-Za-z0-9_]*)\s*:', re.M)
+MACRO_FIELD = re.compile(r'^\s+([a-z_][a-z0-9_]*)\s*:', re.M)
 IMPL_BUILDER = re.compile(r'impl ThemeBuilder \{')
 STRUCT_DOCUMENT = re.compile(r'pub struct ThemeDocument \{')
+STRUCT_COMPONENTS = re.compile(r'pub struct ComponentThemes \{')
+STRUCT_COMPONENTS_DOC = re.compile(r'pub struct ComponentThemesDocument \{')
+STRUCT_BUTTON_STYLE = re.compile(r'pub struct ButtonStyle \{')
 
 
 def builder_methods(source):
@@ -63,8 +73,8 @@ def builder_methods(source):
     return set(PUB_FN.findall(body))
 
 
-def document_fields(source):
-    start = STRUCT_DOCUMENT.search(source)
+def struct_fields(source, header_re):
+    start = header_re.search(source)
     if start is None:
         return set()
     body = source[start.end():]
@@ -74,10 +84,48 @@ def document_fields(source):
     return set(FIELD.findall(body))
 
 
-def audit(builder_src=None, document_src=None, theme_toml=None, facade_toml=None):
+def component_styles(components_src):
+    """Map runtime *Style name -> set of field names from components.rs."""
+    styles = {}
+    for m in re.finditer(
+        r'component_style!\s*\{[\s\S]*?^\s*([A-Za-z_][A-Za-z0-9_]*Style)\s*\{([\s\S]*?)^\s*\}',
+        components_src,
+        re.M,
+    ):
+        styles[m.group(1)] = set(MACRO_FIELD.findall(m.group(2)))
+    btn = struct_fields(components_src, STRUCT_BUTTON_STYLE)
+    if btn:
+        styles['ButtonStyle'] = btn
+    return styles
+
+
+def document_styles(document_src):
+    """Map runtime *Style name -> set of DTO field names from theme_document.rs."""
+    styles = {}
+    for m in re.finditer(
+        r'style_document!\s*\{[\s\S]*?^\s*[A-Za-z_][A-Za-z0-9_]*StyleDocument\s+for\s+([A-Za-z_][A-Za-z0-9_]*Style)(?:\s*\[[^\]]+\])?\s*\{([\s\S]*?)^\s*\}',
+        document_src,
+        re.M,
+    ):
+        styles[m.group(1)] = set(MACRO_FIELD.findall(m.group(2)))
+    return styles
+
+
+def document_fields(source):
+    return struct_fields(source, STRUCT_DOCUMENT)
+
+
+def audit(
+    builder_src=None,
+    document_src=None,
+    theme_toml=None,
+    facade_toml=None,
+    components_src=None,
+):
     failures = []
     builder_src = builder_src if builder_src is not None else open(BUILDER, encoding='utf-8').read()
     document_src = document_src if document_src is not None else open(DOCUMENT, encoding='utf-8').read()
+    components_src = components_src if components_src is not None else open(COMPONENTS, encoding='utf-8').read()
     theme_toml = theme_toml if theme_toml is not None else open(THEME_TOML, encoding='utf-8').read()
     facade_toml = facade_toml if facade_toml is not None else open(FACADE_TOML, encoding='utf-8').read()
 
@@ -98,6 +146,34 @@ def audit(builder_src=None, document_src=None, theme_toml=None, facade_toml=None
     for method in sorted(expected_methods - methods):
         failures.append(('MISSING METHOD', f'ThemeDocument implies ThemeBuilder::{method} which is gone'))
 
+    comp_fields = struct_fields(components_src, STRUCT_COMPONENTS)
+    comp_doc_fields = struct_fields(document_src, STRUCT_COMPONENTS_DOC)
+    if not comp_fields:
+        failures.append(('NO COMP FIELDS', 'ComponentThemes has no pub fields'))
+    if not comp_doc_fields:
+        failures.append(('NO COMP DOC FIELDS', 'ComponentThemesDocument has no pub fields'))
+    for key in sorted(comp_fields - comp_doc_fields):
+        failures.append(('MISSING COMP KEY', f'ComponentThemes.{key} has no ComponentThemesDocument field'))
+    for key in sorted(comp_doc_fields - comp_fields):
+        failures.append(('EXTRA COMP KEY', f'ComponentThemesDocument.{key} is not on ComponentThemes'))
+
+    rt_styles = component_styles(components_src)
+    dto_styles = document_styles(document_src)
+    if not rt_styles:
+        failures.append(('NO RT STYLES', 'components.rs matched no *Style definitions'))
+    if not dto_styles:
+        failures.append(('NO DTO STYLES', 'theme_document.rs matched no *StyleDocument definitions'))
+    for style in sorted(set(rt_styles) - set(dto_styles)):
+        failures.append(('MISSING STYLE DTO', f'{style} has no *StyleDocument in theme_document.rs'))
+    for style in sorted(set(dto_styles) - set(rt_styles)):
+        failures.append(('EXTRA STYLE DTO', f'{style}Document has no runtime {style} in components.rs'))
+    for style in sorted(set(rt_styles) & set(dto_styles)):
+        ignored = STYLE_ONLY.get(style, set())
+        for key in sorted((rt_styles[style] - ignored) - dto_styles[style]):
+            failures.append(('MISSING STYLE KEY', f'{style}.{key} has no {style}Document field'))
+        for key in sorted(dto_styles[style] - rt_styles[style]):
+            failures.append(('EXTRA STYLE KEY', f'{style}Document.{key} is not on {style}'))
+
     if 'serde = ["dep:serde", "dep:serde_json"]' not in theme_toml and \
             'serde = ["dep:serde_json", "dep:serde"]' not in theme_toml:
         # Accept either order of the optional deps.
@@ -117,6 +193,7 @@ def audit(builder_src=None, document_src=None, theme_toml=None, facade_toml=None
 def self_test():
     builder = open(BUILDER, encoding='utf-8').read()
     document = open(DOCUMENT, encoding='utf-8').read()
+    components = open(COMPONENTS, encoding='utf-8').read()
     theme_toml = open(THEME_TOML, encoding='utf-8').read()
     facade_toml = open(FACADE_TOML, encoding='utf-8').read()
 
@@ -130,7 +207,7 @@ def self_test():
         '    pub fn invented(self) -> Self { self }\n    pub fn build(self) -> Theme {',
         1,
     )
-    verdicts = [f[0] for f in audit(injected, document, theme_toml, facade_toml)[0]]
+    verdicts = [f[0] for f in audit(injected, document, theme_toml, facade_toml, components)[0]]
     expect('MISSING KEY' in verdicts,
            'a ThemeBuilder method with no ThemeDocument field must fail: %r' % verdicts)
 
@@ -140,9 +217,29 @@ def self_test():
         '    pub field_border: Option<String>,\n    pub invented: Option<String>,',
         1,
     )
-    verdicts = [f[0] for f in audit(builder, injected_doc, theme_toml, facade_toml)[0]]
+    verdicts = [f[0] for f in audit(builder, injected_doc, theme_toml, facade_toml, components)[0]]
     expect('EXTRA KEY' in verdicts,
            'a ThemeDocument field with no ThemeBuilder method must fail: %r' % verdicts)
+
+    # A runtime ComponentThemes field with no ComponentThemesDocument field.
+    injected_comp = components.replace(
+        '    /// Table defaults and recipes.\n    pub table: ComponentTheme<TableStyle>,',
+        '    /// Table defaults and recipes.\n    pub table: ComponentTheme<TableStyle>,\n    pub invented_comp: ComponentTheme<TableStyle>,',
+        1,
+    )
+    verdicts = [f[0] for f in audit(builder, document, theme_toml, facade_toml, injected_comp)[0]]
+    expect('MISSING COMP KEY' in verdicts,
+           'a ComponentThemes field without ComponentThemesDocument field must fail: %r' % verdicts)
+
+    # A runtime *Style field with no *StyleDocument field.
+    injected_style = components.replace(
+        '    SliderStyle {\n        /// Corner radius.\n        radius: Pixels,',
+        '    SliderStyle {\n        /// Corner radius.\n        radius: Pixels,\n        invented_prop: Pixels,',
+        1,
+    )
+    verdicts = [f[0] for f in audit(builder, document, theme_toml, facade_toml, injected_style)[0]]
+    expect('MISSING STYLE KEY' in verdicts,
+           'a *Style field without *StyleDocument field must fail: %r' % verdicts)
 
     # serde on by default.
     on_by_default = theme_toml.replace(
@@ -150,17 +247,27 @@ def self_test():
         '[features]\ndefault = ["serde"]\n',
         1,
     )
-    verdicts = [f[0] for f in audit(builder, document, on_by_default, facade_toml)[0]]
+    verdicts = [f[0] for f in audit(builder, document, on_by_default, facade_toml, components)[0]]
     expect('DEFAULT FEATURE' in verdicts,
            'serde as a default feature of herogpui-theme must fail: %r' % verdicts)
 
+    empty_comp = [f[0] for f in audit(builder, document, theme_toml, facade_toml, '')[0]]
+    expect('NO COMP FIELDS' in empty_comp and 'NO RT STYLES' in empty_comp,
+           'empty components source must fail closed: %r' % empty_comp)
+
+    empty_doc = [f[0] for f in audit(builder, '', theme_toml, facade_toml, components)[0]]
+    expect('NO COMP DOC FIELDS' in empty_doc and 'NO DTO STYLES' in empty_doc,
+           'empty document source must fail closed: %r' % empty_doc)
+
     print('self-test PASS: the scanner fails a ThemeBuilder method with no '
-          'ThemeDocument field, a document key with no builder, and serde '
-          'turned on by default.')
+          'ThemeDocument field, a document key with no builder, missing '
+          'ComponentThemes/*Style fields, and serde turned on by default.')
 
 
 def main():
     self_test()
+    if '--self-test' in sys.argv[1:]:
+        return
     failures, methods, fields = audit()
     print('builder methods read    : %d' % len(methods))
     print('document fields read    : %d' % len(fields))

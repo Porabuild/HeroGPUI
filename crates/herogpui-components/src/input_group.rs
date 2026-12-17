@@ -9,7 +9,7 @@ use gpui::{
     div, px, AnyElement, App, ElementId, InteractiveElement, IntoElement, MouseButton,
     ParentElement, Pixels, RenderOnce, SharedString, Styled, Window,
 };
-use herogpui_core::{element_id, FieldVariant};
+use herogpui_core::{element_id, FieldVariant, InputGroupRole};
 use herogpui_theme::ActiveTheme;
 
 use crate::{
@@ -57,7 +57,7 @@ impl RenderOnce for InputAddon {
             .flex_shrink_0()
             .text_color(cx.colors().field.placeholder)
             .child(self.text.to_string());
-        util::apply_sx(el, &self.sx)
+        util::apply_sx(el, self.sx.as_deref())
     }
 }
 
@@ -99,6 +99,9 @@ pub struct InputGroup {
     stacked: bool,
     children: Vec<AnyElement>,
     id: Option<ElementId>,
+    role: InputGroupRole,
+    variant_is_set: bool,
+    recipes: Vec<SharedString>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
 }
@@ -126,20 +129,38 @@ impl InputGroup {
             stacked: false,
             children: Vec::new(),
             id: None,
+            role: InputGroupRole::Group,
+            variant_is_set: false,
+            recipes: Vec::new(),
             sx: None,
         }
     }
 
-    /// Names this group so it can report `role="group"`. Unnamed groups
-    /// produce no AccessKit node.
+    /// Names this group so it can report `role="group"` (or `"region"`). Unnamed
+    /// groups and `role(InputGroupRole::Presentation)` produce no group node.
     pub fn id(mut self, id: impl Into<ElementId>) -> Self {
         self.id = Some(id.into());
+        self
+    }
+
+    /// Sets the container's ARIA role (`role` — `Group`, `Region`, or `Presentation`).
+    pub fn role(mut self, role: InputGroupRole) -> Self {
+        self.role = role;
         self
     }
 
     /// Sets the field variant.
     pub fn variant(mut self, variant: FieldVariant) -> Self {
         self.variant = variant;
+        self.variant_is_set = true;
+        self
+    }
+
+    /// Named theme overlay from [`herogpui_theme::ComponentThemes::text_field`]
+    /// (or [`herogpui_theme::ComponentThemes::textarea`] when wrapping a text area).
+    /// Stackable; a missing name adds no override.
+    pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
+        self.recipes.push(name.into());
         self
     }
 
@@ -309,7 +330,7 @@ impl ParentElement for InputGroup {
 }
 
 impl RenderOnce for InputGroup {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // `.input-group` rings on `focus-within`, and what is inside it is a
         // real `Input` or `TextArea`, so their state is where the focus is.
         // A `TextArea` is converted to an `Input` by `text_area`, so there is one
@@ -318,10 +339,32 @@ impl RenderOnce for InputGroup {
             .input
             .as_ref()
             .is_some_and(|input| input.state_focus(cx).is_focused(window));
+        let recipes = std::mem::take(&mut self.recipes);
+        let field_theme = crate::input::resolve_field_theme(self.is_textarea, &recipes, cx);
+        if !self.variant_is_set {
+            if let Some(variant) = field_theme.variant {
+                self.variant = variant;
+            }
+        }
+        if !self.is_textarea {
+            self.field.height = self.field.height.or(field_theme.height);
+        }
+        self.field.padding_x = self.field.padding_x.or(field_theme.padding_x);
+        if !self.field.is_bare_is_set {
+            if let Some(is_bare) = field_theme.is_bare {
+                self.field.is_bare = is_bare;
+            }
+        }
+        if self.field.focus_ring.is_none() {
+            self.field.focus_ring = field_theme.focus_ring;
+        }
+        self.radius = self.radius.or(field_theme.radius);
+        let theme_bg_token = field_theme.background;
         // The hover fade owns a keyed animation state, so the render below
         // needs to borrow the app mutably after reading the theme snapshot.
         // Keep the values local and stable for the complete field shell.
         let colors = cx.colors().clone();
+        let theme_bg = theme_bg_token.map(|c| c.resolve(&colors));
         let layout = cx.layout().clone();
         let is_invalid = self.is_invalid || self.error_message.is_some();
         let stacked = self.stacked && self.is_textarea;
@@ -409,6 +452,8 @@ impl RenderOnce for InputGroup {
                     FieldVariant::Primary => colors.field.focus(),
                     FieldVariant::Secondary => colors.default.color,
                 });
+            } else if let Some(bg) = theme_bg {
+                group = group.bg(bg);
             }
         }
         if self.full_width {
@@ -447,10 +492,10 @@ impl RenderOnce for InputGroup {
                 group,
                 element_id::scoped(&group_id, "hover-fade"),
                 crate::anim::HoverFadeSpec::new((
-                    match self.variant {
+                    theme_bg.unwrap_or(match self.variant {
                         FieldVariant::Primary => colors.field.background,
                         FieldVariant::Secondary => colors.default.color,
-                    },
+                    }),
                     hover_bg,
                 ))
                 .hover_border(Some(hover_border))
@@ -580,6 +625,7 @@ impl RenderOnce for InputGroup {
                 Some(radius) => input.radius(radius),
                 None => input,
             };
+            let input = input.with_group_theme(field_theme);
             let input = match field_box.focus_ring {
                 Some(show) => input.focus_ring(show),
                 None => input,
@@ -617,12 +663,20 @@ impl RenderOnce for InputGroup {
             root = root.child(crate::field::Description::new(description));
         }
 
-        root = util::apply_sx(root, &self.sx);
+        root = util::apply_sx(root, self.sx.as_deref());
         match self.id {
-            Some(id) => root
-                .id(id)
-                .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Group)))
-                .into_any_element(),
+            Some(id) => {
+                let root = root.id(id);
+                match self.role {
+                    InputGroupRole::Group => root
+                        .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Group)))
+                        .into_any_element(),
+                    InputGroupRole::Region => root
+                        .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Region)))
+                        .into_any_element(),
+                    InputGroupRole::Presentation => root.into_any_element(),
+                }
+            }
             None => root.into_any_element(),
         }
     }

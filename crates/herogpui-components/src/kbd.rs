@@ -250,7 +250,7 @@ impl RenderOnce for Kbd {
         // `.kbd__content` is the key text itself; `.kbd__abbr` is the `<abbr>`
         // v3 wraps it in for screen readers, which has no analogue here.
         el = el.children(self.children);
-        el = crate::util::apply_sx(el, &self.sx);
+        el = crate::util::apply_sx(el, self.sx.as_deref());
         el
     }
 }
@@ -299,7 +299,7 @@ impl RenderOnce for KbdAbbr {
             .w_full()
             .h_full()
             .child(self.key.symbol());
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 
@@ -351,7 +351,7 @@ impl RenderOnce for KbdContent {
             .items_center()
             .justify_center()
             .children(self.children);
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 

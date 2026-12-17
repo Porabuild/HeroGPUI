@@ -37,32 +37,52 @@ pub fn begin_frame(window: &Window, cx: &mut App) {
     let send = *send;
     cx.default_global::<Frame>().0.get_mut().clear();
     window.defer(cx, move |window, cx| {
-        let mut nodes = cx.global::<Frame>().0.take();
-        // A plain grid has no aria-rowcount. Its mounted rows must stay in
-        // the tree as the viewport moves. Virtual grids publish a count
-        // instead and should never announce their overscan rows.
-        if nodes
-            .iter()
-            .any(|entry| entry.bounds.size.height == gpui::px(0.))
-        {
-            let grids = nodes
+        let nodes = take_frame_nodes(cx);
+        send(nodes, window);
+    });
+}
+
+fn take_frame_nodes(cx: &mut App) -> Vec<PaintedControl> {
+    let mut nodes = cx.default_global::<Frame>().0.take();
+    // A plain grid has no aria-rowcount. Its mounted rows must stay in
+    // the tree as the viewport moves. Virtual grids publish a count
+    // instead and should never announce their overscan rows.
+    if nodes
+        .iter()
+        .any(|entry| entry.bounds.size.height == gpui::px(0.))
+    {
+        let retain: Vec<bool> = {
+            let grids: Vec<(&[ElementId], bool)> = nodes
                 .iter()
                 .filter(|entry| {
                     matches!(entry.node.role(), super::Role::Grid | super::Role::TreeGrid)
                 })
-                .map(|entry| (entry.path.clone(), entry.node.row_count().is_none()))
-                .collect::<std::collections::HashMap<_, _>>();
-            nodes.retain(|entry| {
-                entry.bounds.size.height > gpui::px(0.)
-                    || (1..entry.path.len())
-                        .rev()
-                        .find_map(|i| grids.get(&entry.path[..i]))
-                        .copied()
-                        .unwrap_or(false)
-            });
-        }
-        send(nodes, window);
-    });
+                .map(|entry| (entry.path.as_slice(), entry.node.row_count().is_none()))
+                .collect();
+            nodes
+                .iter()
+                .map(|entry| {
+                    entry.bounds.size.height > gpui::px(0.)
+                        || grids
+                            .iter()
+                            .filter(|(gp, _)| {
+                                !gp.is_empty()
+                                    && entry.path.len() > gp.len()
+                                    && entry.path.starts_with(gp)
+                            })
+                            .max_by_key(|(gp, _)| gp.len())
+                            .is_some_and(|(_, keep_zero)| *keep_zero)
+                })
+                .collect()
+        };
+        let mut idx = 0;
+        nodes.retain(|_| {
+            let keep = retain[idx];
+            idx += 1;
+            keep
+        });
+    }
+    nodes
 }
 
 // The builder methods don't take an App. Scope collection to the synchronous
@@ -189,13 +209,33 @@ impl Element for Marker {
             );
         let bounds = bounds.intersect(&mask);
         if !bounds.is_empty() || (mounted && (column || node.role() == super::Role::Row)) {
-            cx.global::<Frame>().0.borrow_mut().push(PaintedControl {
-                path: path.to_vec(),
-                is_separator: self.is_separator,
-                bounds,
-                node,
-                focus,
-            });
+            if let Some(frame) = cx.try_global::<Frame>() {
+                frame.0.borrow_mut().push(PaintedControl {
+                    path: path.to_vec(),
+                    is_separator: self.is_separator,
+                    bounds,
+                    node,
+                    focus,
+                });
+            }
         }
     }
+}
+
+/// Captures one frame of semantic controls for `window` without altering the
+/// caller's existing [`Observer`] installation.
+#[doc(hidden)]
+pub fn snapshot_window(window: &mut Window, cx: &mut App) -> Vec<PaintedControl> {
+    let previous = cx.try_global::<Observer>().map(|Observer(send)| *send);
+    cx.set_global(Observer(|_, _| {}));
+    cx.default_global::<Frame>().0.get_mut().clear();
+    window.refresh();
+    window.draw(cx).clear(cx);
+    let nodes = take_frame_nodes(cx);
+    if let Some(prev) = previous {
+        cx.set_global(Observer(prev));
+    } else {
+        cx.remove_global::<Observer>();
+    }
+    nodes
 }

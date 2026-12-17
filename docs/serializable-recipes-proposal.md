@@ -1,6 +1,6 @@
 # Proposal: Serializable Component Recipes in `herogpui-theme`
 
-**Status:** Design proposal (no schema committed yet; additive to `ComponentThemes` and `ThemeDocument`)  
+**Status:** Implemented in 0.17.0 (all 19 `ComponentThemes` families are serializable under `ThemeDocument::components` behind `serde`)  
 **Starting points:**
 - `crates/herogpui-theme/src/components.rs` (`ComponentThemes`, `ComponentTheme<T>`, `ComponentStyle`, `ComponentColor`, and typed `*Style` structs)
 - `crates/herogpui-theme/src/theme_document.rs` (`ThemeDocument`, `#[serde(deny_unknown_fields)]`, `oklch()` / `oklcha()` / hex color parsing)

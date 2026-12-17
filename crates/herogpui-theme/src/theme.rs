@@ -106,6 +106,13 @@ impl ThemeBuilder {
         self
     }
 
+    /// Refines the existing component defaults and named recipes without
+    /// replacing unrelated families or recipe keys.
+    pub fn refine_components(mut self, components: crate::ComponentThemes) -> Self {
+        self.theme.components.refine(&components);
+        self
+    }
+
     /// Sets the theme id.
     pub fn id(mut self, id: impl Into<SharedString>) -> Self {
         self.theme.id = id.into();

@@ -147,6 +147,8 @@ jobs:
         run: |
           pnpm run typecheck
           pnpm run lint
+          pnpm run format:check
+          pnpm run brand:check
           pnpm run build
 
   # The parity contract. These read the pinned v3.2.7 bundle checked in at

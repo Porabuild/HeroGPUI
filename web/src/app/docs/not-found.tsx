@@ -10,13 +10,19 @@ export default function DocsNotFound() {
       </p>
       <ul className="mt-6 flex flex-col gap-2 text-sm">
         <li>
-          <Link className="link" href="/docs/getting-started/quick-start">Quick Start</Link>
+          <Link className="link" href="/docs/getting-started/quick-start">
+            Quick Start
+          </Link>
         </li>
         <li>
-          <Link className="link" href="/docs/components">Component catalog</Link>
+          <Link className="link" href="/docs/components">
+            Component catalog
+          </Link>
         </li>
         <li>
-          <Link className="link" href="/">Home</Link>
+          <Link className="link" href="/">
+            Home
+          </Link>
         </li>
       </ul>
     </>

@@ -1,395 +1,452 @@
-//! The part-scoped `sx` ownership inventory.
+//! Part-scoped `sx` ownership contracts verified on rendered geometry and the
+//! painted scene.
 //!
-//! An `sx` override is resolved per painted part and per property, not once
-//! for a whole component: a tab-list background is not a selected-tab
-//! background, and a slider track color is not its value fill. Each entry
-//! below names the source function that owns one painted part or derived
-//! metric and the extractor that part is ruled against — `util::sx_background`,
-//! `util::sx_padding` or `util::sx_radius`.
-//!
-//! Every entry is decided; there are no pending conversions left:
-//!
-//! - **wired** — the part paints over the surface the root `sx` refines (or
-//!   derives from it), so it must read the extractor or it would cover the
-//!   override. The function owning the marker has to call the reader.
-//! - **independent** — the root `sx` refines a wrapper the part does not
-//!   paint over: the part is a control fill or field chrome of its own, or it
-//!   rests transparent over the root so the override already shows through.
-//!   Forwarding the wrapper's background into it is what principle 2 of
-//!   `docs/customisation-roadmap.md` forbids, and each part's state colour
-//!   has its own named seam instead. The function owning the marker must
-//!   *not* call the reader, so a later forward is a deliberate decision that
-//!   flips the entry rather than an accident.
-//!
-//! Either way the marker must still exist, so deleting or renaming a consumer
-//! fails the test rather than silently shrinking the inventory. Scoping is to
-//! the enclosing function, so a sibling's extractor call never satisfies an
-//! entry (see the fixtures at the bottom).
+//! - **Wired parts** paint over the surface root `sx` refines (`Button`,
+//!   `ToggleButton`, `CloseButton`, `Scrollbar`, `Tabs` tray, `Accordion`
+//!   surface), so root `.sx(|s| s.bg(..))` reaches their resting surface/thumb.
+//! - **Independent parts** (`Switch`, `Checkbox`, `ListBox`, `Pagination`,
+//!   `InputGroup`, `NumberField`) paint their own hover/control tokens via named
+//!   seams rather than borrowing the wrapper's `sx` background.
 
-use crate::source_scan;
+use crate::harness;
 
-use source_scan::{component_src, scope_contains};
+use gpui::{point, prelude::*, px, Modifiers, ScrollHandle, TestAppContext};
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
+use herogpui_components::a11y::{observer, Role};
+use herogpui_components::{
+    Accordion, AccordionItem, AccordionVariant, Autocomplete, Button, Checkbox, CloseButton, Input,
+    InputGroup, InputOTP, InputState, ListBox, ListBoxItem, NumberField, NumberState, OtpState,
+    Pagination, PickerItem, Scrollbar, Select, Switch, TabItem, Tabs, Tag, TagGroup, TimeField,
+    TimeState, ToggleButton,
+};
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
+use herogpui_components::{
+    Calendar, CalendarState, ComboBox, DateRangeState, Dropdown, MenuItem, RangeCalendar,
+};
 
-enum Ruling {
-    Wired,
-    /// Why the root `sx` does not reach this part, and the seam that does.
-    Independent(&'static str),
-}
+const ROOT_BG: gpui::Hsla = gpui::Hsla {
+    h: 0.42,
+    s: 0.72,
+    l: 0.40,
+    a: 1.0,
+};
 
-struct Part {
-    file: &'static str,
-    part: &'static str,
-    marker: &'static str,
-    reader: &'static str,
-    ruling: Ruling,
-}
+const INNER_HOVER: gpui::Hsla = gpui::Hsla {
+    h: 0.12,
+    s: 0.85,
+    l: 0.50,
+    a: 1.0,
+};
 
-impl Part {
-    const fn wired(
-        file: &'static str,
-        part: &'static str,
-        marker: &'static str,
-        reader: &'static str,
-    ) -> Self {
-        Self {
-            file,
-            part,
-            marker,
-            reader,
-            ruling: Ruling::Wired,
-        }
+#[gpui::test]
+fn wired_sx_parts_receive_root_overrides(cx: &mut TestAppContext) {
+    harness::still();
+
+    for (name, build) in [
+        (
+            "Button",
+            Box::new(|| {
+                Button::new("sx-btn")
+                    .label("Save")
+                    .sx(|s| s.bg(ROOT_BG))
+                    .into_any_element()
+            }) as Box<dyn Fn() -> gpui::AnyElement>,
+        ),
+        (
+            "ToggleButton",
+            Box::new(|| {
+                ToggleButton::new("sx-tb")
+                    .label("Pin")
+                    .sx(|s| s.bg(ROOT_BG))
+                    .into_any_element()
+            }),
+        ),
+        (
+            "CloseButton",
+            Box::new(|| {
+                CloseButton::new("sx-cb")
+                    .sx(|s| s.bg(ROOT_BG))
+                    .into_any_element()
+            }),
+        ),
+        (
+            "Accordion(Surface)",
+            Box::new(|| {
+                Accordion::new(vec![
+                    AccordionItem::new("a", "Header").content(gpui::div().child("Body"))
+                ])
+                .id("sx-acc")
+                .variant(AccordionVariant::Surface)
+                .sx(|s| s.bg(ROOT_BG))
+                .into_any_element()
+            }),
+        ),
+        (
+            "Tabs",
+            Box::new(|| {
+                Tabs::new(
+                    "sx-tabs",
+                    vec![TabItem::new("a", "One"), TabItem::new("b", "Two")],
+                    "a",
+                )
+                .sx(|s| s.bg(ROOT_BG))
+                .into_any_element()
+            }),
+        ),
+    ] {
+        let vcx = harness::open_host(cx, build);
+        let scene = harness::painted(vcx);
+        assert!(
+            harness::has_color(&scene.solids(), ROOT_BG),
+            "{name}: root sx background must paint on wired surface"
+        );
     }
 
-    const fn independent(
-        file: &'static str,
-        part: &'static str,
-        marker: &'static str,
-        reader: &'static str,
-        reason: &'static str,
-    ) -> Self {
-        Self {
-            file,
-            part,
-            marker,
-            reader,
-            ruling: Ruling::Independent(reason),
-        }
-    }
-}
-
-/// The root is a wrapper (the control row or field column); the part is the
-/// control's own state fill, painted over nothing the root owns.
-const OWN_CONTROL: &str = "the root sx refines the wrapper column/row; this part is the \
-     control's own state fill, recoloured through its named hover seam";
-/// The root is the field column; the part is the field chrome the `sx` docs
-/// say the override does not reach.
-const FIELD_CHROME: &str = "the root sx refines the column the field chrome sits in, not the \
-     chrome (see the component's `sx` docs); the chrome's hover endpoint has its own seam";
-/// The part rests transparent over the root surface.
-const RESTS_TRANSPARENT: &str = "the part rests transparent over the root surface, so a root \
-     sx background already shows through; the hover wash is a state endpoint with its own seam";
-/// The part lives in a detached popover panel, not on the root.
-const DETACHED_PANEL: &str = "the rows paint in the detached popover panel, which the root sx \
-     never refines; the row hover has its own seam";
-
-const INVENTORY: &[Part] = &[
-    // Wired: Button freezes both hover-fade endpoints on the resolved resting
-    // background, and the `sx` background is the resting value.
-    Part::wired(
-        "button.rs",
-        "fill and hover-fade endpoints",
-        "crate::anim::hover_fade(",
-        "util::sx_background",
-    ),
-    Part::wired(
-        "toggle_button.rs",
-        "fill and hover-fade endpoints",
-        "crate::anim::hover_fade(",
-        "util::sx_background",
-    ),
-    Part::wired(
-        "close_button.rs",
-        "fill and hover-fade endpoints",
-        "crate::anim::hover_fade(",
-        "util::sx_background",
-    ),
-    // Wired: the thumb paints the bar's only fill, so the `sx` background is
-    // its resting colour and the hover endpoint is resolved against it; the
-    // track box reads the cross-axis `sx` size, and the thumb's corners read
-    // the `sx` radii over the derived default.
-    Part::wired(
-        "scrollbar.rs",
-        "thumb resting and hover fill endpoints",
-        "crate::util::fade_endpoints(",
-        "util::sx_background",
-    ),
-    Part::wired(
-        "scrollbar.rs",
-        "track box thickness",
-        "let thickness = if horizontal {",
-        "util::sx_pixel_size",
-    ),
-    Part::wired(
-        "scrollbar.rs",
-        "thumb corner radii",
-        "crate::util::fill_unspecified_corners(",
-        "util::sx_radius",
-    ),
-    // Wired: the unselected-tab hover wash fades from the resolved tray fill,
-    // so a root `sx` background — refining the tray last — is part of the
-    // resting value the overlay colour is derived from, the same resting
-    // value `scrollbar.rs` resolves for its thumb.
-    Part::wired(
-        "tabs.rs",
-        "unselected-tab hover wash base",
-        "let tab_overlay = tray.alpha(",
-        "util::sx_background",
-    ),
-    // Wired: a Surface accordion's root is the card, and a closed trigger's
-    // fade paints its resting endpoint on the trigger itself; that endpoint
-    // is the resolved card fill, so an `sx` card colour is not covered by the
-    // stock surface under every header. The hover endpoint stays the state
-    // wash (`Accordion::hover_bg` or `bg-default`).
-    Part::wired(
-        "accordion.rs",
-        "surface trigger resting fade endpoint",
-        "crate::anim::hover_fade(",
-        "util::sx_background",
-    ),
-    // Independent: each decided against forwarding; see the reason.
-    Part::independent(
-        "switch.rs",
-        "track hover fill",
-        "track_motion_frame.render(",
-        "util::sx_background",
-        OWN_CONTROL,
-    ),
-    Part::independent(
-        "checkbox.rs",
-        "control fill fade",
-        "\"fill-fade\"",
-        "util::sx_background",
-        OWN_CONTROL,
-    ),
-    Part::independent(
-        "select.rs",
-        "trigger hover fill",
-        // The trigger's hover endpoint moved into the fade's `hover_border`
-        // argument when `anim` took ownership of the element's gpui hover
-        // style; the call is the consumer now.
-        "crate::anim::hover_fade(",
-        "util::sx_background",
-        FIELD_CHROME,
-    ),
-    Part::independent(
-        "list_box.rs",
-        "row hover fill",
-        ".hover(move |s| s.bg(hover_bg))",
-        "util::sx_background",
-        RESTS_TRANSPARENT,
-    ),
-    Part::independent(
-        "pagination.rs",
-        "control hover fill",
-        "crate::anim::hover_fade(",
-        "util::sx_background",
-        RESTS_TRANSPARENT,
-    ),
-    Part::independent(
-        "calendar.rs",
-        "day hover fill",
-        ".hover(move |s| s.bg(hover_bg))",
-        "util::sx_background",
-        RESTS_TRANSPARENT,
-    ),
-    Part::independent(
-        "range_calendar.rs",
-        "day hover fill",
-        ".hover(move |s| s.bg(hover_bg))",
-        "util::sx_background",
-        RESTS_TRANSPARENT,
-    ),
-    Part::independent(
-        "combo_box.rs",
-        "row hover fill",
-        ".hover(move |s| s.bg(hover_bg))",
-        "util::sx_background",
-        DETACHED_PANEL,
-    ),
-    Part::independent(
-        "autocomplete.rs",
-        "clear-button hover fill",
-        ".hover(move |st| st.bg(hover_bg))",
-        "util::sx_background",
-        FIELD_CHROME,
-    ),
-    Part::independent(
-        "dropdown.rs",
-        "row hover fill",
-        "row = row.hover(move |s| s.bg(row_hover_bg));",
-        "util::sx_background",
-        DETACHED_PANEL,
-    ),
-    Part::independent(
-        "tag_group.rs",
-        "tag hover fill",
-        "crate::anim::hover_fade(",
-        "util::sx_background",
-        OWN_CONTROL,
-    ),
-    Part::independent(
-        "time_field.rs",
-        "stepper hover fill",
-        ".hover(move |s| s.bg(hover_bg))",
-        "util::sx_background",
-        FIELD_CHROME,
-    ),
-    Part::independent(
-        "input_otp.rs",
-        "slot hover fill",
-        "let hover_bg = self.slot_hover_bg.unwrap_or(match self.variant {",
-        "util::sx_background",
-        OWN_CONTROL,
-    ),
-    Part::independent(
-        "input_group.rs",
-        "group hover fill",
-        // Same move as select.rs: the border endpoint is now the fade's
-        // `hover_border` argument rather than a `.hover(..)` on the group.
-        "crate::anim::hover_fade(",
-        "util::sx_background",
-        FIELD_CHROME,
-    ),
-    Part::independent(
-        "number_field.rs",
-        "group hover fill",
-        "crate::anim::field_chrome_ramp(",
-        "util::sx_background",
-        FIELD_CHROME,
-    ),
-    Part::independent(
-        "input.rs",
-        "clear-button hover fill",
-        ".hover(move |s| s.bg(clear_hover_bg))",
-        "util::sx_background",
-        RESTS_TRANSPARENT,
-    ),
-    Part::independent(
-        "date_picker/range.rs",
-        "trigger hover fill",
-        ".hover(move |s| s.bg(hover_bg))",
-        "util::sx_background",
-        FIELD_CHROME,
-    ),
-];
-
-/// The failure for one entry against `source`, or `None` when it holds.
-fn check(part: &Part, source: &str) -> Option<String> {
-    if !source.contains(part.marker) {
-        return Some(format!(
-            "{} [{}]: marker {:?} is gone — the consumer was removed or renamed; \
-             update or delete this inventory entry",
-            part.file, part.part, part.marker
-        ));
-    }
-    match (
-        &part.ruling,
-        scope_contains(source, part.marker, part.reader),
-    ) {
-        (Ruling::Wired, Err(err)) => Some(format!("{} [{}]: {err}", part.file, part.part)),
-        (Ruling::Independent(reason), Ok(())) => Some(format!(
-            "{} [{}]: ruled independent ({reason}) but its function now reads {}; \
-             flip the entry to `Part::wired` with the new contract, or drop the forward",
-            part.file, part.part, part.reader
-        )),
-        _ => None,
-    }
-}
-
-#[test]
-fn every_inventoried_part_owns_its_extractor_or_is_ruled_independent() {
-    let failures: Vec<String> = INVENTORY
+    let handle = ScrollHandle::new();
+    let scroll_handle = handle.clone();
+    let vcx = harness::open_host(cx, move || {
+        gpui::div()
+            .relative()
+            .w(px(200.))
+            .h(px(120.))
+            .child(
+                gpui::div()
+                    .id("sx-scroll-host")
+                    .size_full()
+                    .overflow_y_scroll()
+                    .track_scroll(&scroll_handle)
+                    .child(gpui::div().w_full().h(px(400.))),
+            )
+            .child(
+                Scrollbar::new("sx-scroll", handle.clone())
+                    .auto_hide(false)
+                    .sx(|s| s.bg(ROOT_BG).w(px(14.)).rounded(px(2.))),
+            )
+            .into_any_element()
+    });
+    vcx.update(|window, _| window.refresh());
+    harness::settle(vcx);
+    let scene = harness::painted(vcx);
+    let track = scene
+        .quads
         .iter()
-        .filter_map(|part| check(part, &component_src(part.file)))
-        .collect();
+        .find(|q| (f32::from(scene.bounds(q).size.width) - 14.).abs() < 0.5);
     assert!(
-        failures.is_empty(),
-        "sx ownership wiring failed:\n{}",
-        failures.join("\n")
+        track.is_some(),
+        "Scrollbar root sx width (14px) must reach the track box"
     );
-}
 
-/// Both rulings can fail: a wired part whose function dropped the reader, and
-/// an independent part whose function started forwarding the root override.
-#[test]
-fn each_ruling_fails_on_the_wrong_scope() {
-    let forwards = "fn owner() {\n    let bg = util::sx_background(&sx);\n    paint(bg);\n}\n";
-    let plain = "fn owner() {\n    paint(stock);\n}\n";
-    let wired = Part::wired("fixture.rs", "part", "paint(", "util::sx_background");
-    let independent = Part::independent(
-        "fixture.rs",
-        "part",
-        "paint(",
-        "util::sx_background",
-        "reason",
-    );
-    assert!(check(&wired, forwards).is_none());
-    assert!(
-        check(&wired, plain).is_some(),
-        "a wired part must read the extractor"
-    );
-    assert!(check(&independent, plain).is_none());
-    assert!(
-        check(&independent, forwards).is_some(),
-        "an independent part must not start forwarding the root override"
-    );
-}
-
-/// A sibling's extractor call must not satisfy a consumer's entry.
-#[test]
-fn the_scanner_rejects_a_sibling_extractor_call() {
-    let source = "\
-fn owner() {
-    paint();
-}
-
-fn sibling() {
-    let bg = util::sx_background(&sx);
-    paint_sibling(bg);
-}
-";
-    assert!(
-        scope_contains(source, "paint();", "util::sx_background").is_err(),
-        "the sibling call must not satisfy the owner"
-    );
-    assert!(
-        scope_contains(
-            source,
-            "let bg = util::sx_background",
-            "util::sx_background"
+    let vcx = harness::open_host(cx, || {
+        Tabs::new(
+            "sx-tabs-hover",
+            vec![
+                TabItem::new("a", "One").width(px(100.)),
+                TabItem::new("b", "Two").width(px(100.)),
+            ],
+            "a",
         )
-        .is_ok(),
-        "the owning call must satisfy its own entry"
-    );
-}
-
-/// A removed consumer must fail loudly instead of passing on an empty scope.
-#[test]
-fn the_scanner_requires_the_marker_to_exist() {
-    let source = "fn owner() {\n    let bg = util::sx_background(&sx);\n    paint(bg);\n}\n";
+        .sx(|s| s.bg(ROOT_BG))
+        .into_any_element()
+    });
+    vcx.simulate_mouse_move(point(px(150.), px(18.)), None, Modifiers::none());
+    harness::wait_ms(vcx, 200);
+    let scene = harness::painted(vcx);
     assert!(
-        scope_contains(source, "removed_consumer", "util::sx_background").is_err(),
-        "a missing marker is a failure, not an empty pass"
+        harness::has_color(&scene.solids(), ROOT_BG.alpha(0.3)),
+        "Tabs hover wash on an unselected tab must inherit ROOT_BG.alpha(0.3)"
     );
 }
 
-/// The scope is the enclosing function, including a marker that is itself the
-/// function signature.
-#[test]
-fn the_scanner_scopes_to_the_enclosing_function() {
-    let good = "fn owner() {\n    let bg = util::sx_background(&sx);\n    paint(bg);\n}\n";
-    assert!(scope_contains(good, "paint(bg)", "util::sx_background").is_ok());
+#[gpui::test]
+fn independent_sx_parts_keep_own_state_tokens(cx: &mut TestAppContext) {
+    harness::still();
 
-    let signature = "fn owner() {\n    util::sx_background(&sx);\n}\n";
-    assert!(scope_contains(signature, "fn owner()", "util::sx_background").is_ok());
+    let vcx = harness::open_host(cx, || {
+        Switch::new("ind-sw")
+            .hover_bg(INNER_HOVER)
+            .sx(|s| s.bg(ROOT_BG))
+            .into_any_element()
+    });
+    vcx.simulate_mouse_move(point(px(20.), px(12.)), None, Modifiers::none());
+    let scene = harness::painted(vcx);
+    assert!(
+        harness::has_color(&scene.solids(), INNER_HOVER),
+        "Switch track hover fill must keep its hover_bg token when wrapper carries sx bg"
+    );
+
+    let vcx = harness::open_host(cx, || {
+        Checkbox::new("ind-cb")
+            .default_selected(true)
+            .hover_bg(INNER_HOVER)
+            .sx(|s| s.bg(ROOT_BG))
+            .into_any_element()
+    });
+    vcx.simulate_mouse_move(point(px(8.), px(10.)), None, Modifiers::none());
+    let scene = harness::painted(vcx);
+    assert!(
+        harness::has_color(&scene.solids(), INNER_HOVER),
+        "Checkbox fill hover must keep its hover_bg token when wrapper carries sx bg"
+    );
+
+    let vcx = harness::open_host(cx, || {
+        ListBox::new("ind-lb", vec![ListBoxItem::new("a", "Alpha")])
+            .row_hover_bg(INNER_HOVER)
+            .sx(|s| s.bg(ROOT_BG))
+            .into_any_element()
+    });
+    vcx.simulate_mouse_move(point(px(40.), px(22.)), None, Modifiers::none());
+    let scene = harness::painted(vcx);
+    assert!(
+        harness::has_color(&scene.solids(), INNER_HOVER),
+        "ListBox row hover must keep row_hover_bg independently of root sx bg"
+    );
+
+    let vcx = harness::open_host(cx, || {
+        Pagination::new("ind-pg", 1, 3)
+            .hover_bg(INNER_HOVER)
+            .sx(|s| s.bg(ROOT_BG))
+            .into_any_element()
+    });
+    vcx.simulate_mouse_move(point(px(90.), px(16.)), None, Modifiers::none());
+    let scene = harness::painted(vcx);
+    assert!(
+        harness::has_color(&scene.solids(), INNER_HOVER),
+        "Pagination hover must keep hover_bg independently of root sx bg"
+    );
+
+    let state = cx.new(|cx| NumberState::new(cx, 1.));
+    let vcx = harness::open_host(cx, move || {
+        NumberField::new(state.clone())
+            .group_hover_bg(INNER_HOVER)
+            .sx(|s| s.bg(ROOT_BG))
+            .into_any_element()
+    });
+    vcx.simulate_mouse_move(point(px(20.), px(18.)), None, Modifiers::none());
+    let scene = harness::painted(vcx);
+    assert!(
+        harness::has_color(&scene.solids(), INNER_HOVER),
+        "NumberField group hover must keep group_hover_bg independently of wrapper sx bg"
+    );
+
+    let state = cx.new(|cx| InputState::new(cx));
+    let vcx = harness::open_host(cx, move || {
+        InputGroup::new()
+            .group_hover_bg(INNER_HOVER)
+            .input(Input::new(state.clone()))
+            .sx(|s| s.bg(ROOT_BG))
+            .into_any_element()
+    });
+    vcx.simulate_mouse_move(point(px(20.), px(18.)), None, Modifiers::none());
+    let scene = harness::painted(vcx);
+    assert!(
+        harness::has_color(&scene.solids(), INNER_HOVER),
+        "InputGroup hover must keep group_hover_bg independently of wrapper sx bg"
+    );
+
+    let picker_items = || vec![PickerItem::new("r", "Rust"), PickerItem::new("g", "Go")];
+
+    let vcx = harness::open_host(cx, move || {
+        Select::new("ind-sel", picker_items())
+            .trigger_hover_bg(INNER_HOVER)
+            .sx(|s| s.bg(ROOT_BG))
+            .into_any_element()
+    });
+    vcx.simulate_mouse_move(point(px(20.), px(18.)), None, Modifiers::none());
+    harness::wait_ms(vcx, 200);
+    assert!(
+        harness::has_color(&harness::painted(vcx).solids(), INNER_HOVER),
+        "Select trigger hover must keep trigger_hover_bg independently of root sx bg"
+    );
+
+    let ac_state = cx.new(|cx| InputState::new(cx));
+    let vcx = harness::open_host(cx, move || {
+        Autocomplete::new(ac_state.clone(), picker_items())
+            .trigger_hover_bg(INNER_HOVER)
+            .sx(|s| s.bg(ROOT_BG))
+            .into_any_element()
+    });
+    vcx.simulate_mouse_move(point(px(20.), px(18.)), None, Modifiers::none());
+    harness::wait_ms(vcx, 200);
+    assert!(
+        harness::has_color(&harness::painted(vcx).solids(), INNER_HOVER),
+        "Autocomplete trigger hover must keep trigger_hover_bg independently of root sx bg"
+    );
+
+    let vcx = harness::open_host(cx, || {
+        TagGroup::new("ind-tg", vec![Tag::new("a", "Tag")])
+            .hover_bg(INNER_HOVER)
+            .sx(|s| s.bg(ROOT_BG))
+            .into_any_element()
+    });
+    vcx.simulate_mouse_move(point(px(20.), px(12.)), None, Modifiers::none());
+    harness::wait_ms(vcx, 200);
+    assert!(
+        harness::has_color(&harness::painted(vcx).solids(), INNER_HOVER),
+        "TagGroup hover must keep hover_bg independently of root sx bg"
+    );
+
+    let tf_state = cx.new(|cx| TimeState::new(cx));
+    let vcx = harness::open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .items_start()
+            .child(
+                TimeField::new(tf_state.clone())
+                    .stepper_hover_bg(INNER_HOVER)
+                    .sx(|s| s.bg(ROOT_BG)),
+            )
+            .child(harness::probe("ind-tf-end"))
+            .into_any_element()
+    });
+    let tf_end = vcx.debug_bounds("ind-tf-end").expect("ind-tf-end");
+    vcx.simulate_mouse_move(
+        point(tf_end.origin.x - px(21.), px(11.)),
+        None,
+        Modifiers::none(),
+    );
+    harness::wait_ms(vcx, 200);
+    assert!(
+        harness::has_color(&harness::painted(vcx).solids(), INNER_HOVER),
+        "TimeField stepper hover must keep stepper_hover_bg independently of root sx bg"
+    );
+
+    let otp_state = cx.new(|cx| OtpState::with_length(cx, 2));
+    let vcx = harness::open_host(cx, move || {
+        InputOTP::new(otp_state.clone())
+            .slot_hover_bg(INNER_HOVER)
+            .sx(|s| s.bg(ROOT_BG))
+            .into_any_element()
+    });
+    vcx.simulate_mouse_move(point(px(19.), px(20.)), None, Modifiers::none());
+    harness::wait_ms(vcx, 200);
+    assert!(
+        harness::has_color(&harness::painted(vcx).solids(), INNER_HOVER),
+        "InputOTP slot hover must keep slot_hover_bg independently of root sx bg"
+    );
+
+    let in_state = cx.new(|cx| InputState::with_value(cx, "clear me"));
+    let clear_id: &'static str =
+        Box::leak(format!("input-clear-{}", in_state.entity_id().as_u64()).into_boxed_str());
+    let vcx = harness::open_host(cx, move || {
+        Input::new(in_state.clone())
+            .is_clearable(true)
+            .clear_hover_bg(INNER_HOVER)
+            .sx(|s| s.bg(ROOT_BG))
+            .into_any_element()
+    });
+    let clear_center = vcx.debug_bounds(clear_id).expect("input clear").center();
+    vcx.simulate_mouse_move(clear_center, None, Modifiers::none());
+    harness::wait_ms(vcx, 200);
+    assert!(
+        harness::has_color(&harness::painted(vcx).solids(), INNER_HOVER),
+        "Input clear hover must keep clear_hover_bg independently of root sx bg"
+    );
+}
+
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
+#[gpui::test]
+fn independent_sx_overlay_and_calendar_parts_keep_own_state_tokens(cx: &mut TestAppContext) {
+    harness::still();
+    let picker_items = || vec![PickerItem::new("r", "Rust"), PickerItem::new("g", "Go")];
+
+    let cal_state = cx.new(|_| CalendarState {
+        view_year: 2026,
+        view_month: 1,
+        view_day: 1,
+        selected: None,
+        selected_dates: Vec::new(),
+        user_navigated: false,
+    });
+    let vcx = harness::open_host(cx, move || {
+        Calendar::new(cal_state.clone())
+            .day_hover_bg(INNER_HOVER)
+            .sx(|s| s.bg(ROOT_BG))
+            .into_any_element()
+    });
+    let nodes = vcx.update(observer::snapshot_window);
+    let day_center = nodes
+        .iter()
+        .find(|c| c.node.role() == Role::Button && c.node.label().is_some_and(|l| l.contains("15")))
+        .expect("calendar day 15")
+        .bounds
+        .center();
+    vcx.simulate_mouse_move(day_center, None, Modifiers::none());
+    harness::wait_ms(vcx, 200);
+    assert!(
+        harness::has_color(&harness::painted(vcx).solids(), INNER_HOVER),
+        "Calendar day hover must keep day_hover_bg independently of root sx bg"
+    );
+
+    let rcal_state = cx.new(|_| DateRangeState {
+        view_year: 2026,
+        view_month: 1,
+        view_day: 1,
+        start: None,
+        end: None,
+        hovered: None,
+        user_navigated: false,
+    });
+    let vcx = harness::open_host(cx, move || {
+        RangeCalendar::new(rcal_state.clone())
+            .day_hover_bg(INNER_HOVER)
+            .sx(|s| s.bg(ROOT_BG))
+            .into_any_element()
+    });
+    let nodes = vcx.update(observer::snapshot_window);
+    let day_center = nodes
+        .iter()
+        .find(|c| c.node.role() == Role::Button && c.node.label().is_some_and(|l| l.contains("15")))
+        .expect("range calendar day 15")
+        .bounds
+        .center();
+    vcx.simulate_mouse_move(day_center, None, Modifiers::none());
+    harness::wait_ms(vcx, 200);
+    assert!(
+        harness::has_color(&harness::painted(vcx).solids(), INNER_HOVER),
+        "RangeCalendar day hover must keep day_hover_bg independently of root sx bg"
+    );
+
+    let cb_state = cx.new(|cx| InputState::new(cx));
+    let vcx = harness::open_host(cx, move || {
+        ComboBox::new(cb_state.clone(), picker_items())
+            .default_open(true)
+            .row_hover_bg(INNER_HOVER)
+            .sx(|s| s.bg(ROOT_BG))
+            .into_any_element()
+    });
+    let nodes = vcx.update(observer::snapshot_window);
+    let row_center = harness::find_semantic(&nodes, Role::ListBoxOption, "Rust")
+        .bounds
+        .center();
+    vcx.simulate_mouse_move(row_center, None, Modifiers::none());
+    harness::wait_ms(vcx, 200);
+    assert!(
+        harness::has_color(&harness::painted(vcx).solids(), INNER_HOVER),
+        "ComboBox row hover must keep row_hover_bg independently of root sx bg"
+    );
+
+    let vcx = harness::open_host(cx, || {
+        Dropdown::new(
+            "ind-dd",
+            Button::new("ind-dd-btn").label("Menu"),
+            vec![MenuItem::new("a", "Alpha")],
+            true,
+        )
+        .row_hover_bg(INNER_HOVER)
+        .sx(|s| s.bg(ROOT_BG))
+        .into_any_element()
+    });
+    let item_center = harness::find_semantic(
+        &vcx.update(observer::snapshot_window),
+        Role::MenuItem,
+        "Alpha",
+    )
+    .bounds
+    .center();
+    vcx.simulate_mouse_move(item_center, None, Modifiers::none());
+    harness::wait_ms(vcx, 200);
+    assert!(
+        harness::has_color(&harness::painted(vcx).solids(), INNER_HOVER),
+        "Dropdown row hover must keep row_hover_bg independently of root sx bg"
+    );
 }

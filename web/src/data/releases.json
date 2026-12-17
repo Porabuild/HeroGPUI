@@ -3,6 +3,14 @@
   "repository": "Porabuild/HeroGPUI",
   "releases": [
     {
+      "tag": "v0.17.0",
+      "name": "v0.17.0",
+      "publishedAt": "2026-12-17",
+      "prerelease": false,
+      "url": "https://github.com/Porabuild/HeroGPUI/releases/tag/v0.17.0",
+      "body": "Upgrading from 0.16: see the\n[migration guide](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.17.md)\nfor each breaking or additive change, with before/after code.\n\n### Added\n\n- Serializable component recipes (`ThemeDocument::components`, `ComponentThemesDocument`, `ThemeDocument::from_theme`, `ThemeSerializeError`, and `ThemeBuilder::refine_components`) across all 19 `ComponentThemes` style documents (`serde` feature).\n- Newly supported HeroUI v3.2.7 props and native AccessKit semantics: `Modal::role`, `Drawer::role`, and `AlertDialog::role` (`DialogRole`), `InputGroup::role` (`InputGroupRole`), `Calendar::format` and `RangeCalendar::format` (`DateFormatOptions`), AccessKit `SortDirection` (`aria-sort`) on sorted `Table` column headers, and AccessKit `HasPopup` on owned popup-opening controls (`Select`, `Autocomplete`, `ComboBox`, `DatePicker`, `DateRangePicker`, `ColorPicker`, `Sheet`, `MenuBar`, and `Menu` submenus).\n- Semantic headless UI test helpers in `herogpui::test` (`SemanticNode`, `TestWindowExt::{semantic_nodes, by_role, get_by_role, click_by_role}`, and re-exported `Role`, `HasPopup`, `SortDirection`, `Toggled`).\n- Desktop integration helpers: `MenuBar::{menus, to_os_menus}` and `MenuBarMenu::{key, label, to_os_menu}` for native OS menu bars, `extend::record_focus_bounds` (wired into `Calendar` and `RangeCalendar` active day cells for keyboard `ContextMenu` anchoring), and the `examples/desktop-workbench` multi-pane reference example.\n\n### Changed\n\n- **Breaking (`herogpui-components`):** `anim::hover_fade` now takes 6 parameters with a `HoverFadeSpec` parameter struct (`anim::hover_fade(el, id, HoverFadeSpec::new((idle, hovered)), round_corners, window, cx)`) instead of 8 positional parameters, eliminating the `clippy::too_many_arguments` suppression.\n- Replaced remaining Rust source-text pin assertions with behavioral tests (`docs/parity/source-pins.json` baseline burned down to 0) and split the `input`, `select`, `slider`, `table`, and `util` modules into focused submodules.\n\n### Fixed\n\n- Gallery and design token consistency (`REFERENCE_TODAY` `2025-12-25` determinism across native and web previews, tokenized scrollbar/skeleton/calendar surfaces, and refreshed upstream GPUI `=0.3.0` patch notes under `docs/upstream/prs/`)."
+    },
+    {
       "tag": "v0.16.3",
       "name": "v0.16.3",
       "publishedAt": "2026-12-14",

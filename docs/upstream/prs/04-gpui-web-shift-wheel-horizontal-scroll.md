@@ -1,16 +1,15 @@
 # 04: gpui_web: Treat shift+wheel as horizontal scrolling
 
 Patch: [`04-gpui-web-shift-wheel-horizontal-scroll.patch`](04-gpui-web-shift-wheel-horizontal-scroll.patch).
-Base: `zed@d89e9c2`. File: `crates/gpui_web/src/events.rs` (+11/-5).
+Base: `zed@d89e9c2`. Patch path: `crates/gpui_web/src/events.rs` (+11/-5; renamed to `crates/gpui_platform_web/src/events.rs` in GPUI `0.3.0`).
 
 `git apply --check`: OK on `/tmp/zedapply` and on `zed@d89e9c2`.
 `cargo +nightly check -p gpui-pre-web --target wasm32-unknown-unknown`
 passes. `rustfmt --check` is clean.
 
-Still needed at d89e9c2: yes. `register_wheel` builds `ScrollDelta` from the
-raw `deltaX`/`deltaY` whatever the modifiers. Re-checked at `gpui-pre` 0.3.11
-(`zed@f816e1f`): `register_wheel` still forwards the raw axes
-(`events.rs:652-659`).
+Still needed at `zed@d89e9c2` and HeroGPUI's pinned `gpui_platform = "=0.3.0"` (`zed@d68056d`):
+yes. `register_wheel` (`gpui_platform_web-0.3.0/src/events.rs:651-670`) still builds
+`ScrollDelta` from raw `delta_x()`/`delta_y()` regardless of modifiers.
 
 ---
 

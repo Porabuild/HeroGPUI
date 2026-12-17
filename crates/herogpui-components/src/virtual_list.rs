@@ -355,6 +355,39 @@ impl VirtualListHandle {
         }
     }
 
+    /// Index of the top-clipped row whose bottom 1px separator sits within 2px
+    /// of the scroll clip (and would double up against a header rule above it).
+    ///
+    /// Sampled during `render` before `VirtualList` enters `prepaint` (`gpui::List`
+    /// mutably borrows `ListState` while invoking `render_item`).
+    pub(crate) fn clipped_top_seam_row(&self, fixed_height: Option<Pixels>) -> Option<usize> {
+        match &self.engine {
+            Engine::Uniform(state) => {
+                let scroll_y = state.scroll.0.borrow().base_handle.offset().y;
+                if scroll_y >= gpui::px(-HALF_PX) {
+                    return None;
+                }
+                let row_height = fixed_height
+                    .or_else(|| state.row_height())
+                    .filter(|h| *h > px0())?;
+                let ix = ((f32::from(-scroll_y) - HALF_PX).max(0.) / f32::from(row_height)).floor()
+                    as usize;
+                let visible_tail = row_height * (ix + 1) as f32 + scroll_y;
+                (visible_tail > gpui::px(-HALF_PX) && visible_tail <= gpui::px(2.)).then_some(ix)
+            }
+            Engine::Measured(state) => {
+                let top = state.logical_scroll_top();
+                if top.offset_in_item <= gpui::px(HALF_PX) {
+                    return None;
+                }
+                let bounds = state.bounds_for_item(top.item_ix)?;
+                let visible_tail = bounds.size.height - top.offset_in_item;
+                (visible_tail > gpui::px(-HALF_PX) && visible_tail <= gpui::px(2.))
+                    .then_some(top.item_ix)
+            }
+        }
+    }
+
     /// Whether the list is scrolled to its top (within half a pixel).
     pub fn is_scrolled_to_top(&self) -> bool {
         match &self.engine {

@@ -348,7 +348,7 @@ impl RenderOnce for TextArea {
             .items_start()
             .when_some(self.min_w, |e, w| e.min_w(w))
             .child(self.inner);
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 

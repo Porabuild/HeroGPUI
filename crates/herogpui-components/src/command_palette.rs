@@ -781,7 +781,7 @@ impl RenderOnce for CommandPalette {
             })
             .child(search)
             .child(list);
-        let panel = util::apply_sx(panel, &self.sx);
+        let panel = util::apply_sx(panel, self.sx.as_deref());
         let panel = if exiting {
             panel
         } else {

@@ -60,27 +60,89 @@ impl CalendarSystem {
     /// Resolve the year-only formatter once per grid, not for every cell.
     /// The year is already in the display calendar, so convert its first
     /// day back to ISO before formatting. Keep ordinary Gregorian years short.
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "used by non-formatted test call sites")
+    )]
     pub(crate) fn year_labels(&self) -> impl Fn(i32) -> String + '_ {
+        self.year_labels_with_format(None)
+    }
+
+    /// Resolve a year-cell formatter applying optional `DateFormatOptions`.
+    pub(crate) fn year_labels_with_format<'a>(
+        &'a self,
+        format: Option<&herogpui_core::DateFormatOptions>,
+    ) -> impl Fn(i32) -> String + 'a {
+        use herogpui_core::{DateEraStyle, DateYearStyle};
         use icu_datetime::{fieldsets, options::YearStyle, DateTimeFormatter};
-        let formatter = if self.is_gregorian() {
-            None
+
+        let active = format.filter(|opts| !opts.is_empty());
+        let locale = apply_date_format_locale(&self.locale, active);
+        let two_digit = active.is_some_and(|opts| opts.year == Some(DateYearStyle::TwoDigit));
+        let has_custom_format = active.is_some();
+
+        let (formatter, bare_year_formatter) = if self.is_gregorian() && !has_custom_format {
+            (None, None)
         } else {
-            self.locale.parse::<IcuLocale>().ok().and_then(|locale| {
-                DateTimeFormatter::try_new(
-                    locale.into(),
-                    fieldsets::Y::long().with_year_style(YearStyle::Full),
-                )
-                .ok()
-            })
-        };
-        move |year| {
-            formatter
+            let year_style = match active.and_then(|opts| opts.era) {
+                Some(_) => YearStyle::WithEra,
+                None => YearStyle::Full,
+            };
+            let main = locale
                 .as_ref()
-                .and_then(|fmt| {
-                    self.date_in(year, 1, 1)
-                        .map(|day| fmt.format(&day.to_calendar(icu_calendar::Iso)).to_string())
+                .and_then(|loc| match active.and_then(|o| o.era) {
+                    Some(DateEraStyle::Short) => DateTimeFormatter::try_new(
+                        loc.clone().into(),
+                        fieldsets::Y::medium().with_year_style(year_style),
+                    )
+                    .ok(),
+                    Some(DateEraStyle::Narrow) => DateTimeFormatter::try_new(
+                        loc.clone().into(),
+                        fieldsets::Y::short().with_year_style(year_style),
+                    )
+                    .ok(),
+                    Some(DateEraStyle::Long) | None => DateTimeFormatter::try_new(
+                        loc.clone().into(),
+                        fieldsets::Y::long().with_year_style(year_style),
+                    )
+                    .ok(),
+                });
+            let bare = if two_digit {
+                locale.as_ref().and_then(|loc| {
+                    DateTimeFormatter::try_new(
+                        loc.clone().into(),
+                        fieldsets::Y::long().with_year_style(YearStyle::Full),
+                    )
+                    .ok()
                 })
-                .unwrap_or_else(|| year.to_string())
+            } else {
+                None
+            };
+            (main, bare)
+        };
+
+        move |year| {
+            let formatted = formatter.as_ref().and_then(|fmt| {
+                self.date_in(year, 1, 1).map(|day| {
+                    let iso = day.to_calendar(icu_calendar::Iso);
+                    let raw = fmt.format(&iso).to_string();
+                    if two_digit {
+                        let bare = bare_year_formatter
+                            .as_ref()
+                            .map_or_else(|| year.to_string(), |b| b.format(&iso).to_string());
+                        shorten_year_token(&raw, &bare, year)
+                    } else {
+                        raw
+                    }
+                })
+            });
+            formatted.unwrap_or_else(|| {
+                if two_digit {
+                    format!("{:02}", year.rem_euclid(100))
+                } else {
+                    year.to_string()
+                }
+            })
         }
     }
 
@@ -227,6 +289,87 @@ impl CalendarSystem {
         fields.day = Some(u8::try_from(day).ok()?);
         IcuDate::try_from_fields(fields, Default::default(), Ref(&self.calendar)).ok()
     }
+}
+
+/// Applies optional `-u-ca-<calendar>` override onto a parsed locale tag.
+pub(crate) fn apply_date_format_locale(
+    base_locale: &str,
+    options: Option<&herogpui_core::DateFormatOptions>,
+) -> Option<IcuLocale> {
+    let mut parsed = base_locale.parse::<IcuLocale>().ok()?;
+    if let Some(cal) = options
+        .and_then(|opts| opts.calendar.as_deref())
+        .map(str::trim)
+        .filter(|cal| !cal.is_empty())
+    {
+        let normalized = if cal.eq_ignore_ascii_case("gregorian") {
+            "gregory"
+        } else {
+            cal
+        };
+        if let Ok(value) = icu_locale_core::extensions::unicode::Value::try_from_str(normalized) {
+            parsed
+                .extensions
+                .unicode
+                .keywords
+                .set(icu_locale_core::extensions::unicode::key!("ca"), value);
+        }
+    }
+    Some(parsed)
+}
+
+/// Shortens a full numeric year substring inside an ICU-formatted heading or label to two digits,
+/// preserving surrounding era or unit text such as `"2569 BE"` -> `"69 BE"`.
+pub(crate) fn shorten_year_token(
+    formatted: &str,
+    full_year_text: &str,
+    fallback_year: i32,
+) -> String {
+    let trimmed = full_year_text.trim();
+    if let Some((digits_start, digits_end, short_digits)) = shorten_numeric_run(trimmed) {
+        if formatted.contains(trimmed) {
+            let mut replacement = String::with_capacity(trimmed.len());
+            replacement.push_str(&trimmed[..digits_start]);
+            replacement.push_str(&short_digits);
+            replacement.push_str(&trimmed[digits_end..]);
+            return formatted.replacen(trimmed, &replacement, 1);
+        }
+        let digits = &trimmed[digits_start..digits_end];
+        if formatted.contains(digits) {
+            return formatted.replacen(digits, &short_digits, 1);
+        }
+    }
+    if fallback_year >= 100 {
+        let ascii = fallback_year.to_string();
+        if formatted.contains(&ascii) {
+            let short = format!("{:02}", fallback_year.rem_euclid(100));
+            return formatted.replacen(&ascii, &short, 1);
+        }
+    }
+    formatted.to_owned()
+}
+
+fn shorten_numeric_run(token: &str) -> Option<(usize, usize, String)> {
+    let mut start = None;
+    let mut end = token.len();
+    for (idx, ch) in token.char_indices() {
+        if ch.is_numeric() {
+            if start.is_none() {
+                start = Some(idx);
+            }
+        } else if start.is_some() {
+            end = idx;
+            break;
+        }
+    }
+    let start = start?;
+    let digits = &token[start..end];
+    if digits.chars().count() <= 2 {
+        return None;
+    }
+    let mut last_two: Vec<char> = digits.chars().rev().take(2).collect();
+    last_two.reverse();
+    Some((start, end, last_two.into_iter().collect()))
 }
 
 /// The system the running locale names, resolved once.
@@ -418,6 +561,33 @@ mod tests {
         assert_eq!(
             system.first_weekday(1947, 10),
             crate::calendar::weekday_index(first)
+        );
+    }
+
+    #[test]
+    fn year_labels_with_format_apply_two_digit_era_and_calendar_override() {
+        use herogpui_core::{DateEraStyle, DateFormatOptions, DateYearStyle};
+        let english = CalendarSystem::for_locale("en-US").unwrap();
+
+        let two_digit = english.year_labels_with_format(Some(
+            &DateFormatOptions::new().year(DateYearStyle::TwoDigit),
+        ));
+        assert_eq!(two_digit(2026), "26");
+
+        let with_era = english
+            .year_labels_with_format(Some(&DateFormatOptions::new().era(DateEraStyle::Short)));
+        let label = with_era(2026);
+        assert!(
+            label.contains("2026") && label.contains("AD"),
+            "expected short era label, got {label:?}"
+        );
+
+        let buddhist =
+            english.year_labels_with_format(Some(&DateFormatOptions::new().calendar("buddhist")));
+        let b_label = buddhist(2026);
+        assert!(
+            b_label.contains("2569"),
+            "buddhist override on Gregorian base must show 2569, got {b_label:?}"
         );
     }
 }

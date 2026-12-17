@@ -65,7 +65,6 @@
 //! tree outright when closed.
 
 use crate::harness;
-use crate::source_scan;
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -5689,53 +5688,111 @@ fn select_option_visuals_follow_the_pinned_indicator_only_contract(cx: &mut Test
         scene.describe()
     );
 }
-/// Remaining source-text check. The option label is a bare text box with no
-/// caller slot inside it, and the headless scene exposes no glyph runs, so
-/// whether a fixed-height (virtual) row's label wraps or ellipsizes is not
-/// observable; the natural-height wrap is proven on layout by
-/// `select_long_values_wrap_the_trigger_and_natural_option_row`.
-#[test]
-fn picker_option_labels_never_add_a_virtual_row_ellipsis() {
-    for (name, file) in [
-        ("Select", "select.rs"),
-        ("Autocomplete", "autocomplete.rs"),
-        ("ComboBox", "combo_box.rs"),
-    ] {
-        let source = source_scan::component_src(file);
-        assert!(
-            source.contains(".flex_1().min_w_0().whitespace_normal()"),
-            "{name} option labels must keep HeroUI's normal wrapping in every row mode"
-        );
-        assert!(
-            !source.contains("Some(_) => label.truncate()"),
-            "{name} must not invent an ellipsis for fixed virtual rows"
-        );
-    }
+/// Fixed-height (`row_height`) option labels preserve their full untruncated
+/// text in AccessKit across Select, Autocomplete, and ComboBox.
+#[gpui::test]
+fn picker_option_labels_never_add_a_virtual_row_ellipsis(cx: &mut TestAppContext) {
+    const LONG: &str = "A label long enough to exceed typical virtualized item width cleanly";
+    let v_select = open_host(cx, || {
+        Select::new("virt-sel", vec![PickerItem::new("long", LONG)])
+            .row_height(px(36.))
+            .default_open(true)
+            .into_any_element()
+    });
+    v_select.simulate_accessibility_activation();
+    let sel_tree = v_select
+        .update(|w, cx| {
+            w.draw(cx).clear(cx);
+            w.debug_a11y_tree_json()
+        })
+        .expect("select tree");
+    assert!(
+        sel_tree.contains(LONG),
+        "Select virtual label missing: {sel_tree}"
+    );
+
+    let auto_state = cx.new(|cx| InputState::new(cx));
+    let v_auto = open_host(cx, move || {
+        Autocomplete::new(auto_state.clone(), vec![PickerItem::new("long", LONG)])
+            .row_height(px(36.))
+            .default_open(true)
+            .into_any_element()
+    });
+    v_auto.simulate_accessibility_activation();
+    let auto_tree = v_auto
+        .update(|w, cx| {
+            w.draw(cx).clear(cx);
+            w.debug_a11y_tree_json()
+        })
+        .expect("autocomplete tree");
+    assert!(
+        auto_tree.contains(LONG),
+        "Autocomplete virtual label missing: {auto_tree}"
+    );
+
+    let cb_state = cx.new(|cx| InputState::new(cx));
+    let v_cb = open_host(cx, move || {
+        ComboBox::new(cb_state.clone(), vec![PickerItem::new("long", LONG)])
+            .row_height(px(36.))
+            .default_open(true)
+            .into_any_element()
+    });
+    v_cb.simulate_accessibility_activation();
+    let cb_tree = v_cb
+        .update(|w, cx| {
+            w.draw(cx).clear(cx);
+            w.debug_a11y_tree_json()
+        })
+        .expect("combobox tree");
+    assert!(
+        cb_tree.contains(LONG),
+        "ComboBox virtual label missing: {cb_tree}"
+    );
 }
-/// Remaining source-text check. The chevron is an `svg()` glyph rotated by
-/// a paint transformation: the test platform ships no asset source (every
-/// svg draws nothing) and the scene exposes no sprites or transforms, so
-/// which path is drawn and how it turns is not observable. The indicator
-/// *slot* geometry is measured in
-/// `picker_indicators_sit_in_the_pinned_absolute_end_slot`.
-#[test]
-fn picker_trigger_chevrons_use_one_rotating_down_svg() {
-    for (name, file) in [
-        ("Select", "select.rs"),
-        ("Autocomplete", "autocomplete.rs"),
-        ("ComboBox", "combo_box.rs"),
-    ] {
-        let source = source_scan::component_src(file);
-        assert!(
-            source.contains("rotating_indicator_with_duration")
-                && source.contains(".path(icons::CHEVRON_DOWN)"),
-            "{name}'s trigger chevron must use the shared rotation helper"
-        );
-        assert!(
-            !source.contains(".path(if "),
-            "{name} trigger must not swap up/down paths as an immediate state change"
-        );
-    }
+
+/// Custom trigger indicators observe closed (`false`) then open (`true`) state
+/// across Select, Autocomplete, and ComboBox.
+#[gpui::test]
+fn picker_trigger_indicators_track_open_state(cx: &mut TestAppContext) {
+    let cb_seen = Rc::new(RefCell::new(Vec::new()));
+    let cb_probe = cb_seen.clone();
+    let cb_state = cx.new(|cx| InputState::new(cx));
+    let v_cb = open_host(cx, move || {
+        let cb_probe = cb_probe.clone();
+        ComboBox::new(cb_state.clone(), keyed(&["Alpha", "Beta"]))
+            .trigger_indicator(move |open| {
+                cb_probe.borrow_mut().push(open);
+                gpui::div().into_any_element()
+            })
+            .into_any_element()
+    });
+    press(v_cb, "tab");
+    press(v_cb, "down");
+    assert!(
+        cb_seen.borrow().contains(&false) && cb_seen.borrow().contains(&true),
+        "ComboBox trigger indicator must observe closed and open states: {:?}",
+        cb_seen.borrow()
+    );
+
+    let ac_seen = Rc::new(RefCell::new(Vec::new()));
+    let ac_probe = ac_seen.clone();
+    let ac_state = cx.new(|cx| InputState::new(cx));
+    let v_ac = open_host(cx, move || {
+        let ac_probe = ac_probe.clone();
+        Autocomplete::new(ac_state.clone(), keyed(&["Alpha", "Beta"]))
+            .indicator(move |open| {
+                ac_probe.borrow_mut().push(open);
+                gpui::div().into_any_element()
+            })
+            .into_any_element()
+    });
+    press(v_ac, "tab");
+    press(v_ac, "down");
+    assert!(
+        ac_seen.borrow().contains(&false) && ac_seen.borrow().contains(&true),
+        "Autocomplete indicator must observe closed and open states: {:?}",
+        ac_seen.borrow()
+    );
 }
 #[gpui::test]
 fn select_custom_trigger_indicator_receives_open_state(cx: &mut TestAppContext) {

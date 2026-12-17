@@ -259,7 +259,7 @@ impl RenderOnce for ButtonGroup {
             wrapped.push(slot);
         }
         el = el.children(wrapped);
-        el = util::apply_sx(el, &self.sx);
+        el = util::apply_sx(el, self.sx.as_deref());
         match self.id {
             Some(id) => el
                 .id(id)

@@ -777,7 +777,7 @@ impl RenderOnce for Switch {
         // `default` is the v3 unchecked track. A soft (alpha) mix vanishes on
         // a white overlay, so the track uses the solid role colour.
         let sx_corners = crate::util::fill_unspecified_corners(
-            crate::util::sx_radius(&self.sx),
+            crate::util::sx_radius(self.sx.as_deref()),
             cx.theme()
                 .components
                 .switch
@@ -1078,7 +1078,7 @@ impl RenderOnce for Switch {
         if let Some(error) = crate::anim::field_error_panel(&self.id, error, window, cx) {
             root = root.child(gpui::div().pl(indent).child(error));
         }
-        crate::util::apply_sx(root, &self.sx).into_any_element()
+        crate::util::apply_sx(root, self.sx.as_deref()).into_any_element()
     }
 }
 
@@ -1158,7 +1158,7 @@ impl RenderOnce for SwitchGroup {
                 .gap(px(16.))
                 .children(self.items),
         );
-        crate::util::apply_sx(root, &self.sx)
+        crate::util::apply_sx(root, self.sx.as_deref())
     }
 }
 

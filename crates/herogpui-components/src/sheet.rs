@@ -10,7 +10,7 @@ use gpui::{
     prelude::*, px, AnyElement, App, Bounds, ElementId, IntoElement, RenderOnce, SharedString,
     Window,
 };
-use herogpui_core::{element_id, Backdrop};
+use herogpui_core::{element_id, Backdrop, DialogRole};
 use herogpui_theme::ActiveTheme;
 use web_time::Instant;
 
@@ -84,10 +84,11 @@ pub struct Sheet {
     is_dismissible: bool,
     is_detached: bool,
     backdrop: Backdrop,
+    backdrop_is_set: bool,
     snap_points: Vec<SheetSnapPoint>,
     title: Option<SharedString>,
     aria_label: Option<SharedString>,
-    role: a11y::Role,
+    role: DialogRole,
     trigger: Option<Button>,
     close_trigger: Option<CloseButton>,
     handle: Option<AnyElement>,
@@ -101,6 +102,7 @@ pub struct Sheet {
     on_close: Option<OnClose>,
     on_animation_end: Option<AnimationEnd>,
     sx: Option<Box<gpui::StyleRefinement>>,
+    recipes: Vec<SharedString>,
 }
 
 impl Sheet {
@@ -114,10 +116,11 @@ impl Sheet {
             is_dismissible: true,
             is_detached: false,
             backdrop: Backdrop::Opaque,
+            backdrop_is_set: false,
             snap_points: Vec::new(),
             title: None,
             aria_label: None,
-            role: a11y::Role::Dialog,
+            role: DialogRole::Dialog,
             trigger: None,
             close_trigger: None,
             handle: None,
@@ -131,6 +134,7 @@ impl Sheet {
             on_close: None,
             on_animation_end: None,
             sx: None,
+            recipes: Vec::new(),
         }
     }
 
@@ -162,6 +166,14 @@ impl Sheet {
     /// Backdrop appearance. Blur uses the native overlay's lighter scrim fallback.
     pub fn backdrop(mut self, backdrop: Backdrop) -> Self {
         self.backdrop = backdrop;
+        self.backdrop_is_set = true;
+        self
+    }
+
+    /// Named theme overlay from [`herogpui_theme::ComponentThemes::sheet`].
+    /// Stackable; a missing name adds no override.
+    pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
+        self.recipes.push(name.into());
         self
     }
     /// Partial resting positions; numbers mean pixels. A trailing pixel `1`
@@ -184,12 +196,8 @@ impl Sheet {
         self
     }
     /// Dialog role (`Dialog` or `AlertDialog`).
-    pub fn role(mut self, role: a11y::Role) -> Self {
-        self.role = if role == a11y::Role::AlertDialog {
-            role
-        } else {
-            a11y::Role::Dialog
-        };
+    pub fn role(mut self, role: impl a11y::IntoDialogRole) -> Self {
+        self.role = role.into_dialog_role();
         self
     }
     /// One pressable trigger. Its own press action runs before opening.
@@ -366,17 +374,22 @@ impl RenderOnce for Sheet {
         let mut root = gpui::div();
         if let Some(trigger) = self.trigger.take() {
             let change = self.on_open_change.clone();
-            root = root.child(trigger.then_press(move |_, window, cx| {
-                if let Some(own) = &own {
-                    own.update(cx, |open, cx| {
-                        *open = true;
-                        cx.notify();
-                    });
-                }
-                if let Some(change) = &change {
-                    change(&true, window, cx);
-                }
-            }));
+            root = root.child(
+                trigger
+                    .popup(gpui::accesskit::HasPopup::Dialog)
+                    .disclosure_expanded(open)
+                    .then_press(move |_, window, cx| {
+                        if let Some(own) = &own {
+                            own.update(cx, |open, cx| {
+                                *open = true;
+                                cx.notify();
+                            });
+                        }
+                        if let Some(change) = &change {
+                            change(&true, window, cx);
+                        }
+                    }),
+            );
         }
         let reduce = ActiveTheme::reduce_motion(cx);
         let (phase, token) = util::overlay_scope_with_exit(
@@ -543,8 +556,23 @@ impl RenderOnce for Sheet {
         };
         current.painted.set(visible);
         let expanded = visible >= full - 0.5 && current.drag.is_none();
+        let sheet_theme = cx
+            .theme()
+            .components
+            .sheet
+            .resolve_named("sheet", &self.recipes);
+        if !self.backdrop_is_set {
+            if let Some(backdrop) = sheet_theme.backdrop {
+                self.backdrop = backdrop;
+            }
+        }
         let colors = cx.colors();
-        let radius = cx.layout().radius_2xl();
+        let theme_bg = sheet_theme.background.map(|c| c.resolve(colors));
+        let theme_fg = sheet_theme.foreground.map(|c| c.resolve(colors));
+        let theme_handle = sheet_theme.handle_color.map(|c| c.resolve(colors));
+        let radius = sheet_theme
+            .radius
+            .unwrap_or_else(|| cx.layout().radius_2xl());
         // `.sheet__handle` and `.sheet__handle-bar`: decorative grip and pointer surface.
         let mut handle = gpui::div()
             .relative()
@@ -559,7 +587,7 @@ impl RenderOnce for Sheet {
                     .h(px(4.8))
                     .w(px(32.))
                     .rounded_full()
-                    .bg(colors.default.color)
+                    .bg(theme_handle.unwrap_or(colors.default.color))
                     .into_any_element()
             }));
         if open {
@@ -589,15 +617,15 @@ impl RenderOnce for Sheet {
         let mut panel = gpui::div()
             .id(element_id::scoped(&self.id, "dialog")).when(open, |el| el.track_focus(&focus))
             .map(|el| a11y::observe(el, cx, Some(&focus), |el| el.a11y_named(
-                self.role,
+                a11y::dialog_role(self.role),
                 &a11y::Name::maybe(self.aria_label.or(self.title.clone())),
             )))
             .relative()
             .flex()
             .flex_col()
             .min_h(px(0.))
-            .bg(colors.overlay.background)
-            .text_color(colors.overlay.foreground)
+            .bg(theme_bg.unwrap_or(colors.overlay.background))
+            .text_color(theme_fg.unwrap_or(colors.overlay.foreground))
             // Dark mode's `shadow-overlay` is the inset hairline alone.
             .when_some(cx.layout().overlay_hairline, |panel, hairline| {
                 panel.border(cx.layout().border_width).border_color(hairline)
@@ -651,6 +679,7 @@ impl RenderOnce for Sheet {
                     .pt(px(16.))
                     .pb(px(8.))
                     .text_size(px(18.))
+                    .line_height(px(28.))
                     .font_weight(gpui::FontWeight::SEMIBOLD)
                     .child(title),
             );
@@ -730,7 +759,7 @@ impl RenderOnce for Sheet {
             DrawerPlacement::Left => panel.left(px(offset)).top(px(inset)),
             DrawerPlacement::Right => panel.right(px(offset)).top(px(inset)),
         };
-        panel = util::apply_sx(panel, &self.sx).occlude();
+        panel = util::apply_sx(panel, self.sx.as_deref()).occlude();
         if open && self.is_dismissible {
             let dismiss = dismiss.clone();
             panel = util::dismiss_on_press_outside_with_token(
