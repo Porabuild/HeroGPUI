@@ -18,7 +18,15 @@ const CRATE_SRC = "crates/herogpui-components/src";
  * private submodules). Every other module is a single `<module>.rs`. The
  * source-links test fails when this set and the crate disagree.
  */
-export const DIRECTORY_MODULES: ReadonlySet<string> = new Set(["color_picker", "date_picker"]);
+export const DIRECTORY_MODULES: ReadonlySet<string> = new Set([
+  "color_picker",
+  "date_picker",
+  "input",
+  "select",
+  "slider",
+  "table",
+  "util",
+]);
 
 export interface ComponentSourceLinks {
   /** `herogpui_components` module, e.g. `color_picker`. */

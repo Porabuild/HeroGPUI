@@ -189,7 +189,20 @@ fn call_sites_resolve_through_the_catalogue() {
         ("pagination.rs", "UiString::Pagination"),
         ("table.rs", "UiString::LoadingMore"),
     ] {
-        let text = std::fs::read_to_string(format!("{src}{file}")).unwrap();
+        let path = format!("{src}{file}");
+        let text = if std::path::Path::new(&path).is_file() {
+            std::fs::read_to_string(&path).unwrap()
+        } else {
+            let dir = path.strip_suffix(".rs").unwrap_or(&path);
+            let mut combined = String::new();
+            for entry in std::fs::read_dir(dir).unwrap() {
+                let entry_path = entry.unwrap().path();
+                if entry_path.extension().and_then(|e| e.to_str()) == Some("rs") {
+                    combined.push_str(&std::fs::read_to_string(entry_path).unwrap());
+                }
+            }
+            combined
+        };
         assert!(text.contains(key), "{file} does not resolve {key}");
     }
 }

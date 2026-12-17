@@ -19,7 +19,7 @@ import glob
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from component_source import list_modules, read_module, read_path
+from component_source import list_modules, module_exists, read_module, read_path
 from test_evidence import TestEvidence, problems as test_evidence_problems
 from bundle import css_cache as _css_cache, resolve as _resolve_bundle
 
@@ -417,7 +417,7 @@ def check_color_area_motion():
 def check_select_motion():
     """Select must apply both halves of its pinned list-surface motion."""
     src_path = os.path.join(SRC, 'select.rs')
-    if not os.path.exists(src_path):
+    if not module_exists(src_path):
         print('select motion: no source')
         return 1
     src = read_path(src_path)
@@ -447,7 +447,7 @@ def check_select_motion():
 def check_autocomplete_motion():
     """Autocomplete must apply both halves of its unique fluid motion."""
     src_path = os.path.join(SRC, 'autocomplete.rs')
-    if not os.path.exists(src_path):
+    if not module_exists(src_path):
         print('autocomplete motion: no source')
         return 1
     src = read_path(src_path)
@@ -820,7 +820,7 @@ def check_drawer_motion():
     css = read_path(css_path, errors='replace')
     anim = io.open(os.path.join(SRC, 'anim.rs'), encoding='utf-8').read()
     drawer = io.open(os.path.join(SRC, 'drawer.rs'), encoding='utf-8').read()
-    util = io.open(os.path.join(SRC, 'util.rs'), encoding='utf-8').read()
+    util = read_path(os.path.join(SRC, 'util.rs'))
     want_enter = re.search(r'--drawer-enter-duration:\s*(\d+)ms', css)
     want_exit = re.search(r'--drawer-exit-duration:\s*(\d+)ms', css)
     got_enter = re.search(

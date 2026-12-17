@@ -357,7 +357,7 @@ impl RenderOnce for Link {
             });
         }
 
-        el = crate::util::apply_sx(el, &self.sx);
+        el = crate::util::apply_sx(el, self.sx.as_deref());
         if interactive {
             el = crate::util::record_focus_bounds(el, &focus, window, cx);
         }

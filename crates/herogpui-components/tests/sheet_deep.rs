@@ -554,3 +554,25 @@ fn a_nonterminal_full_fraction_opens_fully_expanded(cx: &mut TestAppContext) {
     flush(cx);
     assert!(expanded.get());
 }
+
+#[gpui::test]
+fn sheet_heading_uses_28px_line_height(cx: &mut TestAppContext) {
+    harness::still();
+    let cx = open_host(cx, || {
+        Sheet::new("heading-leading")
+            .default_open(true)
+            .title("Details")
+            .child(harness::probe("sheet-body-start"))
+            .into_any_element()
+    });
+    flush(cx);
+    let handle = cx.debug_bounds("sheet-handle").unwrap();
+    let body_start = cx.debug_bounds("sheet-body-start").unwrap();
+    // Header (`pt-4` 16 + `.sheet__heading` `text-lg` leading 28 + `pb-2` 8 = 52)
+    // plus body `py-2` (8) = 60px between handle bottom and body content top.
+    let offset = f32::from(body_start.top() - handle.bottom());
+    assert!(
+        (offset - 60.).abs() < 1.0,
+        "expected 60px from handle bottom to body content (28px heading leading), got {offset}"
+    );
+}

@@ -194,7 +194,7 @@ impl RenderOnce for ColorSwatch {
                             .border_color(gpui::black().alpha(0.1)),
                     ),
             );
-        let el = util::apply_sx(el, &self.sx);
+        let el = util::apply_sx(el, self.sx.as_deref());
         let Some(id) = self.id.as_ref() else {
             return el.into_any_element();
         };

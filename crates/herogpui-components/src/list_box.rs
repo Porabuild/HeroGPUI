@@ -1249,7 +1249,7 @@ impl RenderOnce for ListBox {
                     .height(height),
                 )
                 .map(|list| observe_list(list, cx)),
-                &sx,
+                sx.as_deref(),
             )
             .into_any_element();
         }
@@ -1295,7 +1295,7 @@ impl RenderOnce for ListBox {
                     .debug_selector(rows_selector),
                 )
                 .map(|list| observe_list(list, cx)),
-                &sx,
+                sx.as_deref(),
             )
             .into_any_element();
         }
@@ -1324,7 +1324,7 @@ impl RenderOnce for ListBox {
                 cx,
             ));
         }
-        util::apply_sx(observe_list(list.children(items), cx), &sx).into_any_element()
+        util::apply_sx(observe_list(list.children(items), cx), sx.as_deref()).into_any_element()
     }
 }
 

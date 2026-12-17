@@ -2,8 +2,6 @@
 
 #[path = "harness/mod.rs"]
 mod harness;
-#[path = "source_scan/mod.rs"]
-mod source_scan;
 
 #[path = "calendars_and_more.rs"]
 mod calendars_and_more;

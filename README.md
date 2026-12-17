@@ -39,7 +39,7 @@ Wayland/X11 dev packages on Linux; nothing extra on Windows).
 
 ```toml
 [dependencies]
-herogpui = "0.16"
+herogpui = "0.17"
 ```
 
 That is the whole list. A git or path dependency on this repository works the same way. `herogpui` is a facade: it depends on the official published
@@ -142,9 +142,10 @@ HeroUI spelling wins, and GPUI's keep the `gpui::` path (`gpui::Size`).
 Small runnable crates under `examples/` use only the `herogpui` facade:
 
 ```bash
-cargo run -p herogpui-example-hello-button  # one button, one counter
-cargo run -p herogpui-example-form          # validated Form with TextFields
-cargo run -p herogpui-example-theme-switch  # runtime light/dark switching
+cargo run -p herogpui-example-hello-button     # one button, one counter
+cargo run -p herogpui-example-form             # validated Form with TextFields
+cargo run -p herogpui-example-theme-switch     # runtime light/dark switching
+cargo run -p herogpui-example-desktop-workbench # MenuBar + OS menus, ResizablePanelGroup, Table, Sheet
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution rules.
@@ -175,6 +176,8 @@ overrides, vendored sources or git hooks.
 - `llms.txt` at the repository root: the full component API reference for
   agents. It is served verbatim at
   <https://porabuild.com/herogpui/llms.txt>.
+- [`docs/migration-0.17.md`](docs/migration-0.17.md): upgrading from 0.16
+  to 0.17, with before/after code for each breaking change.
 - [`docs/migration-0.16.md`](docs/migration-0.16.md): upgrading from 0.15
   to 0.16, with before/after code for each breaking change.
 - [`docs/migration-0.15.md`](docs/migration-0.15.md): upgrading from 0.14

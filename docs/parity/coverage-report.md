@@ -2,8 +2,8 @@
 # HeroGPUI parity coverage report
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
-Inventory date: `2026-12-15`
-Inventory verification: `1d033e418eaecd7ad5999cba40a6aa230821ade59e297ee66b13a43a9cb71105`
+Inventory date: `2026-12-17`
+Inventory verification: `b0cbff231de1fa4793d45e71ed4bdea63f2a96e3f4b2a7628c77afd0bb46b025`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -13,9 +13,9 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | Metric | Count |
 | --- | --- |
 | Specimens | 1026 |
-| Verified | 2 |
-| Outstanding | 1024 |
-| Unobserved/unreviewed | 1024 |
+| Verified | 0 |
+| Outstanding | 1026 |
+| Unobserved/unreviewed | 1026 |
 | Components | 69 |
 | Gallery sections | 825 |
 
@@ -23,14 +23,14 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Status | Specimens |
 | --- | --- |
-| implemented-unverified | 199 |
+| implemented-unverified | 201 |
 | intentional-deviation | 0 |
 | measured-gap | 0 |
 | not-applicable | 0 |
 | platform-limited | 0 |
 | specified | 0 |
 | unreviewed | 825 |
-| verified | 2 |
+| verified | 0 |
 
 ## Evidence surfaces
 
@@ -46,7 +46,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Run | Kind | Recorded | Current | Pass | Fail | Sections passing |
 | --- | --- | --- | --- | --- | --- | --- |
-| `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-15 | yes | 825 | 0 | 825 |
+| `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-15 | stale | 825 | 0 | 825 |
 | `docs/parity/runs/native-a11y.json` | native-a11y | 2026-12-14 | stale | 825 | 0 | 825 |
 | `docs/parity/runs/native-alert-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
 | `docs/parity/runs/native-button-group-card-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
@@ -69,7 +69,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | `docs/parity/runs/wasm-tag-group-narrow.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
 | `docs/parity/runs/wasm-tag-group-wide.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
 
-Gallery sections with a current passing run: **825** of 825. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
+Gallery sections with a current passing run: **0** of 825. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
 
 ## Component queue
 
@@ -128,7 +128,7 @@ Gallery sections with a current passing run: **825** of 825. A run is current wh
 | Separator | 9 | 0 | 9 |
 | Shared focus modality | 1 | 0 | 1 |
 | Sheet | 15 | 0 | 15 |
-| Skeleton | 52 | 2 | 50 |
+| Skeleton | 52 | 0 | 52 |
 | Slider | 23 | 0 | 23 |
 | Spinner | 13 | 0 | 13 |
 | Surface | 12 | 0 | 12 |
@@ -150,6 +150,6 @@ Gallery sections with a current passing run: **825** of 825. A run is current wh
 - Measured gaps: **0**
 - Intentional deviations: **0**
 - Platform limits: **0**
-- Unresolved specimen records: **1024**
+- Unresolved specimen records: **1026**
 
 The JSON file contains the complete unresolved id list and per-component detail. Add a concrete evidence record before changing a specimen to `verified`; record intentional deviations and platform limits with user-facing notes.

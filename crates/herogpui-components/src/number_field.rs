@@ -354,6 +354,7 @@ pub struct NumberField {
     vertical_steppers: bool,
     is_disabled: bool,
     variant: FieldVariant,
+    variant_is_set: bool,
     full_width: bool,
     /// Optional box geometry/chrome overrides; defaults are the stock group.
     field: crate::util::FieldBox,
@@ -387,6 +388,8 @@ pub struct NumberField {
     /// The field text's family, forwarded to the inner `Input`.
     font_family: Option<SharedString>,
     on_change: Option<OnChange>,
+    radius: Option<gpui::Pixels>,
+    recipes: Vec<SharedString>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
 }
@@ -470,6 +473,14 @@ impl NumberField {
     /// Sets the field variant.
     pub fn variant(mut self, variant: FieldVariant) -> Self {
         self.variant = variant;
+        self.variant_is_set = true;
+        self
+    }
+
+    /// Named theme overlay from [`herogpui_theme::ComponentThemes::text_field`].
+    /// Stackable; a missing name adds no override.
+    pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
+        self.recipes.push(name.into());
         self
     }
 
@@ -612,6 +623,7 @@ impl NumberField {
             vertical_steppers: false,
             is_disabled: false,
             variant: FieldVariant::Primary,
+            variant_is_set: false,
             full_width: false,
             min_value: None,
             max_value: None,
@@ -630,6 +642,8 @@ impl NumberField {
             auto_focus: false,
             font_family: None,
             on_change: None,
+            radius: None,
+            recipes: Vec::new(),
             sx: None,
             field: crate::util::FieldBox::default(),
             group_hover_bg: None,
@@ -687,7 +701,7 @@ impl NumberField {
 }
 
 impl RenderOnce for NumberField {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // Component-level `minValue`/`maxValue`/`step` win over whatever the
         // state was seeded with. Bound presence is stored separately from its
         // number, because f64::MIN/MAX are also legitimate explicit bounds.
@@ -845,6 +859,23 @@ impl RenderOnce for NumberField {
             });
         }
 
+        let field_theme = crate::input::resolve_field_theme(false, &self.recipes, cx);
+        if !self.variant_is_set {
+            if let Some(variant) = field_theme.variant {
+                self.variant = variant;
+            }
+        }
+        self.field.height = self.field.height.or(field_theme.height);
+        self.field.padding_x = self.field.padding_x.or(field_theme.padding_x);
+        if !self.field.is_bare_is_set {
+            if let Some(is_bare) = field_theme.is_bare {
+                self.field.is_bare = is_bare;
+            }
+        }
+        if self.field.focus_ring.is_none() {
+            self.field.focus_ring = field_theme.focus_ring;
+        }
+        self.radius = self.radius.or(field_theme.radius);
         let colors = cx.colors().clone();
         let layout = cx.layout().clone();
         let field_box = self.field;
@@ -861,6 +892,7 @@ impl RenderOnce for NumberField {
         let mut field = crate::input::Input::new(self.state.read(cx).input.clone())
             .when_some(self.name.clone(), |f, n| f.name(n))
             .when_some(self.validation_behavior, |f, b| f.validation_behavior(b))
+            .with_group_theme(field_theme)
             .variant(self.variant)
             .is_disabled(self.is_disabled)
             .is_read_only(self.is_read_only)
@@ -893,7 +925,7 @@ impl RenderOnce for NumberField {
         // hairline. The steppers used to sit *outside* the field as two loose
         // buttons, which is not a shape v3 has.
         let steppers = !self.hide_steppers;
-        let group_radius = crate::util::field_radius(cx);
+        let group_radius = self.radius.unwrap_or_else(|| crate::util::field_radius(cx));
         // v3 rounds only a stepper cell's outer corners (`rounded-s-field` /
         // `rounded-e-field`): the press fill inside inherits the field
         // radius shrunk by the shell's border, the way a CSS radius insets.
@@ -1348,7 +1380,7 @@ impl RenderOnce for NumberField {
         } else if let Some(description) = self.description.clone() {
             el = el.child(crate::field::Description::new(description));
         }
-        el = crate::util::apply_sx(el, &self.sx);
+        el = crate::util::apply_sx(el, self.sx.as_deref());
         el.into_any_element()
     }
 }

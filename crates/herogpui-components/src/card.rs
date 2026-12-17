@@ -143,7 +143,7 @@ impl RenderOnce for Card {
             el = el.shadow(layout.surface_shadow.clone());
         }
 
-        el = crate::util::apply_sx(el, &self.sx);
+        el = crate::util::apply_sx(el, self.sx.as_deref());
         el
     }
 }
@@ -194,7 +194,7 @@ impl RenderOnce for CardHeader {
         // text style belongs to `CardTitle` and the description's to
         // `CardDescription`.
         let el = gpui::div().flex().flex_col().children(self.children);
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 
@@ -248,7 +248,7 @@ impl RenderOnce for CardTitle {
             .font_weight(gpui::FontWeight::MEDIUM)
             .text_color(colors.foreground)
             .children(self.children);
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 
@@ -301,7 +301,7 @@ impl RenderOnce for CardDescription {
             .line_height(px(20.))
             .text_color(colors.muted)
             .children(self.children);
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 
@@ -356,7 +356,7 @@ impl RenderOnce for CardContent {
             .flex_col()
             .gap(px(4.))
             .children(self.children);
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 
@@ -406,7 +406,7 @@ impl RenderOnce for CardFooter {
         // or text size of its own; the card's gap separates the parts and the
         // caller composes the row's contents.
         let el = gpui::div().flex().items_center().children(self.children);
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 

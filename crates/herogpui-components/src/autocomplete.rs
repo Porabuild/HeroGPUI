@@ -171,6 +171,7 @@ pub struct Autocomplete {
     description: Option<SharedString>,
     error_message: Option<SharedString>,
     variant: FieldVariant,
+    variant_is_set: bool,
     full_width: bool,
     /// Optional trigger geometry/chrome overrides; defaults are the stock box.
     field: util::FieldBox,
@@ -227,6 +228,7 @@ pub struct Autocomplete {
     on_input_change: Option<std::sync::Arc<dyn Fn(&str, &mut Window, &mut App) + 'static>>,
     on_clear: Option<std::sync::Arc<dyn Fn(&mut Window, &mut App) + 'static>>,
     form_state: AutocompleteFormState,
+    recipes: Vec<SharedString>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
 }
@@ -370,6 +372,7 @@ impl Autocomplete {
             description: None,
             error_message: None,
             variant: FieldVariant::Primary,
+            variant_is_set: false,
             full_width: false,
             is_disabled: false,
             is_read_only: false,
@@ -398,6 +401,7 @@ impl Autocomplete {
             on_selection_change: None,
             form_state,
             sx: None,
+            recipes: Vec::new(),
         }
     }
 
@@ -489,6 +493,14 @@ impl Autocomplete {
     /// Sets the field variant.
     pub fn variant(mut self, variant: FieldVariant) -> Self {
         self.variant = variant;
+        self.variant_is_set = true;
+        self
+    }
+
+    /// Named theme overlay from [`herogpui_theme::ComponentThemes::select`].
+    /// Stackable; a missing name adds no override.
+    pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
+        self.recipes.push(name.into());
         self
     }
 
@@ -827,6 +839,25 @@ impl RenderOnce for Autocomplete {
             open,
             true,
         );
+        let select_theme = cx
+            .theme()
+            .components
+            .select
+            .resolve_named("select", &self.recipes);
+        crate::select::apply_select_field_theme(
+            &select_theme,
+            crate::select::SelectFieldTargets {
+                variant: &mut self.variant,
+                variant_is_set: self.variant_is_set,
+                field: &mut self.field,
+                row_height: &mut self.row_height,
+                row_padding_x: &mut self.row_padding_x,
+                row_padding_y: &mut self.row_padding_y,
+                radius: &mut self.radius,
+                row_hover_bg: &mut self.row_hover_bg,
+            },
+            cx.colors(),
+        );
         let frame = self.frame(
             AutoControlled {
                 base,
@@ -852,8 +883,8 @@ impl RenderOnce for Autocomplete {
         // `react-aria/.../select/useSelect.mjs` decides its contract through
         // `useMenuTrigger({type: 'listbox'})`: a native `<button>` with
         // `'aria-haspopup': 'listbox'`, `'aria-expanded': isOpen`,
-        // `'aria-controls'`, named by its label and the drawn value. Only the
-        // role, the name and `aria-expanded` have gpui builders.
+        // `'aria-controls'`, named by its label and the drawn value. `aria-controls`
+        // still has no gpui builder.
         //
         // Stated here rather than at the head of the chain because
         // `selected_text` is what names it, and that is not known until the
@@ -866,6 +897,11 @@ impl RenderOnce for Autocomplete {
                         .described(Some(SharedString::from(selected_text))),
                 )
                 .a11y_expanded(frame.open)
+                .a11y_state(ControlState {
+                    disabled: self.is_disabled,
+                    popup: Some(gpui::accesskit::HasPopup::Listbox),
+                    ..ControlState::default()
+                })
             })
         });
         field = field.child(value_slot);
@@ -901,7 +937,7 @@ impl RenderOnce for Autocomplete {
             root = root.child(self.popover(frame, cx));
         }
 
-        util::apply_sx(root, &self.sx)
+        util::apply_sx(root, self.sx.as_deref())
     }
 }
 
@@ -2607,8 +2643,14 @@ impl AutoRows {
         // caller owns the fixed row geometry when `row_height` is
         // supplied, just as the upstream Virtualizer owns its
         // `rowHeight` layout.
-        let label = gpui::div().flex_1().min_w_0().whitespace_normal();
-        row = row.child(label.child(item.label().to_string()));
+        let label = gpui::div()
+            .flex_1()
+            .min_w_0()
+            .whitespace_normal()
+            .child(item.label().to_string());
+        #[cfg(test)]
+        let label = crate::test_probe::observe_text_style("autocomplete-opt-label", label);
+        row = row.child(label);
 
         // The chosen rows are ticked, unless `ListBox.ItemIndicator` is
         // drawn by the caller.

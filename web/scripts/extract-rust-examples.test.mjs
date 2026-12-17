@@ -15,7 +15,12 @@ import {
   replaceLayoutHelpers,
   separateExampleDescription,
 } from "./extract-rust-examples.mjs";
-import { helperItems, neededBindings, pageBindings, referencedNames } from "./lib/snippet-context.mjs";
+import {
+  helperItems,
+  neededBindings,
+  pageBindings,
+  referencedNames,
+} from "./lib/snippet-context.mjs";
 import {
   MANIFEST_VERSION,
   buildManifest,
@@ -25,17 +30,22 @@ import {
 import { readGalleryComponentSource } from "./lib/gallery-source.mjs";
 
 test("render helpers keep their derives when extracted into Rust snippets", () => {
-  const items = helperItems([
-    "#[derive(gpui::IntoElement)]",
-    "pub(crate) struct Grid(Vec<AnyElement>);",
-    "struct Cell(usize);",
-    "impl RenderOnce for Grid {}",
-  ].join("\n"));
-  assert.equal(items.get("Grid"), [
-    "#[derive(gpui::IntoElement)]",
-    "struct Grid(Vec<AnyElement>);",
-    "impl RenderOnce for Grid {}",
-  ].join("\n"));
+  const items = helperItems(
+    [
+      "#[derive(gpui::IntoElement)]",
+      "pub(crate) struct Grid(Vec<AnyElement>);",
+      "struct Cell(usize);",
+      "impl RenderOnce for Grid {}",
+    ].join("\n"),
+  );
+  assert.equal(
+    items.get("Grid"),
+    [
+      "#[derive(gpui::IntoElement)]",
+      "struct Grid(Vec<AnyElement>);",
+      "impl RenderOnce for Grid {}",
+    ].join("\n"),
+  );
   assert.equal(items.get("Cell"), "struct Cell(usize);");
 });
 
@@ -211,7 +221,10 @@ test("raw SVG byte strings keep quotes, URLs and commas inside one example", () 
     ("Next", gpui::div()),
   ], cx)`;
   const page = parseInvocation(source, 0);
-  assert.deepEqual(page.sections.map((s) => s.code), [code, "gpui::div()"]);
+  assert.deepEqual(
+    page.sections.map((s) => s.code),
+    [code, "gpui::div()"],
+  );
   assert.equal(namedCalls(code, new Set(["row"])).length, 0);
   assert.ok(referencedNames("brush + bristle").has("brush"));
 });
@@ -265,8 +278,18 @@ test("humanizeGalleryIds preserves multiline constructor indentation", () => {
 
 test("humanizeGalleryIds preserves collection keys and their selected values", () => {
   for (const item of [
-    "AccordionItem", "CheckboxOption", "CommandItem", "ListBoxItem", "MenuBarMenu",
-    "MenuItem", "PickerItem", "SidebarGroup", "SidebarItem", "TabItem", "Tag", "TreeItem",
+    "AccordionItem",
+    "CheckboxOption",
+    "CommandItem",
+    "ListBoxItem",
+    "MenuBarMenu",
+    "MenuItem",
+    "PickerItem",
+    "SidebarGroup",
+    "SidebarItem",
+    "TabItem",
+    "Tag",
+    "TreeItem",
   ]) {
     const source = `${item}::new("new-file", "New file");
 h::${item}::new("edit-file", "Edit file");
@@ -372,7 +395,10 @@ test("unfiltered comparison examples keep both choices and remove specimen selec
   const source = `let inside = crate::control::specimen_wanted("inside", cx);
 let outside = crate::control::specimen_wanted("outside", cx);
 crate::control::specimen_wanted(key, cx).then(|| item)`;
-  assert.equal(removeSpecimenHelpers(source), "let inside = true;\nlet outside = true;\nSome(item)");
+  assert.equal(
+    removeSpecimenHelpers(source),
+    "let inside = true;\nlet outside = true;\nSome(item)",
+  );
 });
 
 test("shown code may not name gallery-only items", () => {

@@ -138,6 +138,9 @@
     },
     "vibrant_palette": {
       "type": "boolean"
+    },
+    "components": {
+      "$ref": "#/$defs/componentThemes"
     }
   },
   "$defs": {
@@ -223,6 +226,401 @@
           "$ref": "#/$defs/role"
         }
       }
-    }
+    },
+    "componentColor": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "description": "Semantic token name (e.g. \"foreground\", \"accent-soft\") or CSS oklch()/oklcha()/#hex string."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "token",
+            "alpha"
+          ],
+          "properties": {
+            "token": {
+              "type": "string",
+              "minLength": 1
+            },
+            "alpha": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      ]
+    },
+    "variant": {
+      "enum": [
+        "primary",
+        "secondary",
+        "tertiary",
+        "outline",
+        "ghost",
+        "danger",
+        "danger-soft"
+      ]
+    },
+    "fieldVariant": {
+      "enum": [
+        "primary",
+        "secondary"
+      ]
+    },
+    "toggleVariant": {
+      "enum": [
+        "default",
+        "ghost"
+      ]
+    },
+    "chipVariant": {
+      "enum": [
+        "primary",
+        "secondary",
+        "tertiary",
+        "soft"
+      ]
+    },
+    "size": {
+      "enum": [
+        "sm",
+        "md",
+        "lg"
+      ]
+    },
+    "backdrop": {
+      "enum": [
+        "opaque",
+        "blur",
+        "transparent"
+      ]
+    },
+    "nonNegNumber": {
+      "type": "number",
+      "minimum": 0
+    },
+    "sliderStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": { "$ref": "#/$defs/nonNegNumber" }
+      }
+    },
+    "switchStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": { "$ref": "#/$defs/nonNegNumber" }
+      }
+    },
+    "selectStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "variant": { "$ref": "#/$defs/fieldVariant" },
+        "height": { "$ref": "#/$defs/nonNegNumber" },
+        "padding_x": { "$ref": "#/$defs/nonNegNumber" },
+        "padding_y": { "$ref": "#/$defs/nonNegNumber" },
+        "trigger_text_size": { "$ref": "#/$defs/nonNegNumber" },
+        "row_height": { "$ref": "#/$defs/nonNegNumber" },
+        "row_padding_x": { "$ref": "#/$defs/nonNegNumber" },
+        "row_padding_y": { "$ref": "#/$defs/nonNegNumber" },
+        "row_text_size": { "$ref": "#/$defs/nonNegNumber" },
+        "panel_padding": { "$ref": "#/$defs/nonNegNumber" },
+        "panel_gap": { "$ref": "#/$defs/nonNegNumber" },
+        "panel_min_width": { "$ref": "#/$defs/nonNegNumber" },
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "row_hover_bg": { "$ref": "#/$defs/componentColor" },
+        "is_bare": { "type": "boolean" }
+      }
+    },
+    "menuStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "panel_min_width": { "$ref": "#/$defs/nonNegNumber" },
+        "panel_max_width": { "$ref": "#/$defs/nonNegNumber" },
+        "panel_max_height": { "$ref": "#/$defs/nonNegNumber" },
+        "panel_padding": { "$ref": "#/$defs/nonNegNumber" },
+        "panel_gap": { "$ref": "#/$defs/nonNegNumber" },
+        "row_height": { "$ref": "#/$defs/nonNegNumber" },
+        "row_padding_x": { "$ref": "#/$defs/nonNegNumber" },
+        "row_padding_y": { "$ref": "#/$defs/nonNegNumber" },
+        "row_text_size": { "$ref": "#/$defs/nonNegNumber" },
+        "row_gap": { "$ref": "#/$defs/nonNegNumber" },
+        "row_hover_bg": { "$ref": "#/$defs/componentColor" },
+        "row_hover_foreground": { "$ref": "#/$defs/componentColor" },
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "separator_inset": { "$ref": "#/$defs/nonNegNumber" },
+        "separator_thickness": { "$ref": "#/$defs/nonNegNumber" },
+        "animate_entry": { "type": "boolean" }
+      }
+    },
+    "buttonStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "variant": { "$ref": "#/$defs/variant" },
+        "size": { "$ref": "#/$defs/size" },
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "height": { "$ref": "#/$defs/nonNegNumber" },
+        "min_width": { "$ref": "#/$defs/nonNegNumber" },
+        "width": { "$ref": "#/$defs/nonNegNumber" },
+        "padding_x": { "$ref": "#/$defs/nonNegNumber" },
+        "text_size": { "$ref": "#/$defs/nonNegNumber" },
+        "line_height": { "$ref": "#/$defs/nonNegNumber" },
+        "gap": { "$ref": "#/$defs/nonNegNumber" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "background": { "$ref": "#/$defs/componentColor" },
+        "foreground": { "$ref": "#/$defs/componentColor" },
+        "hover_bg": { "$ref": "#/$defs/componentColor" },
+        "hover_foreground": { "$ref": "#/$defs/componentColor" },
+        "pressed_bg": { "$ref": "#/$defs/componentColor" },
+        "pressed_foreground": { "$ref": "#/$defs/componentColor" },
+        "disabled_foreground": { "$ref": "#/$defs/componentColor" }
+      }
+    },
+    "textFieldStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "variant": { "$ref": "#/$defs/fieldVariant" },
+        "height": { "$ref": "#/$defs/nonNegNumber" },
+        "padding_x": { "$ref": "#/$defs/nonNegNumber" },
+        "text_size": { "$ref": "#/$defs/nonNegNumber" },
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "is_bare": { "type": "boolean" },
+        "focus_ring": { "type": "boolean" },
+        "background": { "$ref": "#/$defs/componentColor" },
+        "foreground": { "$ref": "#/$defs/componentColor" },
+        "placeholder": { "$ref": "#/$defs/componentColor" }
+      }
+    },
+    "tooltipStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "offset": { "type": "number" },
+        "delay_ms": { "type": "integer", "minimum": 0 },
+        "close_delay_ms": { "type": "integer", "minimum": 0 },
+        "padding": { "$ref": "#/$defs/nonNegNumber" },
+        "text_size": { "$ref": "#/$defs/nonNegNumber" },
+        "background": { "$ref": "#/$defs/componentColor" },
+        "foreground": { "$ref": "#/$defs/componentColor" }
+      }
+    },
+    "popoverStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "padding": { "$ref": "#/$defs/nonNegNumber" },
+        "offset": { "type": "number" },
+        "panel_width": { "$ref": "#/$defs/nonNegNumber" },
+        "background": { "$ref": "#/$defs/componentColor" },
+        "foreground": { "$ref": "#/$defs/componentColor" }
+      }
+    },
+    "textAreaStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "variant": { "$ref": "#/$defs/fieldVariant" },
+        "padding_x": { "$ref": "#/$defs/nonNegNumber" },
+        "text_size": { "$ref": "#/$defs/nonNegNumber" },
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "is_bare": { "type": "boolean" },
+        "focus_ring": { "type": "boolean" },
+        "background": { "$ref": "#/$defs/componentColor" },
+        "foreground": { "$ref": "#/$defs/componentColor" },
+        "placeholder": { "$ref": "#/$defs/componentColor" }
+      }
+    },
+    "tabsStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "list_bg": { "$ref": "#/$defs/componentColor" },
+        "indicator_bg": { "$ref": "#/$defs/componentColor" },
+        "indicator_shadow": { "type": "boolean" },
+        "list_padding": { "$ref": "#/$defs/nonNegNumber" },
+        "hover_fill": { "type": "boolean" },
+        "text_size": { "$ref": "#/$defs/nonNegNumber" },
+        "vertical_tab_min_width": { "$ref": "#/$defs/nonNegNumber" }
+      }
+    },
+    "toggleButtonStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "variant": { "$ref": "#/$defs/toggleVariant" },
+        "size": { "$ref": "#/$defs/size" },
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "height": { "$ref": "#/$defs/nonNegNumber" },
+        "min_width": { "$ref": "#/$defs/nonNegNumber" },
+        "width": { "$ref": "#/$defs/nonNegNumber" },
+        "padding_x": { "$ref": "#/$defs/nonNegNumber" },
+        "text_size": { "$ref": "#/$defs/nonNegNumber" },
+        "line_height": { "$ref": "#/$defs/nonNegNumber" },
+        "gap": { "$ref": "#/$defs/nonNegNumber" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "background": { "$ref": "#/$defs/componentColor" },
+        "foreground": { "$ref": "#/$defs/componentColor" },
+        "hover_bg": { "$ref": "#/$defs/componentColor" },
+        "hover_foreground": { "$ref": "#/$defs/componentColor" },
+        "selected_bg": { "$ref": "#/$defs/componentColor" },
+        "selected_foreground": { "$ref": "#/$defs/componentColor" }
+      }
+    },
+    "badgeStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "size": { "$ref": "#/$defs/size" },
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "background": { "$ref": "#/$defs/componentColor" },
+        "foreground": { "$ref": "#/$defs/componentColor" },
+        "border_color": { "$ref": "#/$defs/componentColor" }
+      }
+    },
+    "chipStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "variant": { "$ref": "#/$defs/chipVariant" },
+        "size": { "$ref": "#/$defs/size" },
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "height": { "$ref": "#/$defs/nonNegNumber" },
+        "padding_x": { "$ref": "#/$defs/nonNegNumber" },
+        "text_size": { "$ref": "#/$defs/nonNegNumber" },
+        "gap": { "$ref": "#/$defs/nonNegNumber" },
+        "background": { "$ref": "#/$defs/componentColor" },
+        "foreground": { "$ref": "#/$defs/componentColor" }
+      }
+    },
+    "checkboxStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "control_size": { "$ref": "#/$defs/nonNegNumber" },
+        "accent_bg": { "$ref": "#/$defs/componentColor" },
+        "accent_foreground": { "$ref": "#/$defs/componentColor" },
+        "border_color": { "$ref": "#/$defs/componentColor" }
+      }
+    },
+    "radioStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "control_size": { "$ref": "#/$defs/nonNegNumber" },
+        "indicator_size": { "$ref": "#/$defs/nonNegNumber" },
+        "accent_color": { "$ref": "#/$defs/componentColor" },
+        "border_color": { "$ref": "#/$defs/componentColor" }
+      }
+    },
+    "modalStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "padding": { "$ref": "#/$defs/nonNegNumber" },
+        "backdrop": { "$ref": "#/$defs/backdrop" },
+        "background": { "$ref": "#/$defs/componentColor" },
+        "foreground": { "$ref": "#/$defs/componentColor" }
+      }
+    },
+    "sheetStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "backdrop": { "$ref": "#/$defs/backdrop" },
+        "background": { "$ref": "#/$defs/componentColor" },
+        "foreground": { "$ref": "#/$defs/componentColor" },
+        "handle_color": { "$ref": "#/$defs/componentColor" }
+      }
+    },
+    "toastStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "padding": { "$ref": "#/$defs/nonNegNumber" },
+        "width": { "$ref": "#/$defs/nonNegNumber" },
+        "gap": { "$ref": "#/$defs/nonNegNumber" },
+        "background": { "$ref": "#/$defs/componentColor" },
+        "foreground": { "$ref": "#/$defs/componentColor" },
+        "border_color": { "$ref": "#/$defs/componentColor" }
+      }
+    },
+    "tableStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": { "$ref": "#/$defs/nonNegNumber" },
+        "header_height": { "$ref": "#/$defs/nonNegNumber" },
+        "row_height": { "$ref": "#/$defs/nonNegNumber" },
+        "cell_padding_x": { "$ref": "#/$defs/nonNegNumber" },
+        "cell_padding_y": { "$ref": "#/$defs/nonNegNumber" },
+        "header_text_size": { "$ref": "#/$defs/nonNegNumber" },
+        "cell_text_size": { "$ref": "#/$defs/nonNegNumber" },
+        "header_bg": { "$ref": "#/$defs/componentColor" },
+        "row_hover_bg": { "$ref": "#/$defs/componentColor" },
+        "selected_row_bg": { "$ref": "#/$defs/componentColor" },
+        "separator_color": { "$ref": "#/$defs/componentColor" }
+      }
+    },
+    "componentThemes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "slider": { "$ref": "#/$defs/componentTheme_sliderStyle" },
+        "switch": { "$ref": "#/$defs/componentTheme_switchStyle" },
+        "select": { "$ref": "#/$defs/componentTheme_selectStyle" },
+        "menu": { "$ref": "#/$defs/componentTheme_menuStyle" },
+        "button": { "$ref": "#/$defs/componentTheme_buttonStyle" },
+        "text_field": { "$ref": "#/$defs/componentTheme_textFieldStyle" },
+        "tooltip": { "$ref": "#/$defs/componentTheme_tooltipStyle" },
+        "popover": { "$ref": "#/$defs/componentTheme_popoverStyle" },
+        "textarea": { "$ref": "#/$defs/componentTheme_textAreaStyle" },
+        "tabs": { "$ref": "#/$defs/componentTheme_tabsStyle" },
+        "toggle_button": { "$ref": "#/$defs/componentTheme_toggleButtonStyle" },
+        "badge": { "$ref": "#/$defs/componentTheme_badgeStyle" },
+        "chip": { "$ref": "#/$defs/componentTheme_chipStyle" },
+        "checkbox": { "$ref": "#/$defs/componentTheme_checkboxStyle" },
+        "radio": { "$ref": "#/$defs/componentTheme_radioStyle" },
+        "modal": { "$ref": "#/$defs/componentTheme_modalStyle" },
+        "sheet": { "$ref": "#/$defs/componentTheme_sheetStyle" },
+        "toast": { "$ref": "#/$defs/componentTheme_toastStyle" },
+        "table": { "$ref": "#/$defs/componentTheme_tableStyle" }
+      }
+    },
+    "componentTheme_sliderStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/sliderStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/sliderStyle" } } } },
+    "componentTheme_switchStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/switchStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/switchStyle" } } } },
+    "componentTheme_selectStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/selectStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/selectStyle" } } } },
+    "componentTheme_menuStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/menuStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/menuStyle" } } } },
+    "componentTheme_buttonStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/buttonStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/buttonStyle" } } } },
+    "componentTheme_textFieldStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/textFieldStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/textFieldStyle" } } } },
+    "componentTheme_tooltipStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/tooltipStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/tooltipStyle" } } } },
+    "componentTheme_popoverStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/popoverStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/popoverStyle" } } } },
+    "componentTheme_textAreaStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/textAreaStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/textAreaStyle" } } } },
+    "componentTheme_tabsStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/tabsStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/tabsStyle" } } } },
+    "componentTheme_toggleButtonStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/toggleButtonStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/toggleButtonStyle" } } } },
+    "componentTheme_badgeStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/badgeStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/badgeStyle" } } } },
+    "componentTheme_chipStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/chipStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/chipStyle" } } } },
+    "componentTheme_checkboxStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/checkboxStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/checkboxStyle" } } } },
+    "componentTheme_radioStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/radioStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/radioStyle" } } } },
+    "componentTheme_modalStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/modalStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/modalStyle" } } } },
+    "componentTheme_sheetStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/sheetStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/sheetStyle" } } } },
+    "componentTheme_toastStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/toastStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/toastStyle" } } } },
+    "componentTheme_tableStyle": { "type": "object", "additionalProperties": false, "properties": { "defaults": { "$ref": "#/$defs/tableStyle" }, "recipes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/tableStyle" } } } }
   }
 }

@@ -44,6 +44,7 @@ ALLOW = {
     'm:is_ascii_alphabetic': 'std char::is_ascii_alphabetic',
     'm:map': 'gpui FluentBuilder::map',
     'm:rounded_full': 'gpui Styled::rounded_full',
+    'm:set_menus': 'gpui App::set_menus',
     'm:snap_to_window': 'gpui Anchored::snap_to_window',
     'm:when': 'gpui FluentBuilder::when',
     'm:when_none': 'gpui FluentBuilder::when_none',

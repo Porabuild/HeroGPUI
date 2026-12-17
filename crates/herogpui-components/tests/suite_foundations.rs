@@ -2,8 +2,6 @@
 
 #[path = "harness/mod.rs"]
 mod harness;
-#[path = "source_scan/mod.rs"]
-mod source_scan;
 
 #[path = "a11y_actions_deep.rs"]
 mod a11y_actions_deep;
@@ -69,7 +67,7 @@ fn every_integration_source_belongs_to_exactly_one_suite() {
                 continue;
             };
             assert!(tests.join(name).is_file(), "{suite} names missing {name}");
-            if matches!(name, "harness/mod.rs" | "source_scan/mod.rs") {
+            if name == "harness/mod.rs" {
                 continue;
             }
             let previous = owners.insert(name.to_owned(), suite.to_owned());

@@ -1,5 +1,6 @@
 //! Chip — port of `@heroui/chip`.
 
+use gpui::prelude::FluentBuilder as _;
 use gpui::{
     px, AnyElement, App, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, RenderOnce,
     Styled, Window,
@@ -7,42 +8,7 @@ use gpui::{
 use herogpui_core::{Color, Size};
 use herogpui_theme::{ActiveTheme, ThemeColors};
 
-/// Chip visual style (`primary | secondary | tertiary | soft`).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum ChipVariant {
-    /// Filled with the role color, labelled in the role foreground.
-    Primary,
-    /// The base chip: filled with `default`, labelled in the color class's
-    /// foreground.
-    #[default]
-    Secondary,
-    /// Transparent fill — `.chip--tertiary` only clears `--chip-bg`, and
-    /// chip.css declares no border for any chip.
-    Tertiary,
-    /// Filled with `--{role}-soft` (the default role mixes at 50%), labelled
-    /// in the soft foreground.
-    Soft,
-}
-
-impl ChipVariant {
-    /// Every chip variant, in display order.
-    pub const ALL: [ChipVariant; 4] = [
-        ChipVariant::Primary,
-        ChipVariant::Secondary,
-        ChipVariant::Tertiary,
-        ChipVariant::Soft,
-    ];
-
-    /// The human-readable name of this variant.
-    pub fn label(self) -> &'static str {
-        match self {
-            ChipVariant::Primary => "Primary",
-            ChipVariant::Secondary => "Secondary",
-            ChipVariant::Tertiary => "Tertiary",
-            ChipVariant::Soft => "Soft",
-        }
-    }
-}
+pub use herogpui_core::ChipVariant;
 
 /// HeroUI Chip root (`Chip`, upstream `.chip`).
 ///
@@ -55,8 +21,10 @@ impl ChipVariant {
 #[derive(IntoElement)]
 pub struct Chip {
     variant: ChipVariant,
+    variant_is_set: bool,
     color: Color,
     size: Size,
+    size_is_set: bool,
     children: Vec<AnyElement>,
     /// The label's font size; unset keeps the size-step's pair.
     text_size: Option<Pixels>,
@@ -64,6 +32,7 @@ pub struct Chip {
     radius: Option<Pixels>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
+    recipes: Vec<gpui::SharedString>,
 }
 
 impl Chip {
@@ -71,18 +40,22 @@ impl Chip {
     pub fn new() -> Self {
         Self {
             variant: ChipVariant::default(),
+            variant_is_set: false,
             color: Color::Default,
             size: Size::Md,
+            size_is_set: false,
             children: Vec::new(),
             text_size: None,
             radius: None,
             sx: None,
+            recipes: Vec::new(),
         }
     }
 
     /// Sets the visual variant (`variant`).
     pub fn variant(mut self, variant: ChipVariant) -> Self {
         self.variant = variant;
+        self.variant_is_set = true;
         self
     }
 
@@ -95,6 +68,14 @@ impl Chip {
     /// Sets the size (`size`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
+        self.size_is_set = true;
+        self
+    }
+
+    /// Named theme overlay from [`herogpui_theme::ComponentThemes::chip`].
+    /// Stackable; a missing name adds no override.
+    pub fn recipe(mut self, name: impl Into<gpui::SharedString>) -> Self {
+        self.recipes.push(name.into());
         self
     }
 
@@ -204,10 +185,32 @@ fn paint(colors: &ThemeColors, variant: ChipVariant, color: Color) -> (Option<Hs
 }
 
 impl RenderOnce for Chip {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = cx.colors();
+        let chip_theme = cx
+            .theme()
+            .components
+            .chip
+            .resolve_named("chip", &self.recipes);
+        if !self.variant_is_set {
+            if let Some(variant) = chip_theme.variant {
+                self.variant = variant;
+            }
+        }
+        if !self.size_is_set {
+            if let Some(size) = chip_theme.size {
+                self.size = size;
+            }
+        }
         let (bg, fg) = paint(colors, self.variant, self.color);
+        let bg = chip_theme.background.map(|c| c.resolve(colors)).or(bg);
+        let fg = chip_theme.foreground.map_or(fg, |c| c.resolve(colors));
         let radius = self.radius.unwrap_or_else(|| crate::util::soft_radius(cx));
+        let radius = if self.radius.is_some() {
+            radius
+        } else {
+            chip_theme.radius.unwrap_or(radius)
+        };
 
         // `.chip` is `px-2 py-0.5 text-xs leading-5 font-medium`, `--sm` is
         // `px-1 py-0 text-xs`, `--md` is `text-xs` and `--lg` is `px-3 py-1
@@ -222,9 +225,11 @@ impl RenderOnce for Chip {
             Size::Md => (px(8.), px(2.), px(12.), px(20.)),
             Size::Lg => (px(12.), px(4.), px(14.), px(20.)),
         };
-        let text = self.text_size.unwrap_or(text);
+        let pad_x = chip_theme.padding_x.unwrap_or(pad_x);
+        let text = self.text_size.or(chip_theme.text_size).unwrap_or(text);
         let leading = self
             .text_size
+            .or(chip_theme.text_size)
             .and_then(crate::util::leading_for)
             .unwrap_or(leading);
 
@@ -233,8 +238,10 @@ impl RenderOnce for Chip {
             .debug_selector(|| "chip".to_owned())
             .items_center()
             .gap(px(2.))
+            .when_some(chip_theme.gap, |el, gap| el.gap(gap))
             .px(pad_x)
             .py(pad_y)
+            .when_some(chip_theme.height, |el, h| el.h(h))
             .text_size(text)
             .line_height(leading)
             // `font-medium` on `.chip`. v3 declares no `whitespace-nowrap` or
@@ -251,7 +258,7 @@ impl RenderOnce for Chip {
         el = el.text_color(fg);
 
         el = el.children(self.children);
-        el = crate::util::apply_sx(el, &self.sx);
+        el = crate::util::apply_sx(el, self.sx.as_deref());
         el
     }
 }
@@ -263,7 +270,7 @@ impl RenderOnce for ChipLabel {
             .debug_selector(|| "chip-label".to_owned())
             .px(px(2.))
             .children(self.children);
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 

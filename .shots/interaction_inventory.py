@@ -246,6 +246,8 @@ def is_global_input(path):
         return True
     if path in (f'{SRC_DIR}/{name}.rs' for name in GLOBAL_MODULES):
         return True
+    if any(path.startswith(f'{SRC_DIR}/{name}/') for name in GLOBAL_MODULES):
+        return True
     return path.endswith('.source.ttf') and path.startswith('crates/herogpui-web/fonts/')
 
 

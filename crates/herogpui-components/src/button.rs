@@ -50,6 +50,8 @@ pub struct Button {
     aria_label: Option<SharedString>,
     /// Owned triggers inject this state. Ordinary buttons omit it.
     expanded: Option<bool>,
+    /// Owned triggers inject this state (`aria-haspopup`). Ordinary buttons omit it.
+    popup: Option<gpui::accesskit::HasPopup>,
     /// A composite widget can keep keyboard focus on its owning row.
     row_trigger: bool,
     /// v3's `children`-as-a-function: handed `{isHovered, isPressed, isFocused,
@@ -112,6 +114,7 @@ impl Button {
             label: None,
             aria_label: None,
             expanded: None,
+            popup: None,
             row_trigger: false,
             content: None,
             variant: Variant::Primary,
@@ -159,6 +162,11 @@ impl Button {
 
     pub(crate) fn disclosure_expanded(mut self, expanded: bool) -> Self {
         self.expanded = Some(expanded);
+        self
+    }
+
+    pub(crate) fn popup(mut self, popup: gpui::accesskit::HasPopup) -> Self {
+        self.popup = Some(popup);
         self
     }
 
@@ -916,7 +924,7 @@ impl RenderOnce for Button {
                 .hover_bg
                 .map(|color| color.resolve(cx.colors()));
         }
-        let theme_style = button_theme.style.map(Box::new);
+        let theme_style = button_theme.style;
         let theme_bg = button_theme
             .background
             .map(|color| color.resolve(cx.colors()));
@@ -952,8 +960,38 @@ impl RenderOnce for Button {
         // while an `sx` background on its own replaces *both* endpoints —
         // the fill the fade draws would otherwise paint the variant colour
         // back over the override.
-        let sx_background = util::sx_background(&self.sx).or(theme_bg);
-        let mut resolved_style = theme_style.unwrap_or_default();
+        let sx_background = util::sx_background(self.sx.as_deref()).or(theme_bg);
+        let mut resolved_style = gpui::StyleRefinement::default();
+        if let Some(height) = button_theme.height {
+            resolved_style.size.height = Some(height.into());
+        }
+        if let Some(width) = button_theme.width {
+            resolved_style.size.width = Some(width.into());
+        }
+        if let Some(min_width) = button_theme.min_width {
+            resolved_style.min_size.width = Some(min_width.into());
+        }
+        if let Some(padding) = button_theme.padding_x {
+            resolved_style.padding.left = Some(padding.into());
+            resolved_style.padding.right = Some(padding.into());
+        }
+        if let Some(text) = button_theme.text_size {
+            resolved_style.text.font_size = Some(text.into());
+            resolved_style.text.line_height = Some(gpui::DefiniteLength::from(
+                util::leading_for(text).unwrap_or_else(|| button_metrics(self.size).line_height),
+            ));
+        }
+        if let Some(line_height) = button_theme.line_height {
+            resolved_style.text.line_height = Some(gpui::DefiniteLength::from(line_height));
+        }
+        if let Some(gap) = button_theme.gap {
+            resolved_style.gap.width = Some(gap.into());
+            resolved_style.gap.height = Some(gap.into());
+        }
+        if let Some(style) = &theme_style {
+            use gpui::Refineable as _;
+            resolved_style.refine(style);
+        }
         if let Some(height) = self.height {
             resolved_style.size.height = Some(height.into());
         }
@@ -993,13 +1031,13 @@ impl RenderOnce for Button {
         if let Some(style) = &self.sx {
             resolved_style.refine(style);
         }
-        let sx_size = util::sx_pixel_size(&Some(resolved_style.clone()));
+        let sx_size = util::sx_pixel_size(Some(&resolved_style));
         let relative_width = matches!(
             resolved_style.size.width,
             Some(gpui::Length::Definite(gpui::DefiniteLength::Fraction(_)))
         );
         let (mut skin_style, slot_style) = util::split_press_style(&resolved_style);
-        let sx_corners = util::sx_radius(&Some(resolved_style.clone()));
+        let sx_corners = util::sx_radius(Some(&resolved_style));
         // The resting box, the hover fade's fill and the press box all take
         // the same resolved corner, so it is resolved once.
         let radius = self.radius.unwrap_or_else(|| util::control_radius(cx));
@@ -1020,18 +1058,37 @@ impl RenderOnce for Button {
         // `text_size` records.
         let derived = button_metrics(self.size);
         let metrics = ButtonMetrics {
-            text: self.text_size.unwrap_or(derived.text),
-            line_height: self
+            text: self
                 .text_size
-                .and_then(util::leading_for)
-                .unwrap_or(derived.line_height),
-            padding_x: self.padding_x.unwrap_or(derived.padding_x),
-            gap: derived.gap,
+                .or(button_theme.text_size)
+                .unwrap_or(derived.text),
+            line_height: if let Some(text) = self.text_size {
+                util::leading_for(text).unwrap_or(derived.line_height)
+            } else if let Some(line_height) = button_theme.line_height {
+                line_height
+            } else if let Some(text) = button_theme.text_size {
+                util::leading_for(text).unwrap_or(derived.line_height)
+            } else {
+                derived.line_height
+            },
+            padding_x: self
+                .padding_x
+                .or(button_theme.padding_x)
+                .unwrap_or(derived.padding_x),
+            gap: button_theme.gap.unwrap_or(derived.gap),
         };
         // The resolved resting height: an instance builder beats the size
         // ladder, and the matching `sx` height still refines the root last.
         let default_size = util::responsive_control_size(self.size.control_height(), window);
-        let height = self.height.unwrap_or(default_size);
+        let height = self.height.or(button_theme.height).unwrap_or(default_size);
+        let resolved_width = if self.width.is_some() {
+            self.width
+        } else if self.full_width {
+            None
+        } else {
+            button_theme.width
+        };
+        let resolved_min_width = self.min_width.or(button_theme.min_width);
         // RAC's `Button` renders a native `<button>`, so upstream's role is
         // implicit and its accessible name comes from the rendered children.
         // A gpui text child carries no id, so it contributes no node and no
@@ -1057,14 +1114,14 @@ impl RenderOnce for Button {
             .h(height);
 
         el = if self.is_icon_only {
-            el.w(default_size)
+            el.w(height)
         } else {
             el.px(metrics.padding_x).gap(metrics.gap)
         };
 
         // An explicit pixel width is the more specific source: it wins over
         // `full_width` and the icon-only square alike.
-        if let Some(width) = self.width {
+        if let Some(width) = resolved_width {
             el = el.w(width);
         } else if self.full_width {
             el = el.w_full();
@@ -1078,11 +1135,16 @@ impl RenderOnce for Button {
             el = el.flex_1().min_w(gpui::px(0.));
         }
 
-        if let Some(min_width) = self.min_width {
+        if let Some(min_width) = resolved_min_width {
             el = el.min_w(min_width);
         }
 
         el = apply_variant(el, self.variant, interactive, fade.is_none(), cx);
+        if fade.is_none() {
+            if let Some(bg) = theme_bg {
+                el = el.bg(bg);
+            }
+        }
 
         // `button-group.css` collapses the borders an outline member shows
         // toward its neighbours so a seam is the one composed separator
@@ -1214,8 +1276,8 @@ impl RenderOnce for Button {
                 padding_x: (!self.is_icon_only).then_some(metrics.padding_x),
                 width: sx_size
                     .width
-                    .or(self.width)
-                    .or_else(|| self.is_icon_only.then_some(default_size)),
+                    .or(resolved_width)
+                    .or_else(|| self.is_icon_only.then_some(height)),
                 // v3's `.button` is `w-fit` with no minimum, so a press has
                 // no floor to scale; a caller's `min_width` rides on the skin
                 // itself, which the press refinement never strips.
@@ -1312,8 +1374,14 @@ impl RenderOnce for Button {
             };
         }
 
+        let theme_opacity = button_theme
+            .opacity
+            .filter(|v| v.is_finite())
+            .map(|v| v.clamp(0.0, 1.0));
         if self.is_disabled || self.is_pending {
-            el = el.opacity(disabled_opacity);
+            el = el.opacity(disabled_opacity * theme_opacity.unwrap_or(1.0));
+        } else if let Some(opacity) = theme_opacity {
+            el = el.opacity(opacity);
         }
 
         el.style().refine(&slot_style);
@@ -1322,7 +1390,11 @@ impl RenderOnce for Button {
                 a11y::observe(el, cx, (!self.row_trigger).then_some(&focus_handle), |el| {
                     el.a11y_named(a11y::Role::Button, &name)
                         .when_some(self.expanded, |el, expanded| el.a11y_expanded(expanded))
-                        .a11y_state(ControlState::disabled(self.is_disabled || self.is_pending))
+                        .a11y_state(ControlState {
+                            disabled: self.is_disabled || self.is_pending,
+                            popup: self.popup,
+                            ..ControlState::default()
+                        })
                 })
             })
             .key_context("Button");

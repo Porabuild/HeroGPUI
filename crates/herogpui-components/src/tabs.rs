@@ -1106,7 +1106,7 @@ impl RenderOnce for Tabs {
         // `list_bg` overrides and a root `sx` background refines last, the
         // same resting value `scrollbar.rs` resolves — not the stock token
         // those overrides replaced.
-        let sx_background = crate::util::sx_background(&self.sx);
+        let sx_background = crate::util::sx_background(self.sx.as_deref());
         let tray = if secondary {
             sx_background.or(list_bg).unwrap_or(colors.background)
         } else {
@@ -1170,7 +1170,7 @@ impl RenderOnce for Tabs {
 
         // v3 keeps two indicator styles: `primary` fills a segment behind the
         // selected tab, `secondary` underlines it.
-        let sx_corners = crate::util::sx_radius(&self.sx);
+        let sx_corners = crate::util::sx_radius(self.sx.as_deref());
         let indicator_ready = indicator_frame.is_some();
         if let Some(frame) = indicator_frame {
             // `.tabs__indicator` is the absolute `rounded-3xl bg-segment
@@ -1964,7 +1964,7 @@ impl RenderOnce for Tabs {
                         .when(vertical, |panel| panel.flex_auto().min_w(px(0.)))
                         .when(vertical, |panel| panel.ml(px(16.)))
                         .when(!vertical, |panel| panel.mt(px(16.)))
-                        .map(|panel| crate::util::apply_sx(panel, &self.panel_sx))
+                        .map(|panel| crate::util::apply_sx(panel, self.panel_sx.as_deref()))
                         .track_focus(&panel_focus)
                         .on_key_down(move |event, window, cx| {
                             if event.keystroke.key != "tab" {
@@ -2033,7 +2033,7 @@ impl RenderOnce for Tabs {
             }
         }
 
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 

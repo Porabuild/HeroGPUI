@@ -318,7 +318,7 @@ When editing an audit:
 - A composition part with only `children`/`className` still matters even if it
   contributes no prop row.
 - Recorded platform limitation: AvatarGroup's default `overlap="clip"` is a
-  CSS radial-gradient `mask-image` crescent. Pinned `gpui-pre` has only
+  CSS radial-gradient `mask-image` crescent. Pinned `gpui` has only
   rectangular `ContentMask` clipping and no alpha masks, so the port paints the
   2px seam in `--background` instead of cutting it. It matches on a solid
   background and is a solid seam over images or gradients; do not claim

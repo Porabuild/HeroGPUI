@@ -17,7 +17,6 @@
 //! `value_props.rs`.
 
 use crate::harness;
-use crate::source_scan;
 
 use gpui::{
     point, prelude::*, px, Bounds, ElementId, Modifiers, MouseButton, Pixels, TestAppContext,
@@ -91,25 +90,40 @@ fn centre(b: Bounds<Pixels>) -> gpui::Point<Pixels> {
 // Pinned source
 // ---------------------------------------------------------------------------
 
-/// Remaining source-text check. `.close-button svg` is `-mx-0.5 my-0.5` (2px
-/// at the 16px root): symmetric margins on a centred 16px child cancel, and
-/// the test platform draws no svg, so the margins leave no trace in layout
-/// or paint. (The press scale, its ramp and the disabled path are measured
-/// in the press-geometry tests below.)
-#[test]
-fn default_svg_uses_the_pinned_margins() {
-    let code: String = source_scan::component_src("close_button.rs")
-        .split("#[cfg(test)]")
-        .next()
-        .expect("the implementation section is always present")
-        .lines()
-        .filter(|line| !line.trim_start().starts_with("//"))
-        .collect::<Vec<_>>()
-        .join("\n");
+/// Default and custom CloseButton geometry keeps exact button bounds without
+/// expanding padding around the centered glyph.
+#[gpui::test]
+fn default_svg_stays_within_exact_button_box(cx: &mut TestAppContext) {
+    let vcx = open_host(cx, || {
+        gpui::div()
+            .flex()
+            .gap(px(12.))
+            .child(CloseButton::new("cb-default"))
+            .child(
+                CloseButton::new("cb-custom").sx(|s| s.size(px(32.))).icon(
+                    gpui::div()
+                        .size(px(16.))
+                        .debug_selector(|| "cb-custom-glyph".into()),
+                ),
+            )
+            .into_any_element()
+    });
+    flush_frame(vcx);
+    let default_box = bounds(vcx, root_probe("cb-default"));
     assert!(
-        code.contains("mx(px(-2.))") && code.contains("my(px(2.))"),
-        "the default CloseButton glyph must take the pinned -mx-0.5 my-0.5 \
-         margins, representable as px(-2)/px(2)"
+        near(default_box.size.width, BOX) && near(default_box.size.height, BOX),
+        "default CloseButton must stay {BOX}x{BOX}, got {default_box:?}"
+    );
+    let custom_box = bounds(vcx, root_probe("cb-custom"));
+    assert!(
+        near(custom_box.size.width, 32.) && near(custom_box.size.height, 32.),
+        "custom sized CloseButton must keep exact 32x32 box, got {custom_box:?}"
+    );
+    let custom_glyph = bounds(vcx, "cb-custom-glyph");
+    assert!(
+        near(custom_glyph.origin.x - custom_box.origin.x, 8.)
+            && near(custom_glyph.origin.y - custom_box.origin.y, 8.),
+        "custom glyph must remain centered inside 32x32 box, got {custom_glyph:?}"
     );
 }
 

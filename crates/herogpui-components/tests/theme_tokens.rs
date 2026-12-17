@@ -9,139 +9,216 @@
 //! fade's duration and the Tabs hover wash on the painted scene.
 
 use crate::harness;
-use crate::source_scan;
 
-use gpui::TestAppContext;
+use gpui::{point, prelude::*, px, Modifiers, MouseButton, TestAppContext, VisualTestContext};
+use herogpui_components::{
+    AlertDialog, Autocomplete, Button, CalendarState, ColorPicker, ComboBox, CommandItem,
+    CommandPalette, DatePicker, Drawer, Dropdown, HoverCard, InputState, MenuItem, Modal,
+    PickerColor, PickerItem, Popover, Select, Sheet, Toolbar, Tooltip,
+};
 use herogpui_theme::{set_theme, ActiveTheme, Theme, ThemeProvider};
-use source_scan::{component_src, scope_contains};
 
-struct Consumer {
-    file: &'static str,
-    part: &'static str,
-    /// Source marker whose enclosing function must read the token.
-    owner: &'static str,
-    token: &'static str,
-    /// The hardcoded literal this consumer used before the token existed, if
-    /// any; it must be gone.
-    removed: Option<&'static str>,
-}
+/// Under dark mode, every overlay-shadow surface paints a 1px border in
+/// `layout.overlay_hairline` to separate floating panels from the page.
+#[gpui::test]
+fn every_overlay_shadow_surface_paints_the_dark_hairline(cx: &mut TestAppContext) {
+    harness::still();
+    let vcx = harness::open_host(cx, || gpui::div().into_any_element());
+    let hairline = vcx.update(|_, cx| {
+        set_theme(Theme::dark(), cx);
+        cx.layout()
+            .overlay_hairline
+            .expect("dark theme defines overlay_hairline")
+    });
 
-const CONSUMERS: &[Consumer] = &[
-    Consumer {
-        file: "tabs.rs",
-        part: "primary tab hover dim",
-        owner: "crate::anim::hover_fade(",
-        token: "tabs_hover_opacity",
-        removed: Some("opacity(0.7)"),
-    },
-    Consumer {
-        file: "tabs.rs",
-        part: "secondary tab hover dim",
-        owner: "crate::anim::hover_fade(",
-        token: "tabs_hover_opacity",
-        removed: Some("opacity(0.7)"),
-    },
-    Consumer {
-        file: "tabs.rs",
-        part: "scroll-arrow hover dim",
-        owner: "tab_overlay",
-        token: "tabs_hover_opacity",
-        removed: Some("opacity(0.7)"),
-    },
-    Consumer {
-        file: "tooltip.rs",
-        part: "global cooldown floor",
-        owner: "fn start_tooltip_cooldown",
-        token: "tooltip_cooldown_ms",
-        removed: Some("TOOLTIP_GLOBAL_COOLDOWN_MS"),
-    },
-    Consumer {
-        file: "dropdown.rs",
-        part: "long-press wait",
-        owner: "DropdownTrigger::LongPress => {",
-        token: "long_press_ms",
-        removed: Some("LONG_PRESS_MS"),
-    },
-    Consumer {
-        file: "anim.rs",
-        part: "hover-fade duration",
-        owner: "fn hover_fade_duration_with_override",
-        token: "hover_fade_ms",
-        removed: Some("Animation::new(Duration::from_millis(TRANSITION_MS))"),
-    },
-];
-
-/// v3's dark `--overlay-shadow` is `0 0 1px rgba(255,255,255,.3) inset` —
-/// the hairline that separates a floating panel from the page. Every surface
-/// painting `overlay_shadow` must also paint `overlay_hairline`, or dark mode
-/// loses the edge entirely.
-#[test]
-fn every_overlay_shadow_surface_paints_the_dark_hairline() {
-    for file in [
-        "toast.rs",
-        "toolbar.rs",
-        "sheet.rs",
-        "modal.rs",
-        "drawer.rs",
-        "date_picker/picker.rs",
-        // Already wired before this sweep; pinned so a regression cannot
-        // drop one side of the pair.
-        "popover.rs",
-        "alert_dialog.rs",
-        "select.rs",
-        "tooltip.rs",
-        "dropdown.rs",
-        "combo_box.rs",
-        "autocomplete.rs",
-        "hover_card.rs",
-        "color_picker/picker.rs",
-        "command_palette.rs",
+    for (name, build) in [
+        (
+            "Popover",
+            Box::new(|| {
+                Popover::new(Button::new("h-pop-btn").label("Open"))
+                    .id("h-pop")
+                    .is_open(true)
+                    .child(gpui::div().child("Body"))
+                    .into_any_element()
+            }) as Box<dyn Fn() -> gpui::AnyElement>,
+        ),
+        (
+            "AlertDialog",
+            Box::new(|| {
+                AlertDialog::new("Confirm")
+                    .id("h-ad")
+                    .is_open(true)
+                    .into_any_element()
+            }),
+        ),
+        (
+            "Modal",
+            Box::new(|| {
+                Modal::new()
+                    .id("h-mod")
+                    .title("Confirm")
+                    .is_open(true)
+                    .into_any_element()
+            }),
+        ),
+        (
+            "Sheet",
+            Box::new(|| {
+                Sheet::new("h-sheet")
+                    .is_open(true)
+                    .title("Sheet")
+                    .into_any_element()
+            }),
+        ),
+        (
+            "Drawer",
+            Box::new(|| {
+                Drawer::new()
+                    .id("h-drawer")
+                    .is_open(true)
+                    .title("Drawer")
+                    .into_any_element()
+            }),
+        ),
+        (
+            "Toolbar(attached)",
+            Box::new(|| {
+                Toolbar::new()
+                    .is_attached(true)
+                    .child(Button::new("h-tb").label("Bold"))
+                    .into_any_element()
+            }),
+        ),
+        (
+            "Select",
+            Box::new(|| {
+                Select::new("h-sel", vec![PickerItem::new("a", "Alpha")])
+                    .default_open(true)
+                    .into_any_element()
+            }),
+        ),
+        (
+            "Dropdown",
+            Box::new(|| {
+                Dropdown::new(
+                    "h-dd",
+                    Button::new("h-dd-b").label("Menu"),
+                    vec![MenuItem::new("a", "Alpha")],
+                    true,
+                )
+                .into_any_element()
+            }),
+        ),
+        (
+            "HoverCard",
+            Box::new(|| {
+                HoverCard::new("h-hc")
+                    .is_open(true)
+                    .content(|_, _| gpui::div().child("Card").into_any_element())
+                    .child(Button::new("h-hc-b").label("Target"))
+                    .into_any_element()
+            }),
+        ),
+        (
+            "ColorPicker",
+            Box::new(|| {
+                ColorPicker::new("h-cp", PickerColor::default())
+                    .is_open(true)
+                    .into_any_element()
+            }),
+        ),
+        (
+            "CommandPalette",
+            Box::new(|| {
+                CommandPalette::new("h-cmd", vec![CommandItem::new("a", "Run")])
+                    .is_open(true)
+                    .into_any_element()
+            }),
+        ),
     ] {
-        let source = component_src(file);
+        let host = harness::open_host(cx, build);
+        host.update(|window, cx| {
+            set_theme(Theme::dark(), cx);
+            window.refresh();
+        });
+        harness::settle(host);
+        let has_hairline = host
+            .update(|window, _| window.painted_quads())
+            .into_iter()
+            .any(|q| q.border_color == hairline);
         assert!(
-            source.contains("overlay_hairline"),
-            "{file} paints overlay_shadow but never the dark-mode hairline"
+            has_hairline,
+            "{name}: dark mode must paint overlay_hairline border"
         );
     }
-}
 
-#[test]
-fn every_named_consumer_reads_its_token_and_drops_the_literal() {
-    // The three Tabs closures must be fed by the layout-token binding: a
-    // literal assigned to `tabs_hover_opacity` would satisfy every marker.
-    let tabs = component_src("tabs.rs");
+    let tt_host = harness::open_host(cx, || {
+        Tooltip::new("Tip")
+            .id("h-tt")
+            .delay(0)
+            .child(gpui::div().id("h-tt-trigger").w(px(120.)).h(px(36.)))
+            .into_any_element()
+    });
+    tt_host.update(|window, cx| {
+        set_theme(Theme::dark(), cx);
+        window.refresh();
+    });
+    tt_host.simulate_mouse_move(point(px(60.), px(18.)), None, Modifiers::none());
+    tt_host.update(|window, _| window.refresh());
+    harness::settle(tt_host);
+    let has_tt_hairline = tt_host
+        .update(|window, _| window.painted_quads())
+        .into_iter()
+        .any(|q| q.border_color == hairline);
     assert!(
-        tabs.contains("let tabs_hover_opacity = layout.tabs_hover_opacity;"),
-        "the Tabs hover closures must take their opacity from the layout token"
+        has_tt_hairline,
+        "Tooltip: dark mode must paint overlay_hairline border"
     );
 
-    let mut failures = Vec::new();
-    for consumer in CONSUMERS {
-        let source = component_src(consumer.file);
-        if !source.contains(consumer.owner) {
-            failures.push(format!(
-                "{} [{}]: owner marker {:?} is gone",
-                consumer.file, consumer.part, consumer.owner
-            ));
-            continue;
-        }
-        if let Err(err) = scope_contains(&source, consumer.owner, consumer.token) {
-            failures.push(format!("{} [{}]: {err}", consumer.file, consumer.part));
-        }
-        if let Some(literal) = consumer.removed {
-            if source.contains(literal) {
-                failures.push(format!(
-                    "{} [{}]: the replaced literal {:?} is still in the source",
-                    consumer.file, consumer.part, literal
-                ));
-            }
-        }
+    let auto_state = cx.new(|cx| InputState::new(cx));
+    let cb_state = cx.new(|cx| InputState::new(cx));
+    let date_state = cx.new(|cx| CalendarState::new(cx));
+    for (name, build) in [
+        (
+            "Autocomplete",
+            Box::new(move || {
+                Autocomplete::new(auto_state.clone(), vec![PickerItem::new("a", "Alpha")])
+                    .default_open(true)
+                    .into_any_element()
+            }) as Box<dyn Fn() -> gpui::AnyElement>,
+        ),
+        (
+            "ComboBox",
+            Box::new(move || {
+                ComboBox::new(cb_state.clone(), vec![PickerItem::new("a", "Alpha")])
+                    .default_open(true)
+                    .into_any_element()
+            }),
+        ),
+        (
+            "DatePicker",
+            Box::new(move || {
+                DatePicker::new(date_state.clone())
+                    .default_open(true)
+                    .into_any_element()
+            }),
+        ),
+    ] {
+        let host = harness::open_host(cx, build);
+        host.update(|window, cx| {
+            set_theme(Theme::dark(), cx);
+            window.refresh();
+        });
+        harness::settle(host);
+        let has_hairline = host
+            .update(|window, _| window.painted_quads())
+            .into_iter()
+            .any(|q| q.border_color == hairline);
+        assert!(
+            has_hairline,
+            "{name}: dark mode must paint overlay_hairline border"
+        );
     }
-    assert!(
-        failures.is_empty(),
-        "token consumer wiring failed:\n{}",
-        failures.join("\n")
-    );
 }
 
 #[gpui::test]
@@ -173,7 +250,6 @@ fn set_theme_publishes_every_customisation_token(cx: &mut TestAppContext) {
 
 // ---- behaviour: a themed token changes what its consumer does ----------
 
-use gpui::{point, prelude::*, px, Modifiers, MouseButton, VisualTestContext};
 use herogpui_theme::ThemeBuilder;
 use std::time::Duration;
 

@@ -11,7 +11,7 @@ use gpui::{
     div, prelude::*, px, AnyElement, App, ClickEvent, IntoElement, ParentElement, Pixels,
     RenderOnce, SharedString, Styled, Window,
 };
-use herogpui_core::{element_id, Backdrop, Color, Size, Variant};
+use herogpui_core::{element_id, Backdrop, Color, DialogRole, Size, Variant};
 use herogpui_theme::ActiveTheme;
 
 use crate::{
@@ -158,6 +158,7 @@ pub struct AlertDialog {
     id: gpui::ElementId,
     is_open: bool,
     title: SharedString,
+    role: DialogRole,
     description: Option<SharedString>,
     size: AlertDialogSize,
     panel_width: Option<Pixels>,
@@ -205,6 +206,7 @@ impl AlertDialog {
             id: gpui::ElementId::Name("alert-dialog".into()),
             is_open: false,
             title: title.into(),
+            role: DialogRole::AlertDialog,
             description: None,
             size: AlertDialogSize::default(),
             panel_width: None,
@@ -233,6 +235,12 @@ impl AlertDialog {
     /// Sets whether the dialog is open (v3 `isOpen`).
     pub fn is_open(mut self, v: bool) -> Self {
         self.is_open = v;
+        self
+    }
+
+    /// Sets the dialog ARIA landmark role (`role` on `AlertDialog.Dialog`; defaults to [`DialogRole::AlertDialog`]).
+    pub fn role(mut self, role: DialogRole) -> Self {
+        self.role = role;
         self
     }
 
@@ -491,10 +499,14 @@ impl RenderOnce for AlertDialog {
             // the content id only `when role === 'alertdialog'` — so the
             // description text joins the name here rather than being a node.
             .id(element_id::scoped(&self.id, "dialog")).track_focus(&focus_handle)
-            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(
-                a11y::Role::AlertDialog,
-                &a11y::Name::labelled(self.title.clone()).described(self.description.clone()),
-            )))
+            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| {
+                let name = a11y::Name::labelled(self.title.clone()).described(
+                    (self.role == DialogRole::AlertDialog)
+                        .then(|| self.description.clone())
+                        .flatten(),
+                );
+                el.a11y_named(a11y::dialog_role(self.role), &name)
+            }))
             .relative()
             .flex()
             .flex_col()
@@ -810,7 +822,7 @@ impl RenderOnce for AlertDialog {
                     util::DismissResult::Handled
                 });
         }
-        overlay = util::apply_sx(overlay, &self.sx);
+        overlay = util::apply_sx(overlay, self.sx.as_deref());
         util::window_overlay(overlay, window).into_any_element()
     }
 }

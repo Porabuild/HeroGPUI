@@ -134,14 +134,18 @@ def main():
 
     for mark, comp, sel, reason in rows:
         print('%s %-22s %-40s %s' % (mark, comp, '.' + sel, reason))
+    total_parts = sum(len(v) for v in all_parts.values())
     print()
-    print('parts v3 declares  : %d' % sum(len(v) for v in all_parts.values()))
+    print('parts v3 declares  : %d' % total_parts)
     print('named in the port  : %d' % named)
     print('recorded won-t-draw: %d' % excused)
     # "Unverified", not "missing": most of these are drawn and simply not cited,
     # and the audit cannot tell the two apart -- which is the point of citing the
     # selector where the part is drawn.
     print('UNVERIFIED         : %d' % missing)
+    if total_parts == 0:
+        sys.stderr.write('part_audit: read 0 CSS parts from %s\n' % CACHE)
+        raise SystemExit(2)
 
 
 if __name__ == '__main__':

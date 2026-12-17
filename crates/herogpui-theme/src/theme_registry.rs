@@ -172,6 +172,7 @@ mod tests {
     /// `id` and `base`, and rejects unknown keys, as the struct does.
     #[test]
     fn schema_matches_the_document_struct() {
+        use crate::theme_document::{ColorPair, ComponentThemesDocument, Roles, SurfaceLevels};
         let schema: serde_json::Value = serde_json::from_str(THEME_SCHEMA).unwrap();
         let mut keys: Vec<&str> = schema["properties"]
             .as_object()
@@ -180,18 +181,101 @@ mod tests {
             .map(String::as_str)
             .collect();
         keys.sort_unstable();
-        let source = include_str!("theme_document.rs");
-        let body = &source[source.find("pub struct ThemeDocument {").unwrap()..];
-        let body = &body[body.find('\n').unwrap()..body.find("\n}").unwrap()];
-        let mut fields: Vec<&str> = body
-            .lines()
-            .filter_map(|line| line.trim().strip_prefix("pub "))
-            .filter_map(|rest| rest.split(':').next())
-            .collect();
+        let doc = ThemeDocument {
+            id: "x".into(),
+            base: Appearance::Light,
+            appearance: Some(Appearance::Light),
+            radius: Some(8.0),
+            field_radius: Some(12.0),
+            border_width: Some(1.0),
+            disabled_opacity: Some(0.5),
+            cursor_interactive: Some(gpui::CursorStyle::PointingHand),
+            tabs_hover_opacity: Some(0.7),
+            tooltip_cooldown_ms: Some(500),
+            long_press_ms: Some(500),
+            hover_fade_ms: Some(100),
+            tooltip_delay_ms: Some(1500),
+            tooltip_close_delay_ms: Some(500),
+            background: Some("#fff".into()),
+            foreground: Some("#000".into()),
+            muted: Some("#666".into()),
+            border: Some("#ccc".into()),
+            separator: Some("#ddd".into()),
+            focus: Some("#00f".into()),
+            link: Some("#00f".into()),
+            backdrop: Some("#000".into()),
+            surface: Some(ColorPair {
+                background: "#fff".into(),
+                foreground: "#000".into(),
+            }),
+            surface_levels: Some(SurfaceLevels {
+                secondary: "#eee".into(),
+                tertiary: "#ddd".into(),
+            }),
+            overlay: Some(ColorPair {
+                background: "#fff".into(),
+                foreground: "#000".into(),
+            }),
+            segment: Some(ColorPair {
+                background: "#fff".into(),
+                foreground: "#000".into(),
+            }),
+            accent: Some("#00f".into()),
+            roles: Some(Roles::default()),
+            field: Some(ColorPair {
+                background: "#fff".into(),
+                foreground: "#000".into(),
+            }),
+            field_placeholder: Some("#999".into()),
+            field_border: Some("#ccc".into()),
+            vibrant_palette: Some(false),
+            components: Some(ComponentThemesDocument::default()),
+        };
+        let serialized = serde_json::to_value(&doc).unwrap();
+        let mut fields: Vec<String> = serialized.as_object().unwrap().keys().cloned().collect();
         fields.sort_unstable();
         assert_eq!(keys, fields);
         assert_eq!(schema["required"], serde_json::json!(["id", "base"]));
         assert_eq!(schema["additionalProperties"], serde_json::json!(false));
+
+        let defs = schema["$defs"].as_object().expect("schema $defs");
+        let comp_themes = &defs["componentThemes"];
+        assert_eq!(
+            comp_themes["additionalProperties"],
+            serde_json::json!(false)
+        );
+        let comp_props = comp_themes["properties"].as_object().unwrap();
+        let family_defs = ComponentThemesDocument::schema_family_fields();
+        let mut expected_families: Vec<&str> = family_defs.iter().map(|(k, _)| *k).collect();
+        expected_families.sort_unstable();
+        let mut schema_families: Vec<&str> = comp_props.keys().map(String::as_str).collect();
+        schema_families.sort_unstable();
+        assert_eq!(schema_families, expected_families);
+
+        for (family, expected_style_fields) in family_defs {
+            let wrapper_ref = comp_props[family]["$ref"].as_str().unwrap();
+            let wrapper_name = wrapper_ref.strip_prefix("#/$defs/").unwrap();
+            let wrapper = &defs[wrapper_name];
+            assert_eq!(wrapper["additionalProperties"], serde_json::json!(false));
+            let style_ref = wrapper["properties"]["defaults"]["$ref"].as_str().unwrap();
+            let style_name = style_ref.strip_prefix("#/$defs/").unwrap();
+            let style_def = &defs[style_name];
+            assert_eq!(
+                style_def["additionalProperties"],
+                serde_json::json!(false),
+                "{style_name} missing additionalProperties: false"
+            );
+            let mut schema_style_fields: Vec<&str> = style_def["properties"]
+                .as_object()
+                .unwrap()
+                .keys()
+                .map(String::as_str)
+                .collect();
+            schema_style_fields.sort_unstable();
+            let mut expected = expected_style_fields.to_vec();
+            expected.sort_unstable();
+            assert_eq!(schema_style_fields, expected, "{style_name}");
+        }
     }
 
     #[gpui::test]

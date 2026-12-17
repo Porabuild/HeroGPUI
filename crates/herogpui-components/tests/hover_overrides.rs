@@ -1,238 +1,144 @@
 //! Phase 2 hover overrides: every owner resolves the named fill and its
-//! painted consumer uses the resolved value.
+//! painted consumer uses the resolved value on the rendered scene.
 //!
-//! The field-trigger seams (`Select`/`Autocomplete::trigger_hover_bg`,
-//! `Autocomplete::clear_hover_bg`, `NumberField`/`InputGroup::group_hover_bg`)
-//! are checked on the painted scene instead, at the bottom of this file: the
-//! pointer hovers the part, the fade settles on the executor clock and the frame
-//! must hold the override (and a disabled trigger must not).
-//!
-//! The drawn states are exercised by each owner's own behavior tests; these
-//! checks pin the wiring, so a builder that stores the colour without feeding
-//! the fill cannot pass. Resolver-style endpoint logic (Button's contract)
-//! lives with `util::fade_endpoints`.
-//!
-//! Both pins are function-scoped through `source_scan::scope_contains`, per
-//! the roadmap's source-check rule: a sibling function's paint call must not
-//! satisfy an owner's pin, so the function that resolves the override has to
-//! be the one whose fill consumes it. Each entry also proves the scanner can
-//! fail — with the resolve and the paint split across sibling functions, the
-//! pin must error — so a green run is the scanner agreeing, not it reading
-//! nothing.
+//! Each control is mounted with an override colour (`OVERRIDE`) that no theme
+//! token uses; moving the pointer over the target part and letting the fade
+//! settle must paint `OVERRIDE` on the scene (and disabled controls must not).
 
 use crate::harness;
-use crate::source_scan;
 
 use gpui::{
     point, prelude::*, px, AnyElement, Modifiers, MouseButton, TestAppContext, VisualTestContext,
 };
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
+use herogpui_components::a11y::{observer, Role};
 use herogpui_components::{
-    Autocomplete, Button, Input, InputGroup, InputState, NumberField, NumberState, Pagination,
-    PickerItem, Select, ToggleButton, Variant,
+    Autocomplete, Button, Checkbox, DateRangePicker, DateRangeState, Input, InputGroup, InputOTP,
+    InputState, ListBox, ListBoxItem, Menu, MenuItem, NumberField, NumberState, OtpState,
+    Pagination, PickerItem, Select, Switch, Table, Tag, TagGroup, TimeField, TimeState,
+    ToggleButton, Variant,
+};
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
+use herogpui_components::{
+    Calendar, CalendarState, ComboBox, Dropdown, RangeCalendar, Toast, ToastStore, ToastViewport,
 };
 use herogpui_theme::ActiveTheme;
-use source_scan::{component_src, scope_contains};
 
-#[test]
-fn every_hover_override_reaches_its_painted_fill() {
-    let mut failures = Vec::new();
-    for (file, field, resolved, painted) in [
-        (
-            "select.rs",
-            "row_hover_bg",
-            "let row_hover_bg = self.row_hover_bg.unwrap_or(colors.default.color);",
-            "s.bg(row_hover_bg)",
-        ),
-        (
-            "combo_box.rs",
-            "row_hover_bg",
-            "let row_hover_bg = self.row_hover_bg.unwrap_or(colors.default.color);",
-            "s.bg(hover_bg)",
-        ),
-        (
-            "autocomplete.rs",
-            "row_hover_bg",
-            "let row_hover_bg = self.row_hover_bg.unwrap_or(colors.default.color);",
-            "s.bg(row_hover_bg)",
-        ),
-        (
-            "list_box.rs",
-            "row_hover_bg",
-            "let hover_bg = self.row_hover_bg.unwrap_or(colors.default.color);",
-            "s.bg(hover_bg)",
-        ),
-        (
-            "dropdown.rs",
-            "row_hover_bg",
-            "let row_hover_bg = self.row_hover_bg.unwrap_or(colors.default.color);",
-            "s.bg(row_hover_bg)",
-        ),
-        (
-            "pagination.rs",
-            "hover_bg",
-            "let control_hover_bg = self.hover_bg.unwrap_or(colors.default.hover());",
-            "let pressed_bg = control_hover_bg;",
-        ),
-        (
-            "tag_group.rs",
-            "hover_bg",
-            "let hover = self.hover_bg.unwrap_or_else(|| {",
-            "crate::anim::hover_fade(",
-        ),
-        (
-            "tag_group.rs",
-            "remove_hover_bg",
-            "let hover_bg = self.remove_hover_bg.unwrap_or(colors.default.hover());",
-            "s.bg(hover_bg)",
-        ),
-        (
-            "table.rs",
-            "row_hover_bg",
-            "let hover_bg = (!is_selected && !is_disabled).then(|| {",
-            "row_hover_bg.unwrap_or(if self.secondary {",
-        ),
-        (
-            "accordion.rs",
-            "hover_bg",
-            "let hover_bg = self.hover_bg.unwrap_or_else(|| match self.variant {",
-            "if is_open { idle_bg } else { hover_bg },",
-        ),
-        (
-            "time_field.rs",
-            "stepper_hover_bg",
-            "let hover_bg = self.stepper_hover_bg.unwrap_or(colors.default.color);",
-            "s.bg(hover_bg)",
-        ),
-        (
-            "input_otp.rs",
-            "slot_hover_bg",
-            "let hover_bg = self.slot_hover_bg.unwrap_or(match self.variant {",
-            // `.input-otp__slot` hovers through the pinned 150ms shell
-            // transition, so the override resolves into the chrome ramp's
-            // hovered endpoint rather than an immediate fill.
-            "bg: hovered_bg,",
-        ),
-        (
-            "input.rs",
-            "clear_hover_bg",
-            "let clear_hover_bg = self.clear_hover_bg.unwrap_or(colors.default.hover());",
-            "s.bg(clear_hover_bg)",
-        ),
-        (
-            "date_picker/range.rs",
-            "trigger_hover_bg",
-            "let hover_bg = self.trigger_hover_bg.unwrap_or(colors.field.hover());",
-            "s.bg(hover_bg)",
-        ),
-        (
-            "toast.rs",
-            "close_hover_bg",
-            "let hover_bg = self.t.close_hover_bg.unwrap_or(colors.default.color);",
-            "s.bg(hover_bg)",
-        ),
-        (
-            "switch.rs",
-            "hover_bg",
-            "unwrap_or(if checked { accent_hover } else { default_hover });",
-            "let track_motion_frame = track_motion(&self.id, track_target, window, cx);",
-        ),
-        (
-            "checkbox.rs",
-            "hover_bg",
-            "let fill_hover = self.hover_bg.unwrap_or(accent_hover);",
-            "let fill_bg_target = if is_hovered { fill_hover } else { accent_color };",
-        ),
-        (
-            "calendar.rs",
-            "day_hover_bg",
-            "let hover_bg = self.day_hover_bg.unwrap_or(colors.default.color);",
-            "s.bg(hover_bg)",
-        ),
-        (
-            "range_calendar.rs",
-            "day_hover_bg",
-            "let hover_bg = self.day_hover_bg.unwrap_or(colors.default.color);",
-            "s.bg(hover_bg)",
-        ),
-        (
-            "calendar.rs",
-            "nav_hover_bg",
-            "let hover_bg = self.nav_hover_bg.unwrap_or(colors.default.color);",
-            // `.calendar__nav-button` hovers through the pinned 100ms
-            // background transition, so the override resolves into the
-            // fade's hover endpoint rather than an immediate fill.
-            "herogpui_core::with_alpha(colors.default.color, 0.0),",
-        ),
-        (
-            "calendar.rs",
-            "year_hover_bg",
-            "let hover_bg = self.year_hover_bg.unwrap_or(colors.default.color);",
-            "s.bg(hover_bg)",
-        ),
-        (
-            "range_calendar.rs",
-            "nav_hover_bg",
-            "let hover_bg = self.nav_hover_bg.unwrap_or(colors.default.color);",
-            "herogpui_core::with_alpha(colors.default.color, 0.0),",
-        ),
-        (
-            "range_calendar.rs",
-            "year_hover_bg",
-            "let hover_bg = self.year_hover_bg.unwrap_or(colors.default.color);",
-            "s.bg(hover_bg)",
-        ),
-    ] {
-        let source = component_src(file);
-        // The builder named after the field must store the override itself:
-        // a store line loose in another function does not wire the builder.
-        let builder = format!("pub fn {field}(");
-        let stored = format!("self.{field} = Some(color.into());");
-        if let Err(err) = scope_contains(&source, &builder, &stored) {
-            failures.push(format!("{file} [{field}]: {err}"));
-        }
-        // The function that resolves the override must be the one painting
-        // the resolved value into a fill.
-        if let Err(err) = scope_contains(&source, resolved, painted) {
-            failures.push(format!("{file} [{field}]: {err}"));
-        }
-        // The known-negative: with the paint moved into a sibling function,
-        // the whole-file truth of both lines must stop satisfying the pin.
-        let co_located = fixture(resolved, painted, true);
-        assert!(
-            scope_contains(&co_located, resolved, painted).is_ok(),
-            "{file} [{field}]: the scanner rejected a correct co-located pair"
-        );
-        let sibling = fixture(resolved, painted, false);
-        assert!(
-            scope_contains(&sibling, resolved, painted).is_err(),
-            "{file} [{field}]: a sibling fn's paint satisfied the scoped pin"
-        );
-    }
+#[gpui::test]
+fn remaining_hover_overrides_paint_on_hovered_parts(cx: &mut TestAppContext) {
+    // Controls that expose direct row/control hover override builders at known
+    // rest/hover coordinates without a panel open step.
+    let vcx = open(cx, || {
+        Pagination::new("ho-pg", 1, 3)
+            .hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    assert!(hover_paints_override(vcx, 90., 16.), "Pagination::hover_bg");
+
+    let vcx = open(cx, || {
+        TagGroup::new("ho-tg", vec![Tag::new("a", "Tag")])
+            .hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    assert!(hover_paints_override(vcx, 20., 12.), "TagGroup::hover_bg");
+
+    let tbl = open(cx, || {
+        Table::new(vec!["Name".into()])
+            .id("ho-tbl")
+            .row(vec![gpui::div().child("Alpha").into_any_element()])
+            .row_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    let row_center = tbl
+        .debug_bounds("table-row-track-0-0")
+        .expect("table row bounds")
+        .center();
     assert!(
-        failures.is_empty(),
-        "hover override wiring failed:\n{}",
-        failures.join("\n")
+        hover_paints_override(tbl, f32::from(row_center.x), f32::from(row_center.y)),
+        "Table::row_hover_bg"
     );
-}
 
-/// A synthetic owner function holding `resolved` (and `painted`, when
-/// `co_located`); otherwise `painted` sits in a sibling function first, the
-/// shape a whole-file `contains` wrongly accepts.
-fn fixture(resolved: &str, painted: &str, co_located: bool) -> String {
-    let mut source = String::new();
-    if !co_located {
-        source.push_str("fn sibling() {\n    ");
-        source.push_str(painted);
-        source.push_str("\n}\n\n");
-    }
-    source.push_str("fn render() {\n    ");
-    source.push_str(resolved);
-    if co_located {
-        source.push_str("\n    ");
-        source.push_str(painted);
-    }
-    source.push_str("\n}\n");
-    source
+    let vcx = open(cx, || {
+        ListBox::new("ho-lb", vec![ListBoxItem::new("a", "Alpha")])
+            .row_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    assert!(
+        hover_paints_override(vcx, 40., 22.),
+        "ListBox::row_hover_bg"
+    );
+
+    let vcx = open(cx, || {
+        Menu::new("ho-menu", vec![MenuItem::new("a", "One")])
+            .row_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    assert!(hover_paints_override(vcx, 40., 24.), "Menu::row_hover_bg");
+
+    let state = cx.new(|cx| TimeState::new(cx));
+    let vcx = open(cx, move || {
+        gpui::div()
+            .flex()
+            .items_start()
+            .child(TimeField::new(state.clone()).stepper_hover_bg(OVERRIDE))
+            .child(harness::probe("tf-end"))
+            .into_any_element()
+    });
+    let tf_end = vcx.debug_bounds("tf-end").expect("tf-end bounds");
+    assert!(
+        hover_paints_override(vcx, f32::from(tf_end.origin.x) - 21., 11.),
+        "TimeField::stepper_hover_bg"
+    );
+
+    let state = cx.new(|cx| OtpState::with_length(cx, 2));
+    let vcx = open(cx, move || {
+        InputOTP::new(state.clone())
+            .slot_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    assert!(
+        hover_paints_override(vcx, 19., 20.),
+        "InputOTP::slot_hover_bg"
+    );
+
+    let state = cx.new(|cx| InputState::with_value(cx, "clear me"));
+    let clear_id =
+        Box::leak(format!("input-clear-{}", state.entity_id().as_u64()).into_boxed_str());
+    let vcx = open(cx, move || {
+        Input::new(state.clone())
+            .is_clearable(true)
+            .clear_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    let clear_center = vcx.debug_bounds(clear_id).expect("clear bounds").center();
+    assert!(
+        hover_paints_override(vcx, f32::from(clear_center.x), f32::from(clear_center.y)),
+        "Input::clear_hover_bg"
+    );
+
+    let range = cx.new(|cx| DateRangeState::new(cx));
+    let vcx = open(cx, move || {
+        DateRangePicker::new(range.clone())
+            .trigger_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    assert!(
+        hover_paints_override(vcx, 40., 18.),
+        "DateRangePicker::trigger_hover_bg"
+    );
+
+    let vcx = open(cx, || {
+        Switch::new("ho-sw").hover_bg(OVERRIDE).into_any_element()
+    });
+    assert!(hover_paints_override(vcx, 20., 12.), "Switch::hover_bg");
+
+    let vcx = open(cx, || {
+        Checkbox::new("ho-cb")
+            .default_selected(true)
+            .hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    assert!(hover_paints_override(vcx, 8., 10.), "Checkbox::hover_bg");
 }
 
 // Painted-scene checks for the field-trigger hover seams: the pointer is
@@ -369,6 +275,197 @@ fn input_group_group_hover_bg_is_the_group_hover_endpoint(cx: &mut TestAppContex
             .into_any_element()
     });
     assert!(hover_paints_override(cx, 20., 18.));
+}
+
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
+fn center_of_role(cx: &mut VisualTestContext, role: Role, label_substr: &str) -> (f32, f32) {
+    let nodes = cx.update(observer::snapshot_window);
+    let bounds = nodes
+        .iter()
+        .find(|c| c.node.role() == role && c.node.label().is_some_and(|l| l.contains(label_substr)))
+        .unwrap_or_else(|| panic!("missing semantic target ({role:?}, *{label_substr}*)"))
+        .bounds;
+    let c = bounds.center();
+    (f32::from(c.x), f32::from(c.y))
+}
+
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
+#[gpui::test]
+fn overlay_menu_toast_tag_and_calendar_hover_overrides_paint_on_hovered_parts(
+    cx: &mut TestAppContext,
+) {
+    let vcx = open(cx, || {
+        Select::new("ho-sel-row", picker_items())
+            .default_open(true)
+            .row_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    let (x, y) = center_of_role(vcx, Role::ListBoxOption, "Rust");
+    assert!(hover_paints_override(vcx, x, y), "Select::row_hover_bg");
+
+    let cb_state = cx.new(|cx| InputState::new(cx));
+    let vcx = open(cx, move || {
+        ComboBox::new(cb_state.clone(), picker_items())
+            .default_open(true)
+            .row_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    let (x, y) = center_of_role(vcx, Role::ListBoxOption, "Rust");
+    assert!(hover_paints_override(vcx, x, y), "ComboBox::row_hover_bg");
+
+    let ac_state = cx.new(|cx| InputState::new(cx));
+    let vcx = open(cx, move || {
+        Autocomplete::new(ac_state.clone(), picker_items())
+            .default_open(true)
+            .row_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    let (x, y) = center_of_role(vcx, Role::ListBoxOption, "Rust");
+    assert!(
+        hover_paints_override(vcx, x, y),
+        "Autocomplete::row_hover_bg"
+    );
+
+    let vcx = open(cx, || {
+        Dropdown::new(
+            "ho-dd-row",
+            Button::new("ho-dd-btn").label("Menu"),
+            vec![MenuItem::new("a", "Alpha")],
+            true,
+        )
+        .row_hover_bg(OVERRIDE)
+        .into_any_element()
+    });
+    let (x, y) = center_of_role(vcx, Role::MenuItem, "Alpha");
+    assert!(hover_paints_override(vcx, x, y), "Dropdown::row_hover_bg");
+
+    let vcx = open(cx, || {
+        TagGroup::new("ho-tg-rm", vec![Tag::new("a", "Tag")])
+            .on_remove(|_, _, _| {})
+            .remove_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    let (x, y) = center_of_role(vcx, Role::Button, "Remove");
+    assert!(
+        hover_paints_override(vcx, x, y),
+        "TagGroup::remove_hover_bg"
+    );
+
+    let toast_store = cx.update(|cx| {
+        herogpui_theme::ThemeProvider::init(cx);
+        let store = ToastStore::create(cx);
+        Toast::new("Notice")
+            .timeout(std::time::Duration::ZERO)
+            .close_hover_bg(OVERRIDE)
+            .push_to(&store, None, cx);
+        store
+    });
+    harness::still();
+    let vcx = open(cx, move || {
+        ToastViewport::new()
+            .queue(toast_store.clone())
+            .into_any_element()
+    });
+    harness::settle(vcx);
+    let (x, y) = center_of_role(vcx, Role::Button, "Close");
+    assert!(hover_paints_override(vcx, x, y), "Toast::close_hover_bg");
+
+    let cal_state = cx.new(|_| CalendarState {
+        view_year: 2026,
+        view_month: 1,
+        view_day: 1,
+        selected: None,
+        selected_dates: Vec::new(),
+        user_navigated: false,
+    });
+    let vcx = open(cx, move || {
+        Calendar::new(cal_state.clone())
+            .day_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    let (x, y) = center_of_role(vcx, Role::Button, "15");
+    assert!(hover_paints_override(vcx, x, y), "Calendar::day_hover_bg");
+
+    let cal_nav = cx.new(|cx| CalendarState::new(cx));
+    let vcx = open(cx, move || {
+        Calendar::new(cal_nav.clone())
+            .nav_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    let (x, y) = center_of_role(vcx, Role::Button, "Previous");
+    assert!(hover_paints_override(vcx, x, y), "Calendar::nav_hover_bg");
+
+    let cal_yr = cx.new(|_| CalendarState {
+        view_year: 2026,
+        view_month: 1,
+        view_day: 1,
+        selected: None,
+        selected_dates: Vec::new(),
+        user_navigated: false,
+    });
+    let vcx = open(cx, move || {
+        Calendar::new(cal_yr.clone())
+            .year_picker(true)
+            .default_year_picker_open(true)
+            .year_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    let (x, y) = center_of_role(vcx, Role::Button, "2025");
+    assert!(hover_paints_override(vcx, x, y), "Calendar::year_hover_bg");
+
+    let rcal_day = cx.new(|_| DateRangeState {
+        view_year: 2026,
+        view_month: 1,
+        view_day: 1,
+        start: None,
+        end: None,
+        hovered: None,
+        user_navigated: false,
+    });
+    let vcx = open(cx, move || {
+        RangeCalendar::new(rcal_day.clone())
+            .day_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    let (x, y) = center_of_role(vcx, Role::Button, "15");
+    assert!(
+        hover_paints_override(vcx, x, y),
+        "RangeCalendar::day_hover_bg"
+    );
+
+    let rcal_nav = cx.new(|cx| DateRangeState::new(cx));
+    let vcx = open(cx, move || {
+        RangeCalendar::new(rcal_nav.clone())
+            .nav_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    let (x, y) = center_of_role(vcx, Role::Button, "Previous");
+    assert!(
+        hover_paints_override(vcx, x, y),
+        "RangeCalendar::nav_hover_bg"
+    );
+
+    let rcal_yr = cx.new(|_| DateRangeState {
+        view_year: 2026,
+        view_month: 1,
+        view_day: 1,
+        start: None,
+        end: None,
+        hovered: None,
+        user_navigated: false,
+    });
+    let vcx = open(cx, move || {
+        RangeCalendar::new(rcal_yr.clone())
+            .year_picker(true)
+            .default_year_picker_open(true)
+            .year_hover_bg(OVERRIDE)
+            .into_any_element()
+    });
+    let (x, y) = center_of_role(vcx, Role::Button, "2025");
+    assert!(
+        hover_paints_override(vcx, x, y),
+        "RangeCalendar::year_hover_bg"
+    );
 }
 
 // ---------------------------------------------------------------------------

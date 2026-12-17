@@ -195,6 +195,7 @@ pub struct ComboBox {
     description: Option<SharedString>,
     error_message: Option<SharedString>,
     variant: FieldVariant,
+    variant_is_set: bool,
     menu_trigger: MenuTrigger,
     /// `defaultFilter` — decides whether an item matches the query. Receives
     /// the item's label; the key never reaches it.
@@ -278,6 +279,7 @@ pub struct ComboBox {
     on_selection_change: Option<OnSelectionChange>,
     on_open_change: Option<OnOpenChange>,
     form_state: ComboBoxFormState,
+    recipes: Vec<SharedString>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
 }
@@ -533,6 +535,7 @@ impl ComboBox {
             description: None,
             error_message: None,
             variant: FieldVariant::Primary,
+            variant_is_set: false,
             menu_trigger: MenuTrigger::Focus,
             filter: None,
             allows_custom_value: false,
@@ -576,6 +579,7 @@ impl ComboBox {
             on_open_change: None,
             form_state,
             sx: None,
+            recipes: Vec::new(),
         }
     }
 
@@ -626,6 +630,14 @@ impl ComboBox {
     /// Sets the field's visual variant.
     pub fn variant(mut self, variant: FieldVariant) -> Self {
         self.variant = variant;
+        self.variant_is_set = true;
+        self
+    }
+
+    /// Named theme overlay from [`herogpui_theme::ComponentThemes::select`].
+    /// Stackable; a missing name adds no override.
+    pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
+        self.recipes.push(name.into());
         self
     }
 
@@ -929,6 +941,25 @@ impl RenderOnce for ComboBox {
             open_state,
             true,
         );
+        let select_theme = cx
+            .theme()
+            .components
+            .select
+            .resolve_named("select", &self.recipes);
+        crate::select::apply_select_field_theme(
+            &select_theme,
+            crate::select::SelectFieldTargets {
+                variant: &mut self.variant,
+                variant_is_set: self.variant_is_set,
+                field: &mut self.field,
+                row_height: &mut self.row_height,
+                row_padding_x: &mut self.row_padding_x,
+                row_padding_y: &mut self.row_padding_y,
+                radius: &mut self.radius,
+                row_hover_bg: &mut self.row_hover_bg,
+            },
+            cx.colors(),
+        );
         let overlay_active = overlay_phase != util::OverlayPhase::Closed;
         let frame = self.frame(
             ComboControlled {
@@ -1025,7 +1056,7 @@ impl RenderOnce for ComboBox {
         // The popover hangs off the field it belongs to, so the field — not
         // the panel — is the root's first child; the deferred panel still
         // paints over the value row below it.
-        root = util::apply_sx(root, &self.sx);
+        root = util::apply_sx(root, self.sx.as_deref());
         root.when_some(value_content, |root, value| root.child(value))
             .track_focus(&blur_focus)
     }
@@ -2889,8 +2920,14 @@ impl ComboRows {
         // caller owns the fixed row geometry when `row_height` is
         // supplied, just as the upstream Virtualizer owns its
         // `rowHeight` layout.
-        let label = div().flex_1().min_w_0().whitespace_normal();
-        row = row.child(label.child(item.label().to_string()));
+        let label = div()
+            .flex_1()
+            .min_w_0()
+            .whitespace_normal()
+            .child(item.label().to_string());
+        #[cfg(test)]
+        let label = crate::test_probe::observe_text_style("combobox-opt-label", label);
+        row = row.child(label);
 
         // `ListBox.ItemIndicator`: a caller-drawn tick replaces the
         // check glyph, and is asked for on every row so it can draw the

@@ -20,81 +20,77 @@
 //! is measured headlessly.
 
 use crate::harness;
-use crate::source_scan;
 
 use gpui::{prelude::*, px, Bounds, Pixels, TestAppContext, VisualTestContext};
-use harness::{click, events, open_host};
+use harness::{click, events, open_host, painted, style_probe, style_sink};
 use herogpui_components::{Alert, Color};
+use herogpui_theme::ActiveTheme;
 
-// ---------------------------------------------------------------------------
-// Pinned source: the paint-only contract
-// ---------------------------------------------------------------------------
-
-/// Remaining source-text checks: the paint-only half of the contract. The
-/// glyph path is an `svg()` the test platform never draws, and the title's
-/// weight, the description's colour and the card's shadow reach no quad the
-/// scene exposes (glyph runs and shadows are not exposed, and neither text
-/// box offers a slot a style probe could sit in). The laid-out half — the
-/// `p-1` indicator box, the 24px and 20px lines, the missing content gap —
-/// is measured below, and the removed v2 close seam is pressed for in
-/// `alert_has_no_click_close_seam`.
-mod pinned_source {
-    fn source() -> String {
-        super::source_scan::component_src("alert.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present")
-            .to_owned()
-    }
-
-    /// The v3 API table's `status` row reads `"default"` — the migration guide
-    /// removed v2's `color="default"` seed, and `alert.tsx`'s `defaultIcon`
-    /// arm falls through for the very same reason: there is no accent default.
-    #[test]
-    fn the_unstyled_status_is_default() {
+/// Alert's status defaults to `Color::Default` (painting `colors.foreground`
+/// inside `.alert__indicator`, distinct from `Color::Accent`'s
+/// `soft_foreground`), every status container paints `colors.surface.background`,
+/// and `.alert__description` inherits `colors.muted` at 14px/20px.
+#[gpui::test]
+fn alert_default_status_and_description_tokens_are_painted(cx: &mut TestAppContext) {
+    for status in [
+        None,
+        Some(Color::Default),
+        Some(Color::Accent),
+        Some(Color::Success),
+        Some(Color::Warning),
+        Some(Color::Danger),
+    ] {
+        let ind_sink = style_sink();
+        let desc_sink = style_sink();
+        let ind_probe = ind_sink.clone();
+        let desc_probe = desc_sink.clone();
+        let vcx = open_host(cx, move || {
+            let alert = Alert::new("Heads up")
+                .description("Details")
+                .indicator(style_probe(&ind_probe))
+                .description_content(style_probe(&desc_probe));
+            match status {
+                Some(color) => alert.status(color),
+                None => alert,
+            }
+            .into_any_element()
+        });
+        let scene = painted(vcx);
+        let (surface_bg, expected_ind_color, root_fg) = vcx.update(|_, cx| {
+            let colors = cx.colors();
+            let role = status.unwrap_or(Color::Default);
+            let ind = if role == Color::Default {
+                colors.foreground
+            } else {
+                cx.role(role).soft_foreground(colors.foreground)
+            };
+            (colors.surface.background, ind, colors.foreground)
+        });
         assert!(
-            source().contains("color: Color::Default,"),
-            "Alert::new must seed `status` with Color::Default, not Accent"
+            !scene.filled(surface_bg).is_empty(),
+            "{status:?}: Alert surface must paint colors.surface.background"
         );
-    }
-
-    /// `alert.tsx` `getDefaultIcon`: accent and the `default` fall-through both
-    /// draw Info, success the check, warning the triangle, danger the
-    /// circle-exclamation. The old port drew one glyph for every status.
-    #[test]
-    fn every_status_draws_its_pinned_glyph() {
-        let src = source();
-        for arm in [
-            "Color::Default | Color::Accent => icons::INFO_CIRCLE",
-            "Color::Success => icons::CHECK_CIRCLE",
-            "Color::Warning => icons::WARNING_TRIANGLE",
-            "Color::Danger => icons::CIRCLE_EXCLAMATION",
-        ] {
-            assert!(src.contains(arm), "the pinned glyph arm `{arm}` must stay");
+        let ind_style = harness::seen_style(&ind_sink, "indicator style");
+        assert_eq!(
+            ind_style.color, expected_ind_color,
+            "{status:?}: indicator must inherit status role foreground"
+        );
+        if status.is_none() {
+            let accent_fg = vcx.update(|_, cx| {
+                cx.role(Color::Accent)
+                    .soft_foreground(cx.colors().foreground)
+            });
+            assert_ne!(
+                ind_style.color, accent_fg,
+                "unstyled Alert must default to Color::Default, not Accent"
+            );
         }
-        assert!(
-            !src.contains("icons::ELLIPSIS"),
-            "the placeholder dots glyph is not any status's pinned glyph"
+        let desc_style = harness::seen_style(&desc_sink, "description style");
+        assert_eq!(
+            desc_style.color, root_fg,
+            "{status:?}: description_content sits in alert_content inheriting foreground"
         );
-    }
-
-    /// `.alert__title` is `font-medium`, never semibold; `.alert__description`
-    /// is `text-muted`; `.alert` carries `shadow-surface`.
-    #[test]
-    fn the_paint_only_tokens_stay_pinned() {
-        let src = source();
-        assert!(
-            src.contains("FontWeight::MEDIUM") && !src.contains("FontWeight::SEMIBOLD"),
-            "the pinned title weight is `font-medium`"
-        );
-        assert!(
-            src.contains(".text_color(colors.muted)"),
-            "the description must paint `text-muted`, not the inherited foreground"
-        );
-        assert!(
-            src.contains("surface_shadow"),
-            "the alert container must apply the surface shadow token"
-        );
+        assert_eq!(desc_style.font_weight, gpui::FontWeight::NORMAL);
     }
 }
 

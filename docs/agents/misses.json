@@ -89,5 +89,14 @@
     "guard_path": "crates/herogpui-components/tests/README.md",
     "guard_marker": "| Module | Covers |",
     "guard_absent": "| Module | Covers | Tests |"
+  },
+  {
+    "id": "empty-tmp-css-cache",
+    "date": "2026-12-17",
+    "what": "An emptied CSS_CACHE directory passed os.path.isdir(CSS_CACHE) and caused design_audit --coverage and part_audit to report zero metrics and exit 0.",
+    "root_cause": "Cache validity checked only the container directory inode instead of archive members, and zero-row reports exited 0.",
+    "guard_kind": "test",
+    "guard_path": ".shots/test_bundle.py",
+    "guard_marker": "test_empty_or_incomplete_cache_dir_is_reextracted"
   }
 ]

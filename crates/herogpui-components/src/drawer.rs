@@ -10,7 +10,7 @@ use gpui::{
 use herogpui_theme::ActiveTheme;
 use web_time::Instant;
 
-use herogpui_core::{element_id, Backdrop};
+use herogpui_core::{element_id, Backdrop, DialogRole};
 
 use crate::a11y::{self, A11y as _};
 use crate::modal::{DismissReason, OnClose, OnOpenChange};
@@ -231,6 +231,7 @@ pub struct Drawer {
     is_keyboard_dismiss_disabled: bool,
     on_open_change: Option<OnOpenChange>,
     title: Option<SharedString>,
+    role: DialogRole,
     body: Vec<AnyElement>,
     footer: Vec<(AnyElement, bool)>,
     on_close: Option<OnClose>,
@@ -261,6 +262,7 @@ impl Drawer {
             is_keyboard_dismiss_disabled: false,
             on_open_change: None,
             title: None,
+            role: DialogRole::Dialog,
             body: Vec::new(),
             footer: Vec::new(),
             on_close: None,
@@ -308,6 +310,12 @@ impl Drawer {
     /// Sets the title text.
     pub fn title(mut self, t: impl Into<SharedString>) -> Self {
         self.title = Some(t.into());
+        self
+    }
+
+    /// Sets the dialog ARIA landmark role (`role` on `Drawer.Dialog`).
+    pub fn role(mut self, role: DialogRole) -> Self {
+        self.role = role;
         self
     }
 
@@ -520,7 +528,7 @@ impl RenderOnce for Drawer {
             // `react-aria/.../dialog/useDialog.js` gives it the same
             // `role="dialog"` named by the composed `Heading`.
             .id(element_id::scoped(&self.id, "dialog")).track_focus(&focus_handle)
-            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(a11y::Role::Dialog, &a11y::Name::maybe(self.title.clone()))))
+            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(a11y::dialog_role(self.role), &a11y::Name::maybe(self.title.clone()))))
             .relative()
             .flex()
             .flex_col()
@@ -921,7 +929,7 @@ impl RenderOnce for Drawer {
             )
         });
 
-        overlay = crate::util::apply_sx(overlay, &self.sx);
+        overlay = crate::util::apply_sx(overlay, self.sx.as_deref());
         crate::util::window_overlay(overlay, window).into_any_element()
     }
 }

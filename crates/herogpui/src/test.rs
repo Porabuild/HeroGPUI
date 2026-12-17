@@ -95,7 +95,66 @@ where
     (view, cx)
 }
 
-/// Selector-addressed input and queries on a test window.
+#[cfg(feature = "components")]
+pub use gpui::accesskit::{HasPopup, Role, SortDirection, Toggled};
+
+/// A semantic control captured from a rendered HeroGPUI frame (`components` feature).
+#[cfg(feature = "components")]
+#[derive(Clone, Debug)]
+pub struct SemanticNode {
+    /// AccessKit role of the control.
+    pub role: Role,
+    /// Accessible label (`aria-label` or derived label text).
+    pub label: Option<String>,
+    /// Accessible description (`aria-describedby` / field description/error).
+    pub description: Option<String>,
+    /// Current string value, when the control exposes one.
+    pub value: Option<String>,
+    /// Current numeric value (`Slider`, `ProgressBar`, `Meter`, `NumberField`).
+    pub numeric_value: Option<f64>,
+    /// Window coordinates painted for this control.
+    pub bounds: Bounds<Pixels>,
+    /// Whether the control is disabled.
+    pub is_disabled: bool,
+    /// Expanded/collapsed state for disclosure/trigger controls.
+    pub is_expanded: Option<bool>,
+    /// Selected state for selectable rows, tabs, or option cells.
+    pub is_selected: Option<bool>,
+    /// Toggle/check state for switches, checkboxes, and checkable items.
+    pub toggled: Option<Toggled>,
+    /// Popup type when this control opens a popup menu, listbox, or dialog.
+    pub has_popup: Option<HasPopup>,
+    /// Column sort direction on sorted table headers.
+    pub sort_direction: Option<SortDirection>,
+}
+
+#[cfg(feature = "components")]
+impl SemanticNode {
+    fn from_painted(painted: herogpui_components::a11y::observer::PaintedControl) -> Self {
+        let node = &painted.node;
+        Self {
+            role: node.role(),
+            label: node.label().map(str::to_owned),
+            description: node.description().map(str::to_owned),
+            value: node.value().map(str::to_owned),
+            numeric_value: node.numeric_value(),
+            bounds: painted.bounds,
+            is_disabled: node.is_disabled(),
+            is_expanded: node.is_expanded(),
+            is_selected: node.is_selected(),
+            toggled: node.toggled(),
+            has_popup: node.has_popup(),
+            sort_direction: node.sort_direction(),
+        }
+    }
+
+    /// Center point of this control's painted bounds in window coordinates.
+    pub fn center(&self) -> Point<Pixels> {
+        self.bounds.center()
+    }
+}
+
+/// Selector-addressed and semantic input and queries on a test window.
 pub trait TestWindowExt {
     /// Redraws the window and runs every pending task.
     fn settle(&mut self);
@@ -117,6 +176,19 @@ pub trait TestWindowExt {
     /// Scrolls by `delta` pixels over the element with this selector
     /// (negative `y` scrolls down).
     fn scroll(&mut self, selector: &str, delta: Point<Pixels>);
+    /// Returns all semantic nodes painted in the current frame.
+    #[cfg(feature = "components")]
+    fn semantic_nodes(&mut self) -> Vec<SemanticNode>;
+    /// Returns every painted semantic node matching `role` and optional exact `label`.
+    #[cfg(feature = "components")]
+    fn by_role(&mut self, role: Role, label: Option<&str>) -> Vec<SemanticNode>;
+    /// Returns the single painted semantic node matching `role` and exact `label`,
+    /// or panics listing what was painted.
+    #[cfg(feature = "components")]
+    fn get_by_role(&mut self, role: Role, label: &str) -> SemanticNode;
+    /// Clicks the center of the unique semantic node matching `role` and `label`.
+    #[cfg(feature = "components")]
+    fn click_by_role(&mut self, role: Role, label: &str);
 }
 
 impl TestWindowExt for VisualTestContext {
@@ -180,5 +252,54 @@ impl TestWindowExt for VisualTestContext {
             ..Default::default()
         });
         self.settle();
+    }
+
+    #[cfg(feature = "components")]
+    fn semantic_nodes(&mut self) -> Vec<SemanticNode> {
+        self.settle();
+        self.update(|window, cx| {
+            herogpui_components::a11y::observer::snapshot_window(window, cx)
+                .into_iter()
+                .map(SemanticNode::from_painted)
+                .collect()
+        })
+    }
+
+    #[cfg(feature = "components")]
+    fn by_role(&mut self, role: Role, label: Option<&str>) -> Vec<SemanticNode> {
+        self.semantic_nodes()
+            .into_iter()
+            .filter(|node| {
+                node.role == role && label.is_none_or(|l| node.label.as_deref() == Some(l))
+            })
+            .collect()
+    }
+
+    #[cfg(feature = "components")]
+    fn get_by_role(&mut self, role: Role, label: &str) -> SemanticNode {
+        let all = self.semantic_nodes();
+        let mut matches: Vec<SemanticNode> = all
+            .iter()
+            .filter(|node| node.role == role && node.label.as_deref() == Some(label))
+            .cloned()
+            .collect();
+        if matches.len() == 1 {
+            return matches.remove(0);
+        }
+        let summary: Vec<String> = all
+            .iter()
+            .map(|n| format!("({:?}, {:?})", n.role, n.label))
+            .collect();
+        panic!(
+            "expected 1 semantic node for role={role:?} label={label:?}, found {}: [{}]",
+            matches.len(),
+            summary.join(", ")
+        );
+    }
+
+    #[cfg(feature = "components")]
+    fn click_by_role(&mut self, role: Role, label: &str) {
+        let center = self.get_by_role(role, label).center();
+        self.click_at(center);
     }
 }

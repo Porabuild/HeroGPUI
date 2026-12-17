@@ -123,8 +123,8 @@ pub mod virtual_list;
 // The shared v3 prop vocabularies, re-exported so `herogpui::components::*`
 // is enough to build a UI.
 pub use herogpui_core::{
-    Backdrop, Color, FieldVariant, Orientation, Placement, PlacementAlign, Prominence,
-    SelectionBehavior, SelectionMode, Size, SizeXl, Variant,
+    Backdrop, Color, DialogRole, FieldVariant, InputGroupRole, Orientation, Placement,
+    PlacementAlign, Prominence, SelectionBehavior, SelectionMode, Size, SizeXl, Variant,
 };
 
 pub use accordion::*;
@@ -159,9 +159,12 @@ pub use form::*;
 pub use hover_card::*;
 pub use sheet::*;
 
-/// `formatOptions` for the components that take it, re-exported so a caller
-/// reaches it beside the component it configures.
-pub use herogpui_core::{CurrencySign, NumberFormat, NumberStyle, UnitDisplay};
+/// `formatOptions` for numeric and calendar components, re-exported beside
+/// the components that configure them.
+pub use herogpui_core::{
+    CurrencySign, DateEraStyle, DateFormatOptions, DateMonthStyle, DateYearStyle, NumberFormat,
+    NumberStyle, UnitDisplay,
+};
 pub use icon::*;
 pub use icons::*;
 pub use input::*;
@@ -220,8 +223,8 @@ pub mod extend {
     pub use crate::util::{
         app_focus_root, container_radius, control_radius, cursor_interactive, field_radius,
         focus_visible, hairline_radius, inner_fill_radius, interactive_cursor, key_radius,
-        mark_radius, micro_radius, set_focus_visible, shift_wheel_scroll_x, small_radius,
-        soft_radius, FIELD_HEIGHT, FIELD_ICON, FIELD_TEXT,
+        mark_radius, micro_radius, record_focus_bounds, set_focus_visible, shift_wheel_scroll_x,
+        small_radius, soft_radius, FIELD_HEIGHT, FIELD_ICON, FIELD_TEXT,
     };
 }
 
@@ -233,7 +236,8 @@ pub mod __private {
     /// the behavior tests can expect what the running machine's region says.
     pub use crate::system_locale::time_locale_tags;
     pub use crate::util::{
-        dismiss_on_press_outside_with_token, overlay_phase, overlay_scope, overlay_scope_with_exit,
-        DismissResult, OverlayPhase, OverlayToken,
+        capture_painted_focus_rings, dismiss_on_press_outside_with_token, overlay_phase,
+        overlay_scope, overlay_scope_with_exit, DismissResult, OverlayPhase, OverlayToken,
+        PaintedFocusRing,
     };
 }

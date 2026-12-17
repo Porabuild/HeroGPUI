@@ -2,28 +2,28 @@
   "schema_version": 1,
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
-  "inventory_recorded_on": "2026-12-15",
-  "inventory_verification_sha256": "1d033e418eaecd7ad5999cba40a6aa230821ade59e297ee66b13a43a9cb71105",
-  "source_snapshot_sha256": "42e433cf9509fb41f3aabbbd18383ca11c199812db4645e67509fac90e48e290",
+  "inventory_recorded_on": "2026-12-17",
+  "inventory_verification_sha256": "b0cbff231de1fa4793d45e71ed4bdea63f2a96e3f4b2a7628c77afd0bb46b025",
+  "source_snapshot_sha256": "b06d910e0e50f563571b77e5e280f45a57225948b9aae5f35dfb93656870b5b4",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
     "specimens": 1026,
-    "verified": 2,
-    "outstanding": 1024,
-    "unobserved": 1024,
+    "verified": 0,
+    "outstanding": 1026,
+    "unobserved": 1026,
     "components": 69,
     "gallery_sections": 825
   },
   "status_counts": {
-    "implemented-unverified": 199,
+    "implemented-unverified": 201,
     "intentional-deviation": 0,
     "measured-gap": 0,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
     "unreviewed": 825,
-    "verified": 2
+    "verified": 0
   },
   "scope_counts": {
     "component-state": 198,
@@ -6699,6 +6699,20 @@
       "state": "animation-loop"
     },
     {
+      "id": "skeleton/text-content/initial-layout-dark",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "implemented-unverified",
+      "state": "initial-layout"
+    },
+    {
+      "id": "skeleton/text-content/initial-layout-light",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "implemented-unverified",
+      "state": "initial-layout"
+    },
+    {
       "id": "skeleton/text-content/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
@@ -8919,17 +8933,17 @@
       "component": "Skeleton",
       "specimens": 52,
       "statuses": {
-        "implemented-unverified": 42,
+        "implemented-unverified": 44,
         "intentional-deviation": 0,
         "measured-gap": 0,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
         "unreviewed": 8,
-        "verified": 2
+        "verified": 0
       },
-      "verified": 2,
-      "outstanding": 50,
+      "verified": 0,
+      "outstanding": 52,
       "unresolved_ids": [
         "gallery/skeleton/animation-types",
         "gallery/skeleton/grid",
@@ -8959,6 +8973,8 @@
         "skeleton/single-shimmer/loop-360x240-light-full-120",
         "skeleton/single-shimmer/loop-360x240-light-full-60",
         "skeleton/single-shimmer/loop-360x240-light-reduce-60",
+        "skeleton/text-content/initial-layout-dark",
+        "skeleton/text-content/initial-layout-light",
         "skeleton/text-content/loop-360x240-dark-full-120",
         "skeleton/text-content/loop-360x240-dark-full-60",
         "skeleton/text-content/loop-360x240-light-full-120",
@@ -9504,7 +9520,7 @@
       "path": "docs/parity/runs/interaction-sweep.json",
       "kind": "interaction-sweep",
       "recorded_on": "2026-12-15",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 825,
         "fail": 0,
@@ -9787,7 +9803,7 @@
       "failing_ids": []
     }
   ],
-  "sections_with_current_passing_run": 825,
+  "sections_with_current_passing_run": 0,
   "notes": [
     "This report summarizes the inventory; it does not establish visual or interaction parity.",
     "Gallery-section seeds must be expanded into concrete variant/state specimens before verification.",

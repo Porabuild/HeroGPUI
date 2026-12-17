@@ -6,10 +6,10 @@ Base: `zed@d89e9c2`. 26 files, +1142/-188:
 - `crates/gpui`: `clip.rs` (new), `scene.rs`, `window.rs`, `style.rs`,
   `view.rs`, `debug_overlay.rs`, `elements/{div,list,uniform_list}.rs`,
   `gpui.rs`;
-- `crates/gpui_wgpu`: `wgpu_renderer.rs`, `shaders.wgsl`,
+- `crates/gpui_renderer_wgpu` (patch uses pre-split `gpui_wgpu`): `wgpu_renderer.rs`, `shaders.wgsl`,
   `shaders_storage.wgsl`, `shaders_webgl.wgsl`, `shaders_subpixel.wgsl`;
-- `crates/gpui_apple`: `metal_renderer.rs`, `shaders.metal`, `build.rs`;
-- `crates/gpui_windows`: `directx_renderer.rs`, `shaders.hlsl`;
+- `crates/gpui_platform_apple` (patch uses pre-split `gpui_apple`): `metal_renderer.rs`, `shaders.metal`, `build.rs`;
+- `crates/gpui_renderer_d3d11` (patch uses pre-split `gpui_windows`): `directx_renderer.rs`, `shaders.hlsl`;
 - call sites: `crates/editor/src/{element.rs, element/header.rs,
   edit_prediction.rs, split_editor_view.rs}`,
   `crates/terminal_view/src/terminal_element.rs`,
@@ -24,10 +24,13 @@ WGSL variants), the apple, windows and wasm checks pass, and clippy is clean.
 The Metal and HLSL shader sources and the call-site crates were not compiled
 locally.
 
-Still needed at d89e9c2: yes. `ContentMask<P>` has only `bounds`,
-`Style::overflow_mask` returns a rectangle, and every renderer clips with
-`clip_distances` against a rectangle. Re-checked at `gpui-pre` 0.3.11
-(`zed@f816e1f`): `ContentMask` is still `{ bounds }` only (`window.rs:2455`).
+Still needed at `zed@d89e9c2` and HeroGPUI's pinned `gpui = "=0.3.0"` (`zed@d68056d`):
+yes. `ContentMask<P>` still has only `bounds` (`gpui-0.3.0/src/window.rs:2839`),
+`Style::overflow_mask` returns a rectangle, and every renderer (`gpui_renderer_wgpu`,
+`gpui_platform_apple`, `gpui_renderer_d3d11`) clips with `clip_distances`
+against a rectangle. Note: upstream PRs will need rebasing across Zed's
+post-`d89e9c2` crate split (`gpui_renderer_wgpu`, `gpui_platform_apple`,
+`gpui_renderer_d3d11`).
 
 This is one PR, not four, because the GPU record layout of `ContentMask`
 changes. Splitting gpui from the renderers would leave intermediate commits

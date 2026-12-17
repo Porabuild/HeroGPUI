@@ -124,7 +124,7 @@ impl RenderOnce for BadgeAnchor {
             .flex_shrink_0()
             .debug_selector(|| "badge-anchor".to_owned())
             .children(self.children);
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 
@@ -182,7 +182,7 @@ impl RenderOnce for BadgeLabel {
             .debug_selector(|| "badge-label".to_owned())
             .px(px(2.))
             .children(self.children);
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 
@@ -196,6 +196,7 @@ pub struct Badge {
     color: Color,
     variant: BadgeVariant,
     size: Size,
+    size_is_set: bool,
     placement: BadgePlacement,
     children: Vec<AnyElement>,
     /// The label's font size; unset keeps the size-step's font. The
@@ -205,6 +206,7 @@ pub struct Badge {
     radius: Option<Pixels>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
+    recipes: Vec<gpui::SharedString>,
 }
 
 impl Badge {
@@ -216,11 +218,13 @@ impl Badge {
             color: Color::Default,
             variant: BadgeVariant::Primary,
             size: Size::Md,
+            size_is_set: false,
             placement: BadgePlacement::TopRight,
             children: Vec::new(),
             text_size: None,
             radius: None,
             sx: None,
+            recipes: Vec::new(),
         }
     }
 
@@ -239,6 +243,14 @@ impl Badge {
     /// Sets the size (`size`).
     pub fn size(mut self, s: Size) -> Self {
         self.size = s;
+        self.size_is_set = true;
+        self
+    }
+
+    /// Named theme overlay from [`herogpui_theme::ComponentThemes::badge`].
+    /// Stackable; a missing name adds no override.
+    pub fn recipe(mut self, name: impl Into<gpui::SharedString>) -> Self {
+        self.recipes.push(name.into());
         self
     }
 
@@ -420,8 +432,18 @@ impl Element for PlacedBadge {
 }
 
 impl RenderOnce for Badge {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = cx.colors();
+        let badge_theme = cx
+            .theme()
+            .components
+            .badge
+            .resolve_named("badge", &self.recipes);
+        if !self.size_is_set {
+            if let Some(size) = badge_theme.size {
+                self.size = size;
+            }
+        }
 
         // `.badge` is `min-h-7 min-w-7 rounded-3xl text-xs leading-[1.34]`,
         // `--lg` is `min-h-8 min-w-8 rounded-2xl text-sm leading-[1.43]` and
@@ -451,7 +473,7 @@ impl RenderOnce for Badge {
             ),
         };
         // The size step stays the fallback; an instance radius replaces it.
-        let radius = self.radius.unwrap_or(radius);
+        let radius = self.radius.or(badge_theme.radius).unwrap_or(radius);
         let font = self.text_size.unwrap_or(font);
 
         // Each placement class pins the badge at its anchor corner with
@@ -468,6 +490,11 @@ impl RenderOnce for Badge {
         };
 
         let (bg, fg) = paint(colors, self.variant, self.color);
+        let bg = badge_theme.background.map_or(bg, |c| c.resolve(colors));
+        let fg = badge_theme.foreground.map_or(fg, |c| c.resolve(colors));
+        let border_color = badge_theme
+            .border_color
+            .map_or(colors.background, |c| c.resolve(colors));
 
         let badge = gpui::div()
             .absolute()
@@ -494,7 +521,7 @@ impl RenderOnce for Badge {
             // `border: 1px solid var(--background)`; there is no prop, because
             // without it the badge and its anchor bleed together.
             .border_1()
-            .border_color(colors.background)
+            .border_color(border_color)
             .when_some(top, |b, t| b.top(t))
             .when_some(bottom, |b, v| b.bottom(v))
             .when_some(left, |b, l| b.left(l))
@@ -510,7 +537,7 @@ impl RenderOnce for Badge {
         };
         PlacedBadge {
             placement: self.placement,
-            badge: crate::util::apply_sx(badge, &self.sx).into_any_element(),
+            badge: crate::util::apply_sx(badge, self.sx.as_deref()).into_any_element(),
         }
     }
 }

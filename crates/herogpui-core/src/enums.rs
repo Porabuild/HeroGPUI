@@ -151,6 +151,66 @@ impl Variant {
     }
 }
 
+/// Visual variant of a `ToggleButton`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ToggleVariant {
+    /// Filled when unselected (the default).
+    #[default]
+    Default,
+    /// Transparent when unselected.
+    Ghost,
+}
+
+impl ToggleVariant {
+    /// Every toggle button variant, in declaration order.
+    pub const ALL: [ToggleVariant; 2] = [ToggleVariant::Default, ToggleVariant::Ghost];
+
+    /// A human-readable label for this variant.
+    pub fn label(self) -> &'static str {
+        match self {
+            ToggleVariant::Default => "Default",
+            ToggleVariant::Ghost => "Ghost",
+        }
+    }
+}
+
+/// Chip visual style (`primary | secondary | tertiary | soft`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ChipVariant {
+    /// Filled with the role color, labelled in the role foreground.
+    Primary,
+    /// The base chip: filled with `default`, labelled in the color class's
+    /// foreground.
+    #[default]
+    Secondary,
+    /// Transparent fill — `.chip--tertiary` only clears `--chip-bg`, and
+    /// chip.css declares no border for any chip.
+    Tertiary,
+    /// Filled with `--{role}-soft` (the default role mixes at 50%), labelled
+    /// in the soft foreground.
+    Soft,
+}
+
+impl ChipVariant {
+    /// Every chip variant, in display order.
+    pub const ALL: [ChipVariant; 4] = [
+        ChipVariant::Primary,
+        ChipVariant::Secondary,
+        ChipVariant::Tertiary,
+        ChipVariant::Soft,
+    ];
+
+    /// The human-readable name of this variant.
+    pub fn label(self) -> &'static str {
+        match self {
+            ChipVariant::Primary => "Primary",
+            ChipVariant::Secondary => "Secondary",
+            ChipVariant::Tertiary => "Tertiary",
+            ChipVariant::Soft => "Soft",
+        }
+    }
+}
+
 /// Form-control emphasis — `primary` carries the field shadow, `secondary` is
 /// the flat low-emphasis style for use inside a `Surface`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -236,6 +296,42 @@ impl Backdrop {
             Backdrop::Transparent => "Transparent",
         }
     }
+}
+
+/// Dialog landmark role (`role` on `Modal`, `Drawer`, `Sheet`, `AlertDialog`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum DialogRole {
+    /// Standard dialog landmark (`role="dialog"`).
+    #[default]
+    Dialog,
+    /// Interrupting alert or confirmation dialog (`role="alertdialog"`).
+    AlertDialog,
+}
+
+impl DialogRole {
+    /// Every dialog role, in declaration order.
+    pub const ALL: [DialogRole; 2] = [DialogRole::Dialog, DialogRole::AlertDialog];
+}
+
+/// Container role for [`InputGroup`](crate) (`role="group" | "region" | "presentation"`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum InputGroupRole {
+    /// Composite field group (`role="group"`).
+    #[default]
+    Group,
+    /// Landmark region (`role="region"`).
+    Region,
+    /// Presentational container with no accessible group node.
+    Presentation,
+}
+
+impl InputGroupRole {
+    /// Every input group role, in declaration order.
+    pub const ALL: [InputGroupRole; 3] = [
+        InputGroupRole::Group,
+        InputGroupRole::Region,
+        InputGroupRole::Presentation,
+    ];
 }
 
 /// The `sm | md | lg` scale used by most components.

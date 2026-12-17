@@ -224,7 +224,7 @@ impl RenderOnce for Scrollbar {
         // instance override — and the hover endpoint is resolved against
         // that resting value, so a bare `sx` background cannot be eased
         // back over.
-        let sx_background = crate::util::sx_background(&self.sx);
+        let sx_background = crate::util::sx_background(self.sx.as_deref());
         let resting = sx_background.or(self.thumb_color).unwrap_or(token);
         let (idle_fill, hover_fill) = crate::util::fade_endpoints(
             Some((resting, resting)),
@@ -238,7 +238,7 @@ impl RenderOnce for Scrollbar {
         // then the instance `track`, then the private const. The default
         // radius derives from the effective thickness, which is what keeps
         // the stock pill shape when only the track is overridden.
-        let sx_size = crate::util::sx_pixel_size(&self.sx);
+        let sx_size = crate::util::sx_pixel_size(self.sx.as_deref());
         let thickness = if horizontal {
             sx_size.height.or(self.track).unwrap_or_else(|| px(TRACK))
         } else {
@@ -246,7 +246,7 @@ impl RenderOnce for Scrollbar {
         };
         let default_radius = px(f32::from(thickness) / 2.0);
         let corners = crate::util::fill_unspecified_corners(
-            crate::util::sx_radius(&self.sx),
+            crate::util::sx_radius(self.sx.as_deref()),
             self.radius.or(Some(default_radius)),
         );
         let corner_radii = gpui::Corners {
@@ -327,7 +327,7 @@ impl RenderOnce for Scrollbar {
             );
         }
 
-        crate::util::apply_sx(track, &self.sx).into_any_element()
+        crate::util::apply_sx(track, self.sx.as_deref()).into_any_element()
     }
 }
 

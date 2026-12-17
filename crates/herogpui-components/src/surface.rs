@@ -123,7 +123,7 @@ impl RenderOnce for Surface {
         };
 
         let el = el.children(self.children);
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 

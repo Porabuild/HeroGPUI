@@ -1,24 +1,24 @@
 # ContextMenu: anchor a keyboard open at the focused element
 
-**Implementation status (0.13):** `ContextMenu` now reads recorded bounds
-for common HeroGPUI controls, active collection rows, MenuBar triggers and
-calendar grids. Unrecorded application content and overlay scopes use the
-area's corner. The calendar grid's bound is its root; its virtual active day
-does not have its own focus handle.
-The section below describes the 0.12 baseline that motivated the design.
+**Implementation status (`0.13` -> `0.17`):** `ContextMenu` reads recorded bounds
+for common HeroGPUI controls, active collection rows, `MenuBar` triggers, and
+active day cells on `Calendar` and `RangeCalendar` (added in `0.17.0`; outside
+active grid focus the calendar falls back to its root container). `0.17.0` also
+re-exports `herogpui_components::extend::record_focus_bounds` so custom
+roving-focus or composite widgets can record their active child bounds. Unrecorded
+application content and overlay scopes use the area's corner.
+The section below describes the earlier baseline that motivated the design.
 
 **Conclusion: this can be done in HeroGPUI, with no upstream change.**
-`gpui-pre` 0.3.11 has no public "bounds of the focused
-element" API (re-checked at `zed@f816e1f`; the 0.3.5 survey below still
-holds). It does expose everything needed to build one: a prepaint
-callback with window-space bounds, focus-handle identity comparison, and a
-per-app global. Participating HeroGPUI controls record their bounds while they
-holds focus. `ContextMenu` looks them up for `window.focused(cx)` and falls
+Pinned official `gpui = "=0.3.0"` (`zed@d68056d`) still has no public "bounds
+of the focused element" API. It does expose everything needed to build one: a
+prepaint callback with window-space bounds, focus-handle identity comparison,
+and a per-app global. Participating HeroGPUI controls record their bounds while
+they hold focus. `ContextMenu` looks them up for `window.focused(cx)` and falls
 back to today's area anchor.
 
-All file:line references are to
-`~/.cargo/registry/src/index.crates.io-*/gpui-pre-0.3.5/src/` — the 0.3.5
-survey; treat them as 0.3.5-era line numbers.
+All file:line references below are from the original 0.3.5 survey and treat them
+as historical line numbers (all four primitives still exist in `gpui = "=0.3.0"`).
 
 ## 0.12 baseline behavior
 

@@ -1386,3 +1386,69 @@ fn input_otp_hover_interpolates_the_slot_surface(cx: &mut TestAppContext) {
     settle(cx);
     assert_eq!(pending_frames(cx), 0);
 }
+
+#[gpui::test]
+fn input_group_role_switches_between_group_region_and_presentation(cx: &mut TestAppContext) {
+    still();
+    let group_state = cx.new(|cx| InputState::new(cx));
+    let region_state = cx.new(|cx| InputState::new(cx));
+    let pres_state = cx.new(|cx| InputState::new(cx));
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .gap(px(8.))
+            .child(
+                herogpui_components::InputGroup::new()
+                    .id("ig-group")
+                    .role(herogpui_core::InputGroupRole::Group)
+                    .input(Input::new(group_state.clone()).aria_label("Group input")),
+            )
+            .child(
+                herogpui_components::InputGroup::new()
+                    .id("ig-region")
+                    .role(herogpui_core::InputGroupRole::Region)
+                    .input(Input::new(region_state.clone()).aria_label("Region input")),
+            )
+            .child(
+                herogpui_components::InputGroup::new()
+                    .id("ig-pres")
+                    .role(herogpui_core::InputGroupRole::Presentation)
+                    .input(Input::new(pres_state.clone()).aria_label("Pres input")),
+            )
+            .into_any_element()
+    });
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let json = window
+            .debug_a11y_tree_json()
+            .expect("active AccessKit tree");
+        let tree: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let nodes = tree["nodes"].as_object().unwrap();
+        assert_eq!(
+            nodes
+                .values()
+                .filter(|node| node["aria"]["role"] == "Group")
+                .count(),
+            1,
+            "expected exactly one Group node (Group variant only): {json}"
+        );
+        assert_eq!(
+            nodes
+                .values()
+                .filter(|node| node["aria"]["role"] == "Region")
+                .count(),
+            1,
+            "expected exactly one Region node (Region variant): {json}"
+        );
+        assert_eq!(
+            nodes
+                .values()
+                .filter(|node| node["aria"]["role"] == "TextInput")
+                .count(),
+            3,
+            "presentation group must still preserve all three text inputs: {json}"
+        );
+    });
+}

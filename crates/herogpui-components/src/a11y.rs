@@ -63,11 +63,11 @@
 //! | `role="spinbutton"` | `useSpinButton` | `useNumberField` deletes it again (`role: null`) before it reaches the DOM, so the port must not add it. |
 //! | `aria-modal="false"` | `useToast`'s `toastProps` | No gpui builder, and `accesskit::Role` is a single enum with no modality flag: `AlertDialog` is the role, and whether it traps focus is not something the node can say. `useDialog` deliberately sets no `aria-modal` at all (a WebKit bug), so a modal and a non-modal dialog are the same node upstream too. |
 //! | `role="alert"` + `aria-atomic` | `useToast`'s `contentProps` | The point of that inner node is the live announcement. gpui exposes no live-region builder at all, so the port would be claiming an announcement it cannot make; the toast card's own `alertdialog` node carries the text instead. |
-//! | `aria-haspopup` | `useOverlayTrigger`, `useMenuItem`'s submenu rows | Select marks its listbox popup through AccessKit. Other triggers still need mappings. |
+//! | `aria-haspopup` | `useOverlayTrigger`, `useMenuItem`'s submenu rows, `useMenuBar` | Owned triggers (`Select`, `ComboBox`, `Autocomplete`, `DatePicker`, `DateRangePicker`, `ColorPicker`, `Sheet`, `MenuBar`, and `Menu` submenus) report `aria-haspopup` via AccessKit. Caller-composed `AnyElement` triggers (`Dropdown`, `Popover`) cannot be modified. |
 //! | `aria-hidden` | `useDisclosure`'s collapsed panel, `useToast`'s hidden content | No gpui builder. A collapsed panel leaves the element tree here instead, which is the stronger version of the same thing. |
 //! | `role="presentation"` | `useMenuSection`'s heading | No gpui builder, and none is needed: an element with no role already produces no node (`window/a11y.rs`), which is what `presentation` asks for. |
 //! | `role="separator"` | `useSeparator` | AccessKit 0.24 has no `Role::Separator`. `Role::Splitter` is a pane splitter, not a rule (it is what [`crate::resizable::ResizablePanelGroup`]'s handles report). [`crate::separator::Separator`] uses an optional `.id()` for the web gallery observer. Native support stays `PENDING`. |
-//! | `aria-sort` | `useTableColumnHeader` — `isSortedColumn ? sortDirection : 'none'` on a sortable column | The web observer reports sort direction. Native GPUI has no sort builder. |
+//! | `aria-sort` | `useTableColumnHeader` — `isSortedColumn ? sortDirection : 'none'` on a sortable column | Sorted columns report native `SortDirection::Ascending`/`Descending` via AccessKit and `ControlState::sort_direction`. Unsorted `'none'` stays observer-only because AccessKit `SortDirection` has no none variant. |
 //! | `aria-autocomplete="list"` | `useComboBox`, `useAutocomplete` | No gpui builder. |
 //! | `aria-live` / `aria-atomic` / `aria-relevant` | `useTagGroup`'s grid (`'aria-live': isFocusWithin ? 'polite' : 'off'`) | gpui exposes no live-region builder at all, the same reason the toast's inner `role="alert"` node is omitted. |
 //! | `aria-colspan` | `useGridCell` | No gpui builder; this port's table has no spanning cells to describe either. |
@@ -174,7 +174,7 @@ pub use gpui::accesskit::{Action, ActionData, AriaCurrent, Role, Toggled};
 
 use crate::validation::Validity;
 
-#[cfg(feature = "gallery-source")]
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
 #[doc(hidden)]
 pub mod observer;
 
@@ -229,7 +229,7 @@ pub(crate) fn observe_viewport<E: gpui::ParentElement>(
     viewport: Option<&gpui::ScrollHandle>,
     configure: impl FnOnce(E) -> E,
 ) -> E {
-    #[cfg(feature = "gallery-source")]
+    #[cfg(any(feature = "gallery-source", feature = "test-support"))]
     if cx.has_global::<observer::Observer>() {
         return observer::observe(element, focus, viewport, configure);
     }
@@ -239,20 +239,17 @@ pub(crate) fn observe_viewport<E: gpui::ParentElement>(
 
 #[inline]
 fn record(f: impl FnOnce(&mut gpui::accesskit::Node)) {
-    #[cfg(feature = "gallery-source")]
+    #[cfg(any(feature = "gallery-source", feature = "test-support"))]
     observer::write(f);
-    #[cfg(not(feature = "gallery-source"))]
+    #[cfg(not(any(feature = "gallery-source", feature = "test-support")))]
     let _ = f;
 }
 
 /// GPUI has no native sort builder. Keep the browser proxy actionable even
 /// on an unsorted column, for which React Aria supplies aria-sort="none".
-pub(crate) fn record_sort_header(direction: Option<gpui::accesskit::SortDirection>) {
+pub(crate) fn record_sort_header() {
     record(|node| {
         node.add_action(Action::Click);
-        if let Some(direction) = direction {
-            node.set_sort_direction(direction);
-        }
     });
 }
 
@@ -480,6 +477,7 @@ pub(crate) struct ControlState {
     pub invalid: bool,
     pub current: Option<AriaCurrent>,
     pub popup: Option<gpui::accesskit::HasPopup>,
+    pub sort_direction: Option<gpui::accesskit::SortDirection>,
 }
 
 impl ControlState {
@@ -512,6 +510,9 @@ impl ControlState {
         if let Some(popup) = self.popup {
             node.set_has_popup(popup);
         }
+        if let Some(sort_direction) = self.sort_direction {
+            node.set_sort_direction(sort_direction);
+        }
     }
 }
 
@@ -535,6 +536,36 @@ pub(crate) trait ControlA11y: StatefulInteractiveElement + Sized {
 }
 
 impl<E: StatefulInteractiveElement> ControlA11y for E {}
+
+/// Maps [`herogpui_core::DialogRole`] to GPUI's native AccessKit [`Role`].
+pub(crate) fn dialog_role(role: herogpui_core::DialogRole) -> Role {
+    match role {
+        herogpui_core::DialogRole::Dialog => Role::Dialog,
+        herogpui_core::DialogRole::AlertDialog => Role::AlertDialog,
+    }
+}
+
+/// Role accepted by [`crate::sheet::Sheet::role`] (`DialogRole` or `a11y::Role`).
+pub trait IntoDialogRole {
+    /// Converts `self` into [`herogpui_core::DialogRole`].
+    fn into_dialog_role(self) -> herogpui_core::DialogRole;
+}
+
+impl IntoDialogRole for herogpui_core::DialogRole {
+    fn into_dialog_role(self) -> herogpui_core::DialogRole {
+        self
+    }
+}
+
+impl IntoDialogRole for Role {
+    fn into_dialog_role(self) -> herogpui_core::DialogRole {
+        if self == Role::AlertDialog {
+            herogpui_core::DialogRole::AlertDialog
+        } else {
+            herogpui_core::DialogRole::Dialog
+        }
+    }
+}
 
 /// Writes a control's parity contract onto the element that carries its id.
 ///
@@ -935,5 +966,27 @@ mod tests {
         // A composed element and a non-string value are not reducible.
         assert_eq!(label_text(&gpui::div()), None);
         assert_eq!(label_text(&42), None);
+    }
+
+    #[test]
+    fn control_state_writes_popup_and_sort_direction() {
+        let mut node = gpui::accesskit::Node::new(Role::Button);
+        ControlState {
+            popup: Some(gpui::accesskit::HasPopup::Dialog),
+            ..ControlState::default()
+        }
+        .apply(&mut node);
+        assert_eq!(node.has_popup(), Some(gpui::accesskit::HasPopup::Dialog));
+
+        let mut header = gpui::accesskit::Node::new(Role::ColumnHeader);
+        ControlState {
+            sort_direction: Some(gpui::accesskit::SortDirection::Descending),
+            ..ControlState::default()
+        }
+        .apply(&mut header);
+        assert_eq!(
+            header.sort_direction(),
+            Some(gpui::accesskit::SortDirection::Descending)
+        );
     }
 }

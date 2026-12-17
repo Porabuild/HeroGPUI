@@ -2005,8 +2005,11 @@ impl RenderOnce for Tooltip {
             }
             clear_separate_tooltip_failed(window_id, &key, cx);
             // A disabled tooltip renders its trigger and nothing else.
-            return util::apply_sx(gpui::div().flex().children(self.children), &self.sx)
-                .into_any_element();
+            return util::apply_sx(
+                gpui::div().flex().children(self.children),
+                self.sx.as_deref(),
+            )
+            .into_any_element();
         }
 
         // The state entity has to be created before the theme tokens are read;
@@ -2405,7 +2408,7 @@ impl RenderOnce for Tooltip {
         // When an external presenter is active, the surface renders outside this
         // window while HeroGPUI retains all lifecycle timing and dismissal.
         if using_external_presenter {
-            return util::apply_sx(wrapper, &self.sx).into_any_element();
+            return util::apply_sx(wrapper, self.sx.as_deref()).into_any_element();
         }
 
         // A tooltip leaves the way every other overlay does: `overlay_scope`
@@ -2488,7 +2491,7 @@ impl RenderOnce for Tooltip {
                 wrapper.child(util::floating(positioner).with_priority(TOOLTIP_DEFERRED_PRIORITY));
         }
 
-        util::apply_sx(wrapper, &self.sx).into_any_element()
+        util::apply_sx(wrapper, self.sx.as_deref()).into_any_element()
     }
 }
 

@@ -261,7 +261,7 @@ impl RenderOnce for Disclosure {
         {
             el = el.child(panel);
         }
-        crate::util::apply_sx(el, &self.sx).into_any_element()
+        crate::util::apply_sx(el, self.sx.as_deref()).into_any_element()
     }
 }
 
@@ -417,7 +417,7 @@ impl RenderOnce for DisclosureGroup {
             }
             el = el.child(disclosure);
         }
-        crate::util::apply_sx(el, &self.sx).into_any_element()
+        crate::util::apply_sx(el, self.sx.as_deref()).into_any_element()
     }
 }
 

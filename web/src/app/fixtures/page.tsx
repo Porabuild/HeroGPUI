@@ -28,9 +28,17 @@ interface FixtureMeta {
 const FIXTURES: FixtureMeta[] = [
   { id: "button-usage", label: "Button Usage" },
   { id: "select-usage", label: "Select Usage" },
+  { id: "select-clearable", label: "Select Clearable" },
+  { id: "calendar-usage", label: "Calendar Usage" },
   {
     id: "modal-open",
     label: "Modal Sizes — Md, open",
+    stageWidth: 720,
+    stageHeight: 480,
+  },
+  {
+    id: "sheet-open",
+    label: "Sheet Basic, open",
     stageWidth: 720,
     stageHeight: 480,
   },

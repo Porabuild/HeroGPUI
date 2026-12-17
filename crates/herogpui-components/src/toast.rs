@@ -299,6 +299,8 @@ pub struct ToastStore {
     hotkey: ToastHotkey,
     /// Last stack `data-expanded` the viewport painted, so tests can read it.
     viewport_expanded: bool,
+    /// Named recipes attached to queued toasts via [`Toast::recipe`].
+    recipes: HashMap<u64, Vec<SharedString>>,
 }
 
 impl ToastStore {
@@ -325,6 +327,7 @@ impl ToastStore {
             exit_duration: DEFAULT_TOAST_EXIT_DURATION,
             hotkey: DEFAULT_TOAST_HOTKEY,
             viewport_expanded: false,
+            recipes: HashMap::new(),
         }
     }
 
@@ -424,6 +427,9 @@ impl ToastStore {
             } else {
                 data.and_then(|toast| store.begin_exit(toast, was_frontmost))
             };
+            if exit.is_none() {
+                store.recipes.remove(&id);
+            }
             cx.notify();
             (callback, exit)
         });
@@ -455,6 +461,7 @@ impl ToastStore {
         self.exiting.clear();
         self.exit_generations.clear();
         self.exit_frontmost.clear();
+        self.recipes.clear();
     }
 
     /// The `onClose` of the toast with this id, so a caller closing a toast runs
@@ -571,6 +578,7 @@ pub struct Toast {
     padding: Option<Pixels>,
     /// Set by [`Toast::radius`].
     radius: Option<Pixels>,
+    recipes: Vec<SharedString>,
 }
 
 impl Toast {
@@ -592,6 +600,7 @@ impl Toast {
             close_hover_bg: None,
             padding: None,
             radius: None,
+            recipes: Vec::new(),
         }
     }
 
@@ -709,6 +718,13 @@ impl Toast {
         self
     }
 
+    /// Named theme overlay from [`herogpui_theme::ComponentThemes::toast`].
+    /// Stackable; a missing name adds no override.
+    pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
+        self.recipes.push(name.into());
+        self
+    }
+
     /// Pushes the toast and starts its clock unless the timeout is zero.
     ///
     /// `duration` overrides [`Self::timeout`], which is how the caller that
@@ -748,6 +764,11 @@ impl Toast {
                 padding: self.padding,
                 radius: self.radius,
             });
+            if !self.recipes.is_empty() {
+                s.recipes.insert(pushed, self.recipes.clone());
+            } else {
+                s.recipes.remove(&pushed);
+            }
             let generation = if timeout.is_zero() {
                 None
             } else {
@@ -793,6 +814,11 @@ impl Toast {
             existing.close_hover_bg = self.close_hover_bg;
             existing.padding = self.padding;
             existing.radius = self.radius;
+            if !self.recipes.is_empty() {
+                s.recipes.insert(id, self.recipes.clone());
+            } else {
+                s.recipes.remove(&id);
+            }
             if on_close_set {
                 existing.on_close = self.on_close.clone();
             }
@@ -886,6 +912,7 @@ fn start_exit_timer(
             s.exiting.retain(|toast| toast.id != id);
             s.exit_generations.remove(&id);
             s.exit_frontmost.remove(&id);
+            s.recipes.remove(&id);
             cx.notify();
         });
     })
@@ -984,8 +1011,10 @@ pub struct ToastViewport {
     queue: Option<std::panic::AssertUnwindSafe<Entity<ToastStore>>>,
     placement: ToastPlacement,
     gap: Pixels,
+    gap_is_set: bool,
     max_visible_toasts: usize,
     width: Pixels,
+    width_is_set: bool,
     inset: Pixels,
     scale_factor: f32,
     /// `isExpanded` — force the stack open. Hover/focus still expand when
@@ -998,6 +1027,7 @@ pub struct ToastViewport {
     id: Option<ElementId>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
+    recipes: Vec<SharedString>,
 }
 
 impl ToastViewport {
@@ -1007,15 +1037,18 @@ impl ToastViewport {
             queue: None,
             placement: ToastPlacement::default(),
             gap: px(12.),
+            gap_is_set: false,
             max_visible_toasts: DEFAULT_MAX_VISIBLE_TOASTS,
             scale_factor: 0.05,
             width: px(460.),
+            width_is_set: false,
             inset: px(16.),
             is_expanded: false,
             exit_duration: DEFAULT_TOAST_EXIT_DURATION,
             hotkey: DEFAULT_TOAST_HOTKEY,
             id: None,
             sx: None,
+            recipes: Vec::new(),
         }
     }
 
@@ -1042,6 +1075,14 @@ impl ToastViewport {
     /// Sets the gap between expanded toasts.
     pub fn gap(mut self, gap: impl Into<Pixels>) -> Self {
         self.gap = gap.into();
+        self.gap_is_set = true;
+        self
+    }
+
+    /// Named theme overlay from [`herogpui_theme::ComponentThemes::toast`].
+    /// Stackable; a missing name adds no override.
+    pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
+        self.recipes.push(name.into());
         self
     }
 
@@ -1087,6 +1128,7 @@ impl ToastViewport {
     /// Sets the width of each toast.
     pub fn width(mut self, width: impl Into<Pixels>) -> Self {
         self.width = width.into();
+        self.width_is_set = true;
         self
     }
 
@@ -1115,12 +1157,28 @@ impl Default for ToastViewport {
 }
 
 impl RenderOnce for ToastViewport {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let viewport_theme = cx
+            .theme()
+            .components
+            .toast
+            .resolve_named("toast", &self.recipes);
+        if !self.gap_is_set {
+            if let Some(gap) = viewport_theme.gap {
+                self.gap = gap;
+            }
+        }
+        if !self.width_is_set {
+            if let Some(width) = viewport_theme.width {
+                self.width = width;
+            }
+        }
         let store = self.queue.map_or_else(|| toast_store(cx), |queue| queue.0);
         let snap = store.read(cx);
         let mut toasts = snap.toasts().to_vec();
         let exiting = snap.exiting().to_vec();
         let exiting_frontmost = snap.exit_frontmost.clone();
+        let stored_recipes = snap.recipes.clone();
 
         let region_id = element_id::indexed(
             &self
@@ -1359,62 +1417,75 @@ impl RenderOnce for ToastViewport {
         }
         let visible_heights = measured_heights.clone();
         let visible_height_state = measured_height_state.clone();
-        let visible_cards = specs.into_iter().map(|(t, depth, offset)| ToastCardEl {
-            queue: store.clone(),
-            region_id: region_id.clone(),
-            t,
-            width,
-            depth: if expanded && !stack_absolute {
-                0
-            } else {
-                depth
-            },
-            scale_factor: scale,
-            frontmost: depth == 0,
-            expanded,
-            hidden: false,
-            exiting: false,
-            peek,
-            stack_absolute,
-            stack_offset: offset,
-            front_height,
-            stack_top: top,
-            align_end,
-            align_center,
-            measured_heights: visible_heights.clone(),
-            height_state: visible_height_state.clone(),
+        let visible_cards = specs.into_iter().map(|(t, depth, offset)| {
+            let toast_recipes = stored_recipes.get(&t.id).cloned().unwrap_or_default();
+            ToastCardEl {
+                queue: store.clone(),
+                region_id: region_id.clone(),
+                t,
+                viewport_theme: viewport_theme.clone(),
+                toast_recipes,
+                width,
+                depth: if expanded && !stack_absolute {
+                    0
+                } else {
+                    depth
+                },
+                scale_factor: scale,
+                frontmost: depth == 0,
+                expanded,
+                hidden: false,
+                exiting: false,
+                peek,
+                stack_absolute,
+                stack_offset: offset,
+                front_height,
+                stack_top: top,
+                align_end,
+                align_center,
+                measured_heights: visible_heights.clone(),
+                height_state: visible_height_state.clone(),
+            }
         });
         let hidden_heights = measured_heights.clone();
         let hidden_height_state = measured_height_state.clone();
-        let hidden_cards = hidden.into_iter().map(|t| ToastCardEl {
-            queue: store.clone(),
-            region_id: region_id.clone(),
-            t,
-            width,
-            depth: 0,
-            scale_factor: scale,
-            frontmost: false,
-            expanded,
-            hidden: true,
-            exiting: false,
-            peek,
-            stack_absolute,
-            stack_offset: px(0.),
-            front_height,
-            stack_top: top,
-            align_end,
-            align_center,
-            measured_heights: hidden_heights.clone(),
-            height_state: hidden_height_state.clone(),
+        let hidden_cards = hidden.into_iter().map(|t| {
+            let toast_recipes = stored_recipes.get(&t.id).cloned().unwrap_or_default();
+            ToastCardEl {
+                queue: store.clone(),
+                region_id: region_id.clone(),
+                t,
+                viewport_theme: viewport_theme.clone(),
+                toast_recipes,
+                width,
+                depth: 0,
+                scale_factor: scale,
+                frontmost: false,
+                expanded,
+                hidden: true,
+                exiting: false,
+                peek,
+                stack_absolute,
+                stack_offset: px(0.),
+                front_height,
+                stack_top: top,
+                align_end,
+                align_center,
+                measured_heights: hidden_heights.clone(),
+                height_state: hidden_height_state.clone(),
+            }
         });
         let exiting_heights = measured_heights;
         let exiting_height_state = measured_height_state;
         let exiting_cards = exiting.into_iter().map(|t| {
             let frontmost = exiting_frontmost.contains(&t.id);
+            let toast_recipes = stored_recipes.get(&t.id).cloned().unwrap_or_default();
             ToastCardEl {
                 queue: store.clone(),
                 region_id: region_id.clone(),
                 t,
+                viewport_theme: viewport_theme.clone(),
+                toast_recipes,
                 width,
                 depth: 0,
                 scale_factor: scale,
@@ -1437,7 +1508,7 @@ impl RenderOnce for ToastViewport {
             .children(visible_cards)
             .children(hidden_cards)
             .children(exiting_cards);
-        let region = crate::util::apply_sx(region, &self.sx);
+        let region = crate::util::apply_sx(region, self.sx.as_deref());
         if self.id.is_some() {
             let name = if n == 1 {
                 SharedString::from("1 notification.")
@@ -1462,6 +1533,8 @@ struct ToastCardEl {
     queue: Entity<ToastStore>,
     region_id: ElementId,
     t: ToastData,
+    viewport_theme: herogpui_theme::ToastStyle,
+    toast_recipes: Vec<SharedString>,
     width: Pixels,
     depth: usize,
     scale_factor: f32,
@@ -1534,14 +1607,26 @@ impl RenderOnce for ToastCardEl {
                 .as_ref()
                 .map(|render_indicator| render_indicator(cx))
         };
+        let mut toast_theme = self.viewport_theme;
+        if !self.toast_recipes.is_empty() {
+            cx.theme().components.toast.refine_named(
+                "toast",
+                &mut toast_theme,
+                &self.toast_recipes,
+            );
+        }
         let colors = cx.colors();
+        let theme_bg = toast_theme.background.map(|c| c.resolve(colors));
+        let theme_fg = toast_theme.foreground.map(|c| c.resolve(colors));
+        let theme_border_color = toast_theme.border_color.map(|c| c.resolve(colors));
         let sem = cx.role(self.t.color);
-        let title_color = match self.t.color {
+        let default_title_color = match self.t.color {
             Color::Default => colors.overlay.foreground,
             Color::Accent | Color::Success | Color::Warning | Color::Danger => {
                 sem.soft_foreground(colors.foreground)
             }
         };
+        let title_color = theme_fg.unwrap_or(default_title_color);
         let indicator_color = indicator_color(self.t.color, cx);
 
         // The card owns its resting radius; Toast's pinned motion translates
@@ -1550,10 +1635,21 @@ impl RenderOnce for ToastCardEl {
         let radius = self
             .t
             .radius
+            .or(toast_theme.radius)
             .unwrap_or_else(|| crate::util::container_radius(cx));
         // The padding pair remains caller-owned geometry on every motion path.
         let panel_padding_y = self.t.padding.unwrap_or(px(12.));
         let panel_padding_x = self.t.padding.unwrap_or(px(16.));
+        let panel_padding_y = if self.t.padding.is_some() {
+            panel_padding_y
+        } else {
+            toast_theme.padding.unwrap_or(panel_padding_y)
+        };
+        let panel_padding_x = if self.t.padding.is_some() {
+            panel_padding_x
+        } else {
+            toast_theme.padding.unwrap_or(panel_padding_x)
+        };
         // Each step back shrinks the card by `scale_factor`, expressed as a
         // horizontal inset since a div cannot be scaled. Expanded cards stay
         // full width (`--toast-scale: 1`).
@@ -1577,7 +1673,7 @@ impl RenderOnce for ToastCardEl {
                 // observe() prepends a full-card, absolute accessibility
                 // marker in the Web gallery. Counting that previous height
                 // as content adds the padding again on every redraw.
-                #[cfg(feature = "gallery-source")]
+                #[cfg(any(feature = "gallery-source", feature = "test-support"))]
                 let bounds = if cx.has_global::<a11y::observer::Observer>() {
                     bounds.get(1..).unwrap_or_default()
                 } else {
@@ -1609,12 +1705,18 @@ impl RenderOnce for ToastCardEl {
             .py(panel_padding_y)
             .relative()
             .rounded(radius)
-            .bg(colors.surface.background)
-            .text_color(colors.overlay.foreground)
+            .bg(theme_bg.unwrap_or(colors.surface.background))
+            .text_color(theme_fg.unwrap_or(colors.overlay.foreground))
             // v3's `shadow-overlay` carries dark mode's inset hairline; the
             // card has no permanent border.
-            .when_some(cx.layout().overlay_hairline, |c, hairline| {
-                c.border(cx.layout().border_width).border_color(hairline)
+            .map(|c| {
+                if let Some(border_color) = theme_border_color {
+                    c.border(cx.layout().border_width).border_color(border_color)
+                } else {
+                    c.when_some(cx.layout().overlay_hairline, |c, hairline| {
+                        c.border(cx.layout().border_width).border_color(hairline)
+                    })
+                }
             })
             .when(!cx.layout().overlay_shadow.is_empty(), |c| {
                 c.shadow(cx.layout().overlay_shadow.clone())
@@ -2078,6 +2180,47 @@ mod tests {
                 rendered.spinner_colors
             );
         }
+    }
+
+    #[gpui::test]
+    fn closing_toasts_cleans_up_stored_recipes_after_immediate_and_animated_exits(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        let store = cx.update(|cx| {
+            herogpui_theme::ThemeProvider::init(cx);
+            herogpui_theme::set_reduce_motion(true, cx);
+            ToastStore::create(cx)
+        });
+        let immediate_id = cx.update(|cx| {
+            Toast::new("Immediate")
+                .recipe("accent-toast")
+                .push_to(&store, None, cx)
+        });
+        assert!(store.read_with(cx, |s, _| s.recipes.contains_key(&immediate_id)));
+        cx.update(|cx| ToastStore::close(&store, immediate_id, cx));
+        assert!(
+            !store.read_with(cx, |s, _| s.recipes.contains_key(&immediate_id)),
+            "immediate close with exit = None must remove stored per-toast recipes right away"
+        );
+
+        cx.update(|cx| herogpui_theme::set_reduce_motion(false, cx));
+        let animated_id = cx.update(|cx| {
+            Toast::new("Animated")
+                .recipe("accent-toast")
+                .push_to(&store, None, cx)
+        });
+        cx.update(|cx| ToastStore::close(&store, animated_id, cx));
+        assert!(
+            store.read_with(cx, |s, _| s.recipes.contains_key(&animated_id)),
+            "animated close must retain stored recipes while the toast is still exiting"
+        );
+        cx.executor()
+            .advance_clock(DEFAULT_TOAST_EXIT_DURATION + Duration::from_millis(50));
+        cx.run_until_parked();
+        assert!(
+            !store.read_with(cx, |s, _| s.recipes.contains_key(&animated_id)),
+            "completing the exit timer must remove stored per-toast recipes"
+        );
     }
 }
 

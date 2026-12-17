@@ -944,7 +944,7 @@ impl RenderOnce for DateRangePicker {
                     is_focus_visible: is_focus_within && crate::util::focus_visible(cx),
                     is_open: open,
                 }));
-            return crate::util::apply_sx(content_root, &self.sx).into_any_element();
+            return crate::util::apply_sx(content_root, self.sx.as_deref()).into_any_element();
         }
         let (overlay_phase, dismissal_token) = crate::util::overlay_scope(
             window,
@@ -1189,7 +1189,8 @@ impl RenderOnce for DateRangePicker {
             .w_full()
             .h(crate::util::FIELD_HEIGHT)
             .px(px(12.))
-            .text_size(crate::util::FIELD_TEXT);
+            .text_size(crate::util::FIELD_TEXT)
+            .line_height(px(20.));
 
         // The range wrapper clips nothing, so its focused ring -- and the
         // focused-invalid danger ring, the same geometry in `danger` -- paints
@@ -1284,9 +1285,11 @@ impl RenderOnce for DateRangePicker {
                     )),
                 )
                 .a11y_expanded(open)
-                .a11y_state(a11y::ControlState::disabled(
-                    self.is_disabled || self.is_read_only,
-                ))
+                .a11y_state(a11y::ControlState {
+                    disabled: self.is_disabled || self.is_read_only,
+                    popup: Some(gpui::accesskit::HasPopup::Dialog),
+                    ..a11y::ControlState::default()
+                })
             })
         });
         let separator_color = colors.field.placeholder;
@@ -1581,7 +1584,7 @@ impl RenderOnce for DateRangePicker {
             root = root.opacity(cx.layout().disabled_opacity);
         }
 
-        crate::util::apply_sx(root.track_focus(&blur_scope), &self.sx).into_any_element()
+        crate::util::apply_sx(root.track_focus(&blur_scope), self.sx.as_deref()).into_any_element()
     }
 }
 

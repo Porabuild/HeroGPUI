@@ -60,7 +60,6 @@
 //! element's click listeners on key **up**.
 
 use crate::harness;
-use crate::source_scan;
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -71,13 +70,27 @@ use herogpui_components::Pagination;
 
 use harness::{click, events, open_host, press};
 
-/// GPUI's debug tree omits current-page flags. The foundation test checks
-/// AccessKit serialization and this checks which item supplies the flag.
-#[test]
-fn active_page_publishes_accesskit_current_page_state() {
-    let source = source_scan::component_src("pagination.rs");
-    assert!(source.contains("current: active.then_some(a11y::AriaCurrent::Page)"));
-    assert!(source.contains("ControlState::disabled(link_disabled)"));
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
+#[gpui::test]
+fn active_page_publishes_accesskit_current_page_state(cx: &mut TestAppContext) {
+    use gpui::accesskit::AriaCurrent;
+    use herogpui_components::a11y::{observer, Role};
+
+    let vcx = open_host(cx, || {
+        Pagination::new("a11y-pg-current", 2, 4)
+            .disabled_keys([4usize])
+            .into_any_element()
+    });
+    let nodes = vcx.update(observer::snapshot_window);
+    let p1 = harness::find_semantic(&nodes, Role::Button, "1");
+    let p2 = harness::find_semantic(&nodes, Role::Button, "2");
+    let p4 = harness::find_semantic(&nodes, Role::Button, "4");
+    assert_eq!(p1.node.aria_current(), None);
+    assert!(!p1.node.is_disabled());
+    assert_eq!(p2.node.aria_current(), Some(AriaCurrent::Page));
+    assert!(!p2.node.is_disabled());
+    assert_eq!(p4.node.aria_current(), None);
+    assert!(p4.node.is_disabled());
 }
 
 #[gpui::test]

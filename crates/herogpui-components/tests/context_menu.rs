@@ -10,8 +10,9 @@ use gpui::{
 };
 use harness::{events, open_host, press, still, Events};
 use herogpui_components::{
-    Breadcrumbs, Button, ColorArea, ContextMenu, Crumb, ListBox, ListBoxItem, MenuBar, MenuBarMenu,
-    MenuItem, PickerColor, Table, TreeItem, TreeView,
+    extend, Breadcrumbs, Button, Calendar, CalendarState, ColorArea, ContextMenu, Crumb, Date,
+    DateRangeState, ListBox, ListBoxItem, MenuBar, MenuBarMenu, MenuItem, PickerColor,
+    RangeCalendar, Table, TreeItem, TreeView,
 };
 
 const PANEL: &str = "context-menu";
@@ -610,4 +611,123 @@ fn item_start_content_leads_the_row_and_sees_its_state(cx: &mut TestAppContext) 
         "the closure receives the row's focus: {:?}",
         seen.borrow()
     );
+}
+
+#[gpui::test]
+fn shift_f10_uses_the_active_calendar_day_cell(cx: &mut TestAppContext) {
+    still();
+    let state = cx.new(|cx| CalendarState::with_selected(cx, Date::new(2025, 12, 8)));
+    let cal_id = state.entity_id().as_u64();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .p(px(40.))
+            .child(ContextMenu::new(
+                "calendar-context-menu",
+                gpui::div()
+                    .w(px(400.))
+                    .h(px(340.))
+                    .p(px(40.))
+                    .child(Calendar::new(state.clone())),
+                vec![MenuItem::new("copy", "Copy")],
+            ))
+            .into_any_element()
+    });
+    frame(cx);
+    press(cx, "tab");
+    press(cx, "right");
+    frame(cx);
+    press(cx, "shift-f10");
+    frame(cx);
+    let cell_key: &'static str = Box::leak(format!("cal-{cal_id}-2025-12-d9").into_boxed_str());
+    let cell = cx.debug_bounds(cell_key).expect("active calendar day cell");
+    let menu = panel(cx).expect("keyboard menu opened");
+    assert_eq!(menu.left(), cell.left());
+    assert_eq!(menu.top(), cell.bottom());
+}
+
+#[gpui::test]
+fn shift_f10_uses_the_active_range_calendar_day_cell(cx: &mut TestAppContext) {
+    still();
+    let state = cx.new(|cx| DateRangeState::with_range(cx, Some(Date::new(2025, 12, 8)), None));
+    let cal_id = state.entity_id().as_u64();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .p(px(40.))
+            .child(ContextMenu::new(
+                "range-calendar-context-menu",
+                gpui::div()
+                    .w(px(400.))
+                    .h(px(340.))
+                    .p(px(40.))
+                    .child(RangeCalendar::new(state.clone())),
+                vec![MenuItem::new("copy", "Copy")],
+            ))
+            .into_any_element()
+    });
+    frame(cx);
+    press(cx, "tab");
+    press(cx, "right");
+    frame(cx);
+    press(cx, "shift-f10");
+    frame(cx);
+    let track_key: &'static str =
+        Box::leak(format!("range-cal-{cal_id}-2025-12-day-9-track").into_boxed_str());
+    let track = cx
+        .debug_bounds(track_key)
+        .expect("active range calendar day track");
+    let menu = panel(cx).expect("keyboard menu opened");
+    assert_eq!(menu.left(), track.left());
+    assert_eq!(menu.top(), track.bottom());
+}
+
+#[gpui::test]
+fn extend_record_focus_bounds_anchors_shift_f10_for_custom_widgets(cx: &mut TestAppContext) {
+    #[derive(gpui::IntoElement)]
+    struct CompositeGrid {
+        focus: gpui::FocusHandle,
+    }
+
+    impl RenderOnce for CompositeGrid {
+        fn render(self, window: &mut gpui::Window, cx: &mut gpui::App) -> impl IntoElement {
+            let active = gpui::div()
+                .w(px(80.))
+                .h(px(28.))
+                .debug_selector(|| "custom-active-item".into());
+            let active = extend::record_focus_bounds(active, &self.focus, window, cx);
+            gpui::div()
+                .id("custom-composite-grid")
+                .track_focus(&self.focus)
+                .w(px(280.))
+                .h(px(160.))
+                .p(px(32.))
+                .child(gpui::div().h(px(40.)))
+                .child(gpui::div().pl(px(56.)).child(active))
+        }
+    }
+
+    still();
+    let focus = cx.update(|cx| cx.focus_handle().tab_stop(true));
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .p(px(40.))
+            .child(ContextMenu::new(
+                "custom-context-menu",
+                gpui::div().w(px(360.)).h(px(240.)).child(CompositeGrid {
+                    focus: focus.clone(),
+                }),
+                vec![MenuItem::new("inspect", "Inspect")],
+            ))
+            .into_any_element()
+    });
+    frame(cx);
+    press(cx, "tab");
+    frame(cx);
+    press(cx, "shift-f10");
+    frame(cx);
+    let item = cx
+        .debug_bounds("custom-active-item")
+        .expect("custom active item bounds");
+    let menu = panel(cx).expect("keyboard menu opened");
+    assert_eq!(menu.left(), item.left());
+    assert_eq!(menu.top(), item.bottom());
 }

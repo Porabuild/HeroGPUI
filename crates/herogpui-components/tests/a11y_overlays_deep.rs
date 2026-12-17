@@ -549,3 +549,107 @@ fn sheet_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
     });
     assert_dialog_focus(cx, "Dialog");
 }
+
+#[gpui::test]
+fn modal_drawer_sheet_and_alert_dialog_honour_dialog_role_overrides(cx: &mut TestAppContext) {
+    harness::still();
+    for (kind, expected_role) in [
+        ("modal", "AlertDialog"),
+        ("drawer", "AlertDialog"),
+        ("sheet", "AlertDialog"),
+        ("alert", "Dialog"),
+    ] {
+        let host = open_host(cx, move || match kind {
+            "modal" => herogpui_components::Modal::new()
+                .id("role-modal")
+                .title("Settings")
+                .role(herogpui_core::DialogRole::AlertDialog)
+                .is_open(true)
+                .into_any_element(),
+            "drawer" => herogpui_components::Drawer::new()
+                .id("role-drawer")
+                .title("Settings")
+                .role(herogpui_core::DialogRole::AlertDialog)
+                .is_open(true)
+                .into_any_element(),
+            "sheet" => herogpui_components::Sheet::new("role-sheet")
+                .title("Settings")
+                .role(herogpui_core::DialogRole::AlertDialog)
+                .is_open(true)
+                .into_any_element(),
+            _ => herogpui_components::AlertDialog::new("Settings")
+                .id("role-alert")
+                .description("Ignored when plain Dialog")
+                .role(herogpui_core::DialogRole::Dialog)
+                .is_open(true)
+                .into_any_element(),
+        });
+        assert_dialog_focus(host, expected_role);
+    }
+}
+
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
+#[gpui::test]
+fn sheet_menu_and_menubar_triggers_report_expected_has_popup(cx: &mut TestAppContext) {
+    use gpui::accesskit::HasPopup;
+    use herogpui_components::a11y::{observer, Role};
+    use herogpui_components::{Menu, MenuBar, MenuBarMenu, Sheet};
+
+    harness::still();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .gap(px(8.))
+            .child(
+                Sheet::new("popup-sheet")
+                    .trigger(Button::new("sheet-btn").label("Open sheet"))
+                    .title("Details"),
+            )
+            .child(MenuBar::new(
+                "popup-menubar",
+                vec![MenuBarMenu::new(
+                    "file",
+                    "File",
+                    vec![MenuItem::new("new", "New")],
+                )],
+            ))
+            .child(Menu::new(
+                "popup-menu",
+                vec![MenuItem::new("share", "Share").submenu(vec![MenuItem::new("mail", "Mail")])],
+            ))
+            .child(
+                herogpui_components::AlertDialog::new("Confirm delete")
+                    .id("popup-alert-dialog-desc")
+                    .description("Permanent")
+                    .role(herogpui_core::DialogRole::Dialog)
+                    .is_open(true),
+            )
+            .into_any_element()
+    });
+    let nodes = cx.update(observer::snapshot_window);
+    assert_eq!(
+        harness::find_semantic(&nodes, Role::Button, "Open sheet")
+            .node
+            .has_popup(),
+        Some(HasPopup::Dialog)
+    );
+    assert_eq!(
+        harness::find_semantic(&nodes, Role::MenuItem, "File")
+            .node
+            .has_popup(),
+        Some(HasPopup::Menu)
+    );
+    assert_eq!(
+        harness::find_semantic(&nodes, Role::MenuItem, "Share")
+            .node
+            .has_popup(),
+        Some(HasPopup::Menu)
+    );
+    let alert_as_dialog = harness::find_semantic(&nodes, Role::Dialog, "Confirm delete");
+    assert_eq!(
+        alert_as_dialog.node.description(),
+        None,
+        "AlertDialog with role=Dialog must omit aria-describedby description like useDialog"
+    );
+}

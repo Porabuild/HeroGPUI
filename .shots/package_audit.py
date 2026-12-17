@@ -48,6 +48,7 @@ def inherited(package, key):
 
 
 SKILL = ROOT / "skills/herogpui/SKILL.md"
+LLMS = ROOT / "llms.txt"
 
 
 def skill_version_errors(skill_text, package_version):
@@ -65,6 +66,16 @@ def skill_version_errors(skill_text, package_version):
             f"[workspace.package] version {package_version!r}"
         ], found.group(1)
     return [], found.group(1)
+
+
+def llms_install_errors(llms_text, package_version):
+    """`llms.txt`'s install snippet must name the current minor version."""
+    major, minor = package_version.split(".")[:2]
+    expected = f'herogpui = "{major}.{minor}"'
+    pattern = re.compile(rf'^herogpui\s*=\s*"{re.escape(major)}\.{re.escape(minor)}(?:\.\d+)?"$', re.M)
+    if not pattern.search(llms_text):
+        return [f"llms.txt does not document `{expected}`"]
+    return []
 
 
 def self_test():
@@ -91,11 +102,19 @@ def self_test():
         "notice CRLF without license": (b"head\r\nother\r\n", lic, False),
         "empty license never matches": (b"head\n", b"\r\n", False),
     }
+    llms_cases = {
+        "llms matching minor": ('```toml\nherogpui = "1.2"\n```\n', "1.2.3", False),
+        "llms stale minor": ('```toml\nherogpui = "1.1.0"\n```\n', "1.2.3", True),
+    }
     failures += [
         name for name, (notice, text, expected) in notice_cases.items()
         if contains_license(notice, text) != expected
     ]
-    cases = {**cases, **notice_cases}
+    failures += [
+        name for name, (text, version, should_fail) in llms_cases.items()
+        if bool(llms_install_errors(text, version)) != should_fail
+    ]
+    cases = {**cases, **notice_cases, **llms_cases}
     for name in failures:
         print(f"! self-test: {name} misjudged")
     print("self-test FAIL" if failures else f"self-test PASS: {len(cases)} cases")
@@ -333,7 +352,10 @@ def main():
                 f"herogpui: {name} must be optional so --no-default-features compiles"
             )
     for feature, forwarded in (
-        ("test-support", ("gpui/test-support", "gpui_platform/test-support")),
+        (
+            "test-support",
+            ("gpui/test-support", "gpui_platform/test-support", "herogpui-components?/test-support"),
+        ),
         ("profiler", ("gpui/profiler",)),
         ("serde", ("theme", "herogpui-theme/serde")),
     ):
@@ -389,6 +411,7 @@ def main():
         SKILL.read_text(encoding="utf-8"), shared["version"]
     )
     errors.extend(skill_errors)
+    errors.extend(llms_install_errors(LLMS.read_text(encoding="utf-8"), shared["version"]))
 
     print(f"source packages      : {len(PACKAGES)}")
     print(f"skill version        : {skill_version} (workspace {shared['version']})")

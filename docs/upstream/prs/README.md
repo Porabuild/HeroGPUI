@@ -2,37 +2,41 @@
 
 Ready-to-submit patches for `zed-industries/zed`:
 - `01`–`05` carry the deviations HeroGPUI retired when it moved to vanilla
-  registry GPUI (`docs/upstream/retired-patches/`, written against `gpui-pre`
-  0.3.3), split into one change per PR and re-based onto `zed@d89e9c2`.
-- `06`–`08` capture Windows backend (`gpui_windows`) fixes carried in Poratake's
-  `gpui-pre-windows` fork, re-based cleanly onto `gpui-pre-windows` `0.3.11`
-  (`zed@f816e1f`, the revision HeroGPUI currently pins).
+  registry GPUI (`docs/upstream/retired-patches/`, originally extracted
+  against early `0.3.x` snapshots), split into one change per PR and
+  re-based onto `zed@d89e9c2`.
+- `06`–`08` capture Windows backend (`gpui_platform_windows` /
+  `gpui_renderer_d3d11`, formerly `gpui_windows`) fixes, re-based onto
+  `zed@f816e1f`.
 
-**Base revisions:**
-- Patches `01`–`05`: `zed@d89e9c2124b2786a390c7a451c7488601b4da2e1` (`gpui-pre`
-  0.3.5), also re-checked against `zed@f816e1f` (`gpui-pre` 0.3.11).
-- Patches `06`–`08`: `gpui-pre-windows` `0.3.11` (`zed@f816e1f`).
+**Current pinned dependency:** HeroGPUI currently pins the official published
+registry crates `gpui = "=0.3.0"` and `gpui_platform = "=0.3.0"`
+(`zed@d68056d`, after Zed's crate split: `gpui_wgpu` -> `gpui_renderer_wgpu`,
+`gpui_apple` -> `gpui_platform_apple`, `gpui_web` -> `gpui_platform_web`,
+`gpui_windows` -> `gpui_platform_windows` + `gpui_renderer_d3d11`).
+All eight patches remain unfixed in `gpui 0.3.0` (`zed@d68056d`) and need
+re-basing onto current Zed `main` before opening upstream PRs.
 
-The sources in those snapshots are byte-identical to the republished crates
-except for the republisher's `gpui/src/action.rs` and `gpui_apple/build.rs`
-(crate-relative paths and `vendor/gpui`).
+**Patch base revisions:**
+- Patches `01`–`05`: `zed@d89e9c2124b2786a390c7a451c7488601b4da2e1`.
+- Patches `06`–`08`: `zed@f816e1f`.
 
-Every patch is a plain `git diff` with Zed monorepo paths
+Every patch is a plain `git diff` with pre-split Zed monorepo paths
 (`a/crates/gpui_web/src/events.rs`, ...). None carries an author or commit
 message: the submitter commits it under the identity that signs the Zed CLA.
 
 ## The patches
 
-| # | Patch | Crates | Size | Still needed at d89e9c2 / f816e1f (0.3.11) |
+| # | Patch | Current Zed crates (0.3.0) | Patch size | Still needed at `gpui = "=0.3.0"` (`zed@d68056d`) |
 |---|---|---|---|---|
-| 01 | [`01-gpui-aria-current`](01-gpui-aria-current.md) | gpui | 1 file, +23 | Yes: no `aria_current` setter, no node propagation |
-| 02 | [`02-gpui-spread-shadow-corner-radii`](02-gpui-spread-shadow-corner-radii.md) | gpui | 1 file, +59/-1 | Yes: `paint_drop_shadows` reuses the element radius |
-| 03 | [`03-gpui-rounded-content-masks`](03-gpui-rounded-content-masks.md) | gpui, gpui_wgpu, gpui_apple, gpui_windows, editor, ui, terminal_view | 26 files, +1142/-188 | Yes: `ContentMask` is rectangular only |
-| 04 | [`04-gpui-web-shift-wheel-horizontal-scroll`](04-gpui-web-shift-wheel-horizontal-scroll.md) | gpui_web | 1 file, +11/-5 | Yes: `register_wheel` forwards the raw axes |
-| 05 | [`05-gpui-web-ime-mirror-resync-after-paste`](05-gpui-web-ime-mirror-resync-after-paste.md) | gpui_web | 1 file, +9 | Yes: neither paste path schedules a mirror sync |
-| 06 | [`06-gpui-windows-atlas-texel-clamping`](06-gpui-windows-atlas-texel-clamping.md) | gpui_windows | 1 file, +8/-1 | Yes at `f816e1f`: `polychrome_sprite_fragment` samples `input.tile_position` unclamped |
-| 07 | [`07-gpui-windows-mouse-leave-exit`](07-gpui-windows-mouse-leave-exit.md) | gpui_windows | 1 file, +78/-2 | Yes at `f816e1f`: `handle_mouse_leave_msg` omits `MouseMove` / `MouseExited` |
-| 08 | [`08-gpui-windows-dib-clipboard`](08-gpui-windows-dib-clipboard.md) | gpui_windows | 1 file, +234/-5 | Yes at `f816e1f`: `write_image` omits `CF_DIB`; `convert_dib_to_bmp` lacks bounds/mask checks |
+| 01 | [`01-gpui-aria-current`](01-gpui-aria-current.md) | `gpui` | 1 file, +23 | Yes: no `aria_current` setter or `write_a11y_info` propagation |
+| 02 | [`02-gpui-spread-shadow-corner-radii`](02-gpui-spread-shadow-corner-radii.md) | `gpui` | 1 file, +59/-1 | Yes: `paint_drop_shadows` reuses `corner_radii` unchanged |
+| 03 | [`03-gpui-rounded-content-masks`](03-gpui-rounded-content-masks.md) | `gpui`, `gpui_renderer_wgpu`, `gpui_platform_apple`, `gpui_renderer_d3d11`, `editor`, `ui`, `terminal_view` | 26 files, +1142/-188 | Yes: `ContentMask` is rectangular (`{ bounds }`) only |
+| 04 | [`04-gpui-web-shift-wheel-horizontal-scroll`](04-gpui-web-shift-wheel-horizontal-scroll.md) | `gpui_platform_web` | 1 file, +11/-5 | Yes: `register_wheel` (`events.rs:651`) forwards raw axes |
+| 05 | [`05-gpui-web-ime-mirror-resync-after-paste`](05-gpui-web-ime-mirror-resync-after-paste.md) | `gpui_platform_web` | 1 file, +9 | Yes: neither `register_paste` path (`events.rs:1065-1138`) schedules an IME-mirror sync |
+| 06 | [`06-gpui-windows-atlas-texel-clamping`](06-gpui-windows-atlas-texel-clamping.md) | `gpui_renderer_d3d11` | 1 file, +8/-1 | Yes: `polychrome_sprite_fragment` (`shaders.hlsl:1407-1408`) samples `input.tile_position` unclamped |
+| 07 | [`07-gpui-windows-mouse-leave-exit`](07-gpui-windows-mouse-leave-exit.md) | `gpui_platform_windows` | 1 file, +78/-2 | Yes: `handle_mouse_leave_msg` (`events.rs:399-413`) omits `MouseMove` / `MouseExited` |
+| 08 | [`08-gpui-windows-dib-clipboard`](08-gpui-windows-dib-clipboard.md) | `gpui_platform_windows` | 1 file, +234/-5 | Yes: `write_image` (`clipboard.rs:201-221`) omits `CF_DIB`; `convert_dib_to_bmp` (`:280-310`) lacks bounds/mask checks |
 
 Patches `01`–`05` are independent of each other: each applies alone to
 `d89e9c2`, and all five also apply cumulatively in numeric order (01 and 03
@@ -65,9 +69,7 @@ keyboard-opened `ContextMenu` at the focused element, for the components agent.
   (`edition = "2024"`, `style_edition = "2024"`), and `rustfmt --check` passes
   on every touched file. One import the old reorder hunk had re-added
   (`use futures::FutureExt;`) was removed, because 0.3.5 no longer uses it.
-- **Nothing was obsoleted by 0.3.5 — or by 0.3.10 or 0.3.11.** All five changes
-  in `01`–`05` remain missing at `d89e9c2` and `f816e1f` (0.3.11), and all
-  three Windows fixes in `06`–`08` remain missing at `f816e1f` (0.3.11).
+- **Nothing was obsoleted by `0.3.5`, `0.3.11`, or official `gpui = "=0.3.0"` (`zed@d68056d`).** All eight changes in `01`–`08` remain missing in `gpui 0.3.0` (`zed@d68056d`).
 
 ### Added while re-basing
 
@@ -212,6 +214,6 @@ missing.
    `Release Notes:` block. Zed's PR template requires that block, and `- N/A`
    is the accepted value for changes users do not see.
 
-When a PR merges and reaches a `gpui-pre` release that HeroGPUI adopts, delete
-the matching workaround (each `.md` names it), and remove the corresponding
+When a PR merges and reaches a published `gpui` release that HeroGPUI adopts,
+delete the matching workaround (each `.md` names it), and remove the corresponding
 part of `docs/upstream/retired-patches/`.

@@ -1771,7 +1771,7 @@ impl RenderOnce for DateField {
             group = group.opacity(cx.layout().disabled_opacity);
         }
         if self.embedded {
-            let group = crate::util::apply_sx(group, &self.sx);
+            let group = crate::util::apply_sx(group, self.sx.as_deref());
             return match carrier_ring {
                 Some(ring) => {
                     crate::util::field_ring_carrier(group, ring, radius, cx).into_any_element()
@@ -1813,7 +1813,7 @@ impl RenderOnce for DateField {
                 }
             }
         }
-        crate::util::apply_sx(el, &self.sx).into_any_element()
+        crate::util::apply_sx(el, self.sx.as_deref()).into_any_element()
     }
 }
 

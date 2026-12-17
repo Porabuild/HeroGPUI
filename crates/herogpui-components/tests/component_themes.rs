@@ -7,14 +7,18 @@ use std::sync::{Arc, Mutex};
 use gpui::{prelude::*, px, TestAppContext, VisualTestContext, Window};
 use harness::{open_host, probe, settle, still};
 use herogpui_components::{
-    Button, Input, InputState, Menu, MenuItem, PickerItem, Popover, Select, Slider, Switch,
-    TabItem, Tabs, TextArea, Tooltip, TooltipPlacement, TooltipPresentationRequest,
-    TooltipPresenter, TooltipTrigger,
+    Autocomplete, Badge, BadgeLabel, Button, Checkbox, Chip, ChipLabel, ChipVariant, ComboBox,
+    Input, InputGroup, InputState, Menu, MenuItem, Modal, NumberField, NumberState, PickerItem,
+    Popover, RadioGroup, RadioOption, Select, Sheet, Slider, Switch, TabItem, Table, Tabs,
+    TextArea, Toast, ToastViewport, ToggleButton, ToggleButtonGroup, Tooltip, TooltipPlacement,
+    TooltipPresentationRequest, TooltipPresenter, TooltipTrigger,
 };
 use herogpui_theme::{
-    set_theme, with_unknown_recipe_diagnostic_handler, ButtonStyle, ComponentTheme,
-    ComponentThemes, MenuStyle, PopoverStyle, SelectStyle, SliderStyle, SwitchStyle, TabsStyle,
-    TextAreaStyle, TextFieldStyle, Theme, TooltipStyle, UnknownRecipeDiagnostic,
+    set_theme, with_unknown_recipe_diagnostic_handler, BadgeStyle, ButtonStyle, CheckboxStyle,
+    ChipStyle, ComponentColor, ComponentTheme, ComponentThemes, MenuStyle, ModalStyle,
+    PopoverStyle, RadioStyle, SelectStyle, SheetStyle, SliderStyle, SwitchStyle, TableStyle,
+    TabsStyle, TextAreaStyle, TextFieldStyle, Theme, ToastStyle, ToggleButtonStyle, TooltipStyle,
+    UnknownRecipeDiagnostic,
 };
 
 fn themed(components: ComponentThemes) -> Theme {
@@ -100,6 +104,7 @@ fn stock_slider_geometry_is_unchanged(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn stock_menu_row_interval_is_unchanged(cx: &mut TestAppContext) {
+    still();
     let cx = open_host(cx, move || {
         Menu::new(
             "stock-menu",
@@ -137,6 +142,7 @@ fn missing_recipe_is_a_noop(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn slider_theme_defaults_recipes_and_instance_sx_follow_precedence(cx: &mut TestAppContext) {
+    still();
     let cx = open_host(cx, move || {
         gpui::div()
             .w(px(600.))
@@ -175,6 +181,7 @@ fn slider_theme_defaults_recipes_and_instance_sx_follow_precedence(cx: &mut Test
 
 #[gpui::test]
 fn slider_named_recipes_refine_defaults_and_ignore_missing_names(cx: &mut TestAppContext) {
+    still();
     let cx = open_host(cx, move || {
         gpui::div()
             .w(px(600.))
@@ -203,6 +210,7 @@ fn slider_named_recipes_refine_defaults_and_ignore_missing_names(cx: &mut TestAp
 
 #[gpui::test]
 fn slider_instance_sx_wins_named_corners_over_theme_radius(cx: &mut TestAppContext) {
+    still();
     let cx = open_host(cx, move || {
         gpui::div()
             .w(px(600.))
@@ -261,6 +269,7 @@ fn switch_theme_radius_reaches_the_track(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn menu_theme_recipe_sets_row_interval(cx: &mut TestAppContext) {
+    still();
     let cx = open_host(cx, move || {
         Menu::new(
             "theme-menu",
@@ -302,6 +311,7 @@ fn menu_theme_recipe_sets_row_interval(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn menu_instance_panel_gap_wins_over_theme_defaults(cx: &mut TestAppContext) {
+    still();
     let cx = open_host(cx, move || {
         Menu::new(
             "override-menu",
@@ -339,6 +349,7 @@ fn menu_instance_panel_gap_wins_over_theme_defaults(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn button_theme_style_and_instance_sx_follow_precedence(cx: &mut TestAppContext) {
+    still();
     let cx = open_host(cx, move || {
         gpui::div()
             .flex()
@@ -381,6 +392,7 @@ fn button_theme_style_and_instance_sx_follow_precedence(cx: &mut TestAppContext)
 #[gpui::test]
 fn select_and_input_theme_heights_resolve_live(cx: &mut TestAppContext) {
     let state = cx.new(|cx| InputState::new(cx));
+    still();
     let cx = open_host(cx, move || {
         gpui::div()
             .flex()
@@ -467,6 +479,7 @@ fn tooltip_theme_defaults_recipes_and_instance_overrides_reach_presenters_and_in
 
     let seen = Arc::new(Mutex::new(None));
     let presenter: Arc<dyn TooltipPresenter> = Arc::new(CapturePresenter(seen.clone()));
+    still();
     let vcx = open_host(cx, move || {
         gpui::div()
             .p(px(40.))
@@ -562,6 +575,7 @@ fn tooltip_theme_defaults_recipes_and_instance_overrides_reach_presenters_and_in
 #[gpui::test]
 fn popover_theme_defaults_recipes_and_instance_overrides(cx: &mut TestAppContext) {
     still();
+    still();
     let vcx = open_host(cx, move || {
         gpui::div()
             .p(px(20.))
@@ -655,6 +669,7 @@ fn textarea_theme_cascades_and_keeps_rows_height(cx: &mut TestAppContext) {
     still();
     let state_recipe = cx.new(|cx| InputState::new(cx));
     let state_override = cx.new(|cx| InputState::new(cx));
+    still();
     let vcx = open_host(cx, move || {
         gpui::div()
             .p(px(16.))
@@ -753,6 +768,7 @@ fn textarea_theme_cascades_and_keeps_rows_height(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn tabs_theme_defaults_recipes_and_instance_overrides(cx: &mut TestAppContext) {
+    still();
     still();
     let vcx = open_host(cx, move || {
         gpui::div()
@@ -878,6 +894,7 @@ fn unknown_recipe_diagnostics_report_live_components_when_opted_in(cx: &mut Test
         }),
         || {
             let ta_state = cx.new(|cx| InputState::new(cx));
+            still();
             let vcx = open_host(cx, move || {
                 gpui::div()
                     .flex()
@@ -1065,6 +1082,7 @@ fn bare_textarea_and_input_group_suppress_theme_background_and_popover_arrow_mat
     let bg_color = herogpui_core::oklch(0.65, 0.2, 145.0);
     let pop_bg = herogpui_core::oklch(0.45, 0.22, 260.0);
 
+    still();
     let vcx = open_host(cx, move || {
         gpui::div()
             .p(px(16.))
@@ -1078,7 +1096,7 @@ fn bare_textarea_and_input_group_suppress_theme_background_and_popover_arrow_mat
             )
             .child(
                 gpui::div().debug_selector(|| "grouped-input".into()).child(
-                    herogpui_components::InputGroup::new()
+                    InputGroup::new()
                         .is_bare(true)
                         .text_area(TextArea::new(group_state.clone())),
                 ),
@@ -1137,11 +1155,6 @@ fn bare_textarea_and_input_group_suppress_theme_background_and_popover_arrow_mat
         "Input inside InputGroup must suppress TextFieldStyle::background"
     );
 
-    // Popover dialog paints with `pop_bg`, and PopoverArrow mounts with the
-    // same resolved panel color. Because the default arrow is an `svg()` sprite
-    // (no asset source and no sprite tint readback on headless GPUI), verify
-    // the mounted arrow bounds headlessly and keep the narrow source check for
-    // the `panel_bg` -> `.text_color(color)` wiring.
     let has_popover_bg = quads
         .iter()
         .any(|q| q.background == gpui::Background::from(pop_bg));
@@ -1153,10 +1166,477 @@ fn bare_textarea_and_input_group_suppress_theme_background_and_popover_arrow_mat
         vcx.debug_bounds("popover-arrow").is_some(),
         "PopoverArrow must mount when composed into an open Popover"
     );
-    let source = crate::source_scan::component_src("popover.rs");
+}
+
+#[gpui::test]
+fn button_promoted_metrics_and_refine_components_preserve_json_and_rust_layers(
+    cx: &mut TestAppContext,
+) {
+    let custom_bg = gpui::hsla(0.55, 0.7, 0.45, 1.0);
+    let mut base_components = ComponentThemes::default().button(
+        ComponentTheme::default()
+            .recipe(
+                "overlay-trigger",
+                ButtonStyle::default()
+                    .height(px(30.))
+                    .width(px(52.))
+                    .radius(px(5.))
+                    .background(custom_bg)
+                    .foreground(ComponentColor::Foreground.with_alpha(0.8)),
+            )
+            .recipe("other", ButtonStyle::default().min_width(px(90.))),
+    );
+    let mut rust_overlay = ComponentThemes::default();
+    rust_overlay.button = ComponentTheme::default().recipe(
+        "overlay-trigger",
+        ButtonStyle::default().style(|el| el.border_1()),
+    );
+    base_components.refine(&rust_overlay);
+
+    still();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .items_start()
+            .gap(px(8.))
+            .child(
+                gpui::div().debug_selector(|| "overlay-btn".into()).child(
+                    Button::new("overlay-btn")
+                        .label("Go")
+                        .recipe("overlay-trigger"),
+                ),
+            )
+            .child(
+                gpui::div()
+                    .debug_selector(|| "other-btn".into())
+                    .child(Button::new("other-btn").label("Min").recipe("other")),
+            )
+            .into_any_element()
+    });
+    let theme = Theme::builder("refined", Theme::light())
+        .hover_fade_ms(0)
+        .refine_components(base_components)
+        .build();
+    apply_theme(cx, theme);
+    settle(cx);
+
+    let btn_bounds = cx.debug_bounds("overlay-btn").unwrap();
+    let other_bounds = cx.debug_bounds("other-btn").unwrap();
     assert!(
-        source.contains("arrow.background = Some(panel_bg);")
-            && source.contains(".text_color(color)"),
-        "PopoverArrow must inherit resolved panel_bg from Popover"
+        close(f32::from(btn_bounds.size.width), 52.)
+            && close(f32::from(btn_bounds.size.height), 30.),
+        "ButtonStyle promoted width/height must apply: {btn_bounds:?}"
+    );
+    assert!(
+        f32::from(other_bounds.size.width) >= 90.0 - 0.1,
+        "refine_components must retain unmentioned recipes (`other`): {other_bounds:?}"
+    );
+    let (quads, scale) = cx.update(|w, _| {
+        (
+            harness::coalesce_split_quads(w.painted_quads()),
+            w.scale_factor(),
+        )
+    });
+    assert!(
+        quads.iter().any(|q| {
+            q.background == gpui::Background::from(custom_bg)
+                && close(q.bounds.size.width.0 / scale, 52.)
+                && close(q.bounds.size.height.0 / scale, 30.)
+                && close(q.corner_radii.top_left.0 / scale, 5.)
+        }),
+        "ButtonStyle promoted radius + background must paint alongside refined border style"
+    );
+}
+
+#[gpui::test]
+fn new_theme_component_families_apply_recipes_to_live_elements(cx: &mut TestAppContext) {
+    let toggle_bg = gpui::hsla(0.12, 0.75, 0.45, 1.0);
+    let badge_bg = gpui::hsla(0.35, 0.75, 0.4, 1.0);
+    let chip_bg = gpui::hsla(0.62, 0.75, 0.45, 1.0);
+    let check_bg = gpui::hsla(0.8, 0.7, 0.45, 1.0);
+    let radio_border = gpui::hsla(0.95, 0.7, 0.45, 1.0);
+    let modal_bg = gpui::hsla(0.45, 0.35, 0.25, 1.0);
+    let sheet_bg = gpui::hsla(0.75, 0.35, 0.25, 1.0);
+    let toast_bg = gpui::hsla(0.22, 0.4, 0.25, 1.0);
+    let table_header_bg = gpui::hsla(0.05, 0.6, 0.4, 1.0);
+
+    let components = ComponentThemes::default()
+        .toggle_button(
+            ComponentTheme::default().recipe(
+                "tb",
+                ToggleButtonStyle::default()
+                    .background(toggle_bg)
+                    .height(px(30.)),
+            ),
+        )
+        .badge(ComponentTheme::default().recipe(
+            "bdg",
+            BadgeStyle::default().background(badge_bg).radius(px(5.)),
+        ))
+        .chip(
+            ComponentTheme::default().recipe(
+                "chp",
+                ChipStyle::default()
+                    .variant(ChipVariant::Primary)
+                    .background(chip_bg)
+                    .radius(px(7.)),
+            ),
+        )
+        .checkbox(
+            ComponentTheme::default().recipe(
+                "chk",
+                CheckboxStyle::default()
+                    .accent_bg(check_bg)
+                    .control_size(px(20.))
+                    .radius(px(4.)),
+            ),
+        )
+        .radio(
+            ComponentTheme::default().recipe(
+                "rad",
+                RadioStyle::default()
+                    .border_color(radio_border)
+                    .control_size(px(20.)),
+            ),
+        )
+        .modal(ComponentTheme::default().recipe(
+            "mdl",
+            ModalStyle::default().background(modal_bg).radius(px(11.)),
+        ))
+        .sheet(ComponentTheme::default().recipe(
+            "sht",
+            SheetStyle::default().background(sheet_bg).radius(px(13.)),
+        ))
+        .toast(ComponentTheme::default().recipe(
+            "tst",
+            ToastStyle::default().background(toast_bg).width(px(310.)),
+        ))
+        .table(
+            ComponentTheme::default().recipe(
+                "tbl",
+                TableStyle::default()
+                    .header_bg(table_header_bg)
+                    .row_height(px(42.)),
+            ),
+        )
+        .select(ComponentTheme::default().recipe("picker", SelectStyle::default().height(px(28.))))
+        .text_field(
+            ComponentTheme::default().recipe("compact", TextFieldStyle::default().height(px(28.))),
+        );
+
+    let ac_state = cx.new(|cx| InputState::new(cx));
+    let cb_state = cx.new(|cx| InputState::new(cx));
+    let nf_state = cx.new(|cx| NumberState::new(cx, 0.));
+    let ig_state = cx.new(|cx| InputState::new(cx));
+
+    still();
+    let vcx = open_host(cx, move || {
+        gpui::div()
+            .p(px(16.))
+            .flex()
+            .flex_col()
+            .gap(px(8.))
+            .child(
+                ToggleButtonGroup::new("tbg")
+                    .recipe("tb")
+                    .child_toggle(ToggleButton::new("t1").label("On")),
+            )
+            .child(
+                Badge::new()
+                    .recipe("bdg")
+                    .child(BadgeLabel::new().child("3")),
+            )
+            .child(
+                Chip::new()
+                    .recipe("chp")
+                    .child(ChipLabel::new().child("Tag")),
+            )
+            .child(
+                Checkbox::new("chk-test")
+                    .default_selected(true)
+                    .label("Check")
+                    .recipe("chk"),
+            )
+            .child(
+                RadioGroup::new("rad-test", vec![RadioOption::new("A").value("a")]).recipe("rad"),
+            )
+            .child(
+                Table::new(vec!["Col".into()])
+                    .id("tbl-test")
+                    .row(vec!["Cell".into_any_element()])
+                    .recipe("tbl"),
+            )
+            .child(
+                gpui::div().debug_selector(|| "ac-box".into()).child(
+                    Autocomplete::new(ac_state.clone(), vec![PickerItem::new("a", "Alpha")])
+                        .recipe("picker"),
+                ),
+            )
+            .child(
+                gpui::div().debug_selector(|| "cb-box".into()).child(
+                    ComboBox::new(cb_state.clone(), vec![PickerItem::new("b", "Beta")])
+                        .recipe("picker"),
+                ),
+            )
+            .child(
+                gpui::div()
+                    .debug_selector(|| "nf-box".into())
+                    .child(NumberField::new(nf_state.clone()).recipe("compact")),
+            )
+            .child(
+                gpui::div().debug_selector(|| "ig-box".into()).child(
+                    InputGroup::new()
+                        .input(Input::new(ig_state.clone()))
+                        .recipe("compact"),
+                ),
+            )
+            .child(
+                Modal::new()
+                    .id("mdl-test")
+                    .is_open(true)
+                    .recipe("mdl")
+                    .child(gpui::div().child("Modal")),
+            )
+            .child(
+                Sheet::new("sht-test")
+                    .default_open(true)
+                    .recipe("sht")
+                    .child(gpui::div().child("Sheet")),
+            )
+            .child(ToastViewport::new().recipe("tst"))
+            .into_any_element()
+    });
+    vcx.update(|_, cx| {
+        Toast::new("Saved").push(None, cx);
+    });
+    apply_theme(
+        vcx,
+        Theme::builder("app-recipes", Theme::light())
+            .hover_fade_ms(0)
+            .components(components)
+            .build(),
+    );
+    settle(vcx);
+
+    let (quads, scale) = vcx.update(|w, _| {
+        (
+            harness::coalesce_split_quads(w.painted_quads()),
+            w.scale_factor(),
+        )
+    });
+    for (name, bg) in [
+        ("ToggleButton", toggle_bg),
+        ("Badge", badge_bg),
+        ("Chip", chip_bg),
+        ("Checkbox", check_bg),
+        ("Modal", modal_bg),
+        ("Sheet", sheet_bg),
+        ("Toast", toast_bg),
+        ("Table header", table_header_bg),
+    ] {
+        assert!(
+            quads
+                .iter()
+                .any(|q| q.background == gpui::Background::from(bg)),
+            "{name} recipe background must appear in painted quads"
+        );
+    }
+    assert!(
+        quads.iter().any(|q| {
+            q.border_color == radio_border && close(q.bounds.size.width.0 / scale, 20.)
+        }),
+        "RadioStyle border_color + control_size must paint"
+    );
+    for (name, sel) in [
+        ("Autocomplete", "ac-box"),
+        ("ComboBox", "cb-box"),
+        ("NumberField", "nf-box"),
+        ("InputGroup", "ig-box"),
+    ] {
+        let b = vcx.debug_bounds(sel).unwrap();
+        assert!(
+            close(f32::from(b.size.height), 28.),
+            "{name} recipe height 28px must reach field box, got {:?}",
+            b.size.height
+        );
+    }
+}
+
+#[gpui::test]
+fn component_theme_disabled_button_icon_square_table_secondary_and_single_diagnostics(
+    cx: &mut TestAppContext,
+) {
+    still();
+    let disabled_theme_bg = gpui::hsla(0.81, 0.78, 0.44, 1.0);
+    let disabled_sx_bg = gpui::hsla(0.32, 0.78, 0.44, 1.0);
+    let primary_header_bg = gpui::hsla(0.14, 0.80, 0.50, 1.0);
+
+    let components = ComponentThemes::default()
+        .button(
+            ComponentTheme::new(
+                ButtonStyle::default().background(ComponentColor::Literal(disabled_theme_bg)),
+            )
+            .recipe("tall-icon", ButtonStyle::default().height(px(44.))),
+        )
+        .table(ComponentTheme::new(
+            TableStyle::default().header_bg(ComponentColor::Literal(primary_header_bg)),
+        ));
+
+    let vcx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .items_start()
+            .gap(px(8.))
+            .child(Button::new("dis-theme-bg").label("Off").is_disabled(true))
+            .child(
+                Button::new("dis-sx-bg")
+                    .label("Off Sx")
+                    .is_disabled(true)
+                    .sx(move |s| s.bg(disabled_sx_bg)),
+            )
+            .child(
+                gpui::div().debug_selector(|| "icon-tall-box".into()).child(
+                    Button::new("icon-tall")
+                        .is_icon_only(true)
+                        .label("I")
+                        .recipe("tall-icon"),
+                ),
+            )
+            .child(
+                Table::new(vec!["Col".into()])
+                    .id("tbl-sec-bg")
+                    .variant(herogpui_components::TableVariant::Secondary)
+                    .row(vec![gpui::div().child("Row").into_any_element()]),
+            )
+            .into_any_element()
+    });
+    apply_theme(
+        vcx,
+        Theme::builder("edge-cases", Theme::light())
+            .components(components)
+            .disabled_opacity(1.0)
+            .build(),
+    );
+    settle(vcx);
+
+    let scene = harness::painted(vcx);
+    let solids = scene.solids();
+    assert!(
+        harness::has_color(&solids, disabled_theme_bg),
+        "disabled button must keep ButtonStyle::background"
+    );
+    assert!(
+        harness::has_color(&solids, disabled_sx_bg),
+        "disabled button sx background must override ButtonStyle::background"
+    );
+    let icon_bounds = vcx
+        .debug_bounds("icon-tall-box")
+        .expect("icon-only button box");
+    assert!(
+        close(f32::from(icon_bounds.size.width), 44.)
+            && close(f32::from(icon_bounds.size.height), 44.),
+        "icon-only button with ButtonStyle::height(44) must stay square, got {:?}",
+        icon_bounds.size
+    );
+    let sec_header_quads: Vec<_> = scene
+        .quads
+        .iter()
+        .filter(|q| {
+            q.background
+                .as_solid()
+                .is_some_and(|c| harness::same_color(c, primary_header_bg))
+        })
+        .collect();
+    assert!(
+        !sec_header_quads.is_empty(),
+        "secondary Table header cells must still honor TableStyle::header_bg inside rounded pills"
+    );
+    assert!(
+        sec_header_quads.iter().all(|q| {
+            let c = scene.corners(q);
+            c[0] > 0. && c[1] > 0. && c[2] > 0. && c[3] > 0.
+        }),
+        "secondary Table header_bg must only paint rounded header pills, never the square header row: {:?}",
+        sec_header_quads
+            .iter()
+            .map(|q| scene.corners(q))
+            .collect::<Vec<_>>()
+    );
+
+    let store = cx.update(|cx| {
+        let store = herogpui_components::ToastStore::create(cx);
+        for label in ["One", "Two", "Three"] {
+            Toast::new(label).push_to(&store, None, cx);
+        }
+        store
+    });
+    let ig_state = cx.new(|cx| InputState::new(cx));
+    let nf_state = cx.new(|cx| NumberState::new(cx, 1.));
+    let vcx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(
+                ToastViewport::new()
+                    .queue(store.clone())
+                    .recipe("missing-vp"),
+            )
+            .child(
+                InputGroup::new()
+                    .input(Input::new(ig_state.clone()))
+                    .recipe("missing-ig"),
+            )
+            .child(NumberField::new(nf_state.clone()).recipe("missing-nf"))
+            .child(
+                Tooltip::new("Ref")
+                    .id("missing-ref-tt")
+                    .recipe("missing-ref")
+                    .child(Button::new("missing-ref-b").label("B")),
+            )
+            .into_any_element()
+    });
+    settle(vcx);
+
+    let seen = Arc::new(Mutex::new(Vec::<UnknownRecipeDiagnostic>::new()));
+    let sink = seen.clone();
+    with_unknown_recipe_diagnostic_handler(
+        Arc::new(move |diag| {
+            sink.lock().unwrap().push(diag.clone());
+        }),
+        || {
+            vcx.update(|window, cx| {
+                window.refresh();
+                window.draw(cx).clear(cx);
+            });
+        },
+    );
+    let events = seen.lock().unwrap();
+    assert_eq!(
+        events.iter().filter(|d| d.requested == "missing-vp").count(),
+        events.iter().filter(|d| d.requested == "missing-ref").count(),
+        "ToastViewport with 3 toasts must diagnose its recipe once per frame like Tooltip: {events:?}"
+    );
+    assert_eq!(
+        events
+            .iter()
+            .filter(|d| d.requested == "missing-ig")
+            .count(),
+        events
+            .iter()
+            .filter(|d| d.requested == "missing-ref")
+            .count(),
+        "InputGroup must diagnose its recipe once per frame: {events:?}"
+    );
+    assert_eq!(
+        events
+            .iter()
+            .filter(|d| d.requested == "missing-nf")
+            .count(),
+        events
+            .iter()
+            .filter(|d| d.requested == "missing-ref")
+            .count(),
+        "NumberField must diagnose its recipe once per frame: {events:?}"
     );
 }

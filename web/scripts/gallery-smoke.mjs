@@ -822,7 +822,10 @@ async function runWorker({
     }
     const blankLight = await settleShot(cdp);
     if (runBootCheck) {
-      const label = await evaluate(cdp, `document.querySelector('body > textarea')?.getAttribute('aria-label')`);
+      const label = await evaluate(
+        cdp,
+        `document.querySelector('body > textarea')?.getAttribute('aria-label')`,
+      );
       checks.push({
         name: "accessibility:empty-preview-input",
         result: label === "Gallery keyboard input" ? "pass" : "fail",
@@ -1249,7 +1252,10 @@ export async function checkNavigationExamples(cdp, show) {
 /** Exercise the two independent dismissal settings, including the opposite action. */
 export async function checkDismissalExamples(cdp, show) {
   await show("modal", "Dismiss Behavior");
-  for (const [index, title] of ["isDismissable = false", "isKeyboardDismissDisabled = true"].entries()) {
+  for (const [index, title] of [
+    "isDismissable = false",
+    "isKeyboardDismissDisabled = true",
+  ].entries()) {
     await evaluate(
       cdp,
       `document.querySelectorAll('[role=button][aria-label="Open Modal"]')[${index}].click()`,
@@ -1271,7 +1277,11 @@ export async function checkDismissalExamples(cdp, show) {
       cdp,
       `document.querySelectorAll('[role=button][aria-label="Open Modal"]')[${index}].click()`,
     );
-    await expectAccessibleNode(cdp, "dialog", index ? "Using Dialog render props" : 'Using slot="close"');
+    await expectAccessibleNode(
+      cdp,
+      "dialog",
+      index ? "Using Dialog render props" : 'Using slot="close"',
+    );
     await evaluate(cdp, `document.querySelector('[role=button][aria-label="${label}"]').click()`);
     await settleShot(cdp);
     if (await evaluate(cdp, '!!document.querySelector("[role=dialog]")'))
@@ -1282,7 +1292,11 @@ export async function checkDismissalExamples(cdp, show) {
 export async function checkModalLink(cdp, base) {
   const url = new URL("/index.html", base);
   url.search = new URLSearchParams({
-    preview: "component", story: "modal", section: "Sizes", specimen: "md-size-md", overlays: "1",
+    preview: "component",
+    story: "modal",
+    section: "Sizes",
+    specimen: "md-size-md",
+    overlays: "1",
   });
   await cdp.send("Page.navigate", { url: url.href });
   if (!(await waitReady(cdp))) throw Error("Modal preview failed to load");
@@ -1319,8 +1333,14 @@ export async function checkToggleExamples(cdp, show) {
   await show("toggle-button", "Disabled");
   await expectAccessibleNode(cdp, "button", "Like", { disabled: true });
   const { nodes } = await cdp.send("Accessibility.getFullAXTree");
-  const states = nodes.filter((node) => !node.ignored && node.role?.value === "button" &&
-    node.name?.value === "Like" && node.properties.some((p) => p.name === "disabled" && p.value.value))
+  const states = nodes
+    .filter(
+      (node) =>
+        !node.ignored &&
+        node.role?.value === "button" &&
+        node.name?.value === "Like" &&
+        node.properties.some((p) => p.name === "disabled" && p.value.value),
+    )
     .map((node) => node.properties.find((p) => p.name === "pressed")?.value.value);
   if (states.join(",") !== "false,true")
     throw Error(`Expected an unpressed and a pressed disabled Like, received ${states}`);
@@ -1343,7 +1363,9 @@ export async function checkDateExamples(cdp, show) {
       );
       const expected = label === "Clear" ? /^mm$/ : /^\d{1,2}$/;
       if (months.length !== count || !months.every((month) => expected.test(month)))
-        throw Error(`${story} after ${label} expected ${count} months matching ${expected}, got ${months}`);
+        throw Error(
+          `${story} after ${label} expected ${count} months matching ${expected}, got ${months}`,
+        );
     }
     await show(story, "Form Example");
     await expectAccessibleNode(cdp, "button", "Submit", { disabled: true });

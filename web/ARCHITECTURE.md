@@ -117,17 +117,29 @@ files, `package.json`, `pnpm-lock.yaml`, or this file.
 /docs                              → redirect to /docs/getting-started
 /docs/getting-started              introduction
 /docs/getting-started/installation quick start
-/docs/getting-started/theming
-/docs/getting-started/dark-mode
-/docs/getting-started/customization
-/docs/getting-started/styling
-/docs/getting-started/design-principles
+/docs/getting-started/quick-start  hello world walkthrough
+/docs/getting-started/theming      themes, roles, ThemeBuilder
+/docs/getting-started/dark-mode    appearance & toggling
+/docs/getting-started/customization ComponentThemes, recipes & ThemeDocument
+/docs/getting-started/styling      sx & extend helpers
+/docs/getting-started/composition  slots, triggers & controlled state
+/docs/getting-started/design-principles design-system conventions
+/docs/getting-started/animation    HeroGPUI motion primitives
+/docs/getting-started/state        controlled vs uncontrolled state
+/docs/getting-started/keyboard     focus & keyboard navigation
+/docs/getting-started/icons        embedded Chrome & Lucide icons
+/docs/getting-started/gallery      running & configuring the gallery app
+/docs/extensions                   desktop-only extensions (from llms.txt)
 /docs/ai/llms-txt                  what llms.txt is, and ours
 /docs/ai/agent-skills              the skills this repo ships
 /docs/ai/agents-md                 AGENTS.md / CLAUDE.md guidance
+/docs/ai/task-guides               docs/agents/ workflow guides
 /docs/components                   all components, grouped by category
 /docs/components/[slug]            one component
+/docs/migration                    upgrade guides index
+/docs/migration/[version]          per-minor upgrade guide (docs/migration-*.md)
 /docs/releases                     release notes (src/data/releases.json from CHANGELOG.md)
+/fixtures                          dev-only parity fixture runner (not linked)
 /llms.txt                          route handler serving the repo's llms.txt
 ```
 

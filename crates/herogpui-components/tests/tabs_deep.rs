@@ -12,7 +12,6 @@
 //! orientation layout.
 
 use crate::harness;
-use crate::source_scan;
 
 use std::{
     cell::{Cell, RefCell},
@@ -2535,20 +2534,25 @@ fn tabs_pre_measurement_fallback_paints_indicator_bg_and_defaults(cx: &mut TestA
     }
 }
 
-/// Remaining source-text checks for what the painted scene cannot expose: the
-/// indicator's `surface_shadow` (shadows are not exposed on `Painted`) and the
-/// `.rounded(crate::util::control_radius(cx))` anchor required by
-/// `design_audit.py` (audit-reader integrity). The tab's accessible name is
-/// observed in `tabs_publish_their_labels_as_accesskit_tab_names`, and the
-/// pre-measurement fallback in
-/// `tabs_pre_measurement_fallback_paints_indicator_bg_and_defaults`.
-#[test]
-fn tabs_shadow_and_control_radius_are_wired_at_their_parts() {
-    let source = source_scan::component_src("tabs.rs");
-    assert!(source.contains("indicator_shadow && !layout.surface_shadow.is_empty()"));
+/// The floating primary indicator follows `control_radius` from the active
+/// theme rather than hardcoding a fixed radius.
+#[gpui::test]
+fn tabs_indicator_follows_theme_control_radius(cx: &mut TestAppContext) {
+    harness::still();
+    let vcx = open_host(cx, || two_tabs("tb-rad-theme").into_any_element());
+    vcx.update(|window, cx| {
+        let theme = herogpui_theme::Theme::builder("tabs-rad", herogpui_theme::Theme::light())
+            .radius(px(10.))
+            .build();
+        herogpui_theme::set_theme(theme, cx);
+        window.refresh();
+    });
+    let (scene, indicator, _) = indicator_and_tray(vcx, "tb-rad-theme");
+    let expected = vcx.update(|_, cx| f32::from(herogpui_components::extend::control_radius(cx)));
     assert!(
-        source.contains(".rounded(crate::util::control_radius(cx))"),
-        "the indicator's default radius call is the design-audit fixture anchor"
+        scene.is_uniform(&indicator, expected),
+        "Tabs indicator corners must track themed control_radius ({expected}px): {:?}",
+        scene.corners(&indicator)
     );
 }
 

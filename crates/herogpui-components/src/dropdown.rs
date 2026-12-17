@@ -1550,7 +1550,11 @@ impl RenderOnce for Menu {
                                     item_role,
                                     &a11y::Name::labelled(label).described(described),
                                 )
-                                .a11y_state(a11y::ControlState::disabled(is_item_disabled));
+                                .a11y_state(a11y::ControlState {
+                                    disabled: is_item_disabled,
+                                    popup: has_submenu.then_some(gpui::accesskit::HasPopup::Menu),
+                                    ..a11y::ControlState::default()
+                                });
                             if has_submenu {
                                 el.a11y_expanded(submenu_open.as_ref() == Some(&open_key))
                             } else if self.selection_mode != SelectionMode::None {
@@ -1854,7 +1858,7 @@ impl RenderOnce for Menu {
         } else {
             surface
         };
-        let surface = crate::util::apply_sx(surface, &self.sx);
+        let surface = crate::util::apply_sx(surface, self.sx.as_deref());
 
         // A caller-retained standalone menu keeps rendering while `exiting`.
         // Reduced motion has no exit run to show, so the snapped-transparent
@@ -2505,7 +2509,7 @@ impl RenderOnce for Dropdown {
             )));
         }
 
-        crate::util::apply_sx(root, &self.sx)
+        crate::util::apply_sx(root, self.sx.as_deref())
     }
 }
 

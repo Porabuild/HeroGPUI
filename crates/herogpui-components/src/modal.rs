@@ -7,7 +7,7 @@ use gpui::{
     prelude::*, px, AnyElement, App, IntoElement, ParentElement, Pixels, RenderOnce, SharedString,
     Styled, Window,
 };
-use herogpui_core::{element_id, Backdrop};
+use herogpui_core::{element_id, Backdrop, DialogRole};
 use herogpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
@@ -174,6 +174,7 @@ pub struct Modal {
     id: gpui::ElementId,
     is_open: bool,
     title: Option<SharedString>,
+    role: DialogRole,
     /// Extra content appended inside the header column, after the heading —
     /// v3 composes `Modal.Header` children freely (the scroll-behavior
     /// demo's explanation paragraph). See [`Modal::header_child`].
@@ -182,6 +183,7 @@ pub struct Modal {
     icon_color: Option<herogpui_core::Color>,
     size: ModalSize,
     backdrop: Backdrop,
+    backdrop_is_set: bool,
     placement: ModalPlacement,
     is_dismissible: bool,
     is_keyboard_dismiss_disabled: bool,
@@ -197,6 +199,7 @@ pub struct Modal {
     padding: Option<Pixels>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
+    recipes: Vec<SharedString>,
 }
 
 /// The key one dialog's piece of state lives under: `id`'s named child `part`.
@@ -465,11 +468,13 @@ impl Modal {
             id: gpui::ElementId::Name("modal".into()),
             is_open: false,
             title: None,
+            role: DialogRole::Dialog,
             header_child: None,
             icon: None,
             icon_color: None,
             size: ModalSize::Md,
             backdrop: Backdrop::Opaque,
+            backdrop_is_set: false,
             placement: ModalPlacement::Auto,
             is_dismissible: true,
             is_keyboard_dismiss_disabled: false,
@@ -482,6 +487,7 @@ impl Modal {
             panel_width: None,
             padding: None,
             sx: None,
+            recipes: Vec::new(),
         }
     }
 
@@ -494,6 +500,12 @@ impl Modal {
     /// Sets the title text.
     pub fn title(mut self, t: impl Into<SharedString>) -> Self {
         self.title = Some(t.into());
+        self
+    }
+
+    /// Sets the dialog ARIA landmark role (`role` on `Modal.Dialog`).
+    pub fn role(mut self, role: DialogRole) -> Self {
+        self.role = role;
         self
     }
 
@@ -537,6 +549,14 @@ impl Modal {
     /// Sets the backdrop style.
     pub fn backdrop(mut self, b: Backdrop) -> Self {
         self.backdrop = b;
+        self.backdrop_is_set = true;
+        self
+    }
+
+    /// Named theme overlay from [`herogpui_theme::ComponentThemes::modal`].
+    /// Stackable; a missing name adds no override.
+    pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
+        self.recipes.push(name.into());
         self
     }
 
@@ -662,7 +682,21 @@ impl RenderOnce for Modal {
         let focus_handle = focus.read(cx).clone();
         claim_dialog_focus(&self.id, &focus_handle, window, cx);
 
+        let modal_theme = cx
+            .theme()
+            .components
+            .modal
+            .resolve_named("modal", &self.recipes);
+        if !self.backdrop_is_set {
+            if let Some(backdrop) = modal_theme.backdrop {
+                self.backdrop = backdrop;
+            }
+        }
+        self.radius = self.radius.or(modal_theme.radius);
+        self.padding = self.padding.or(modal_theme.padding);
         let colors = cx.colors();
+        let theme_bg = modal_theme.background.map(|c| c.resolve(colors));
+        let theme_fg = modal_theme.foreground.map(|c| c.resolve(colors));
 
         // Every dismissal path reports through both callbacks, so a caller can
         // use either without losing events.
@@ -790,8 +824,8 @@ impl RenderOnce for Modal {
             .p(px(24.))
             .when_some(self.padding, |panel, padding| panel.p(padding))
             .when(self.scroll == ModalScroll::Inside, |e| e.max_h(panel_max))
-            .bg(colors.overlay.background)
-            .text_color(colors.foreground)
+            .bg(theme_bg.unwrap_or(colors.overlay.background))
+            .text_color(theme_fg.unwrap_or(colors.foreground))
             .when(!full, |e| {
                 e.rounded(panel_radius)
                     // Dark mode's `shadow-overlay` is the inset hairline alone.
@@ -863,7 +897,10 @@ impl RenderOnce for Modal {
             .track_focus(&focus_handle)
             .map(|el| {
                 a11y::observe(el, cx, Some(&focus_handle), |el| {
-                    el.a11y_named(a11y::Role::Dialog, &a11y::Name::maybe(self.title.clone()))
+                    el.a11y_named(
+                        a11y::dialog_role(self.role),
+                        &a11y::Name::maybe(self.title.clone()),
+                    )
                 })
             });
 
@@ -1038,7 +1075,7 @@ impl RenderOnce for Modal {
             )
         });
 
-        overlay = crate::util::apply_sx(overlay, &self.sx);
+        overlay = crate::util::apply_sx(overlay, self.sx.as_deref());
         crate::util::window_overlay(overlay, window).into_any_element()
     }
 }

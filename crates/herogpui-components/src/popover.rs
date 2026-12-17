@@ -1138,7 +1138,7 @@ impl RenderOnce for Popover {
             .child(trigger);
 
         if phase == crate::util::OverlayPhase::Closed {
-            return crate::util::apply_sx(root, &self.sx);
+            return crate::util::apply_sx(root, self.sx.as_deref());
         }
 
         let close = crate::util::shared({
@@ -1318,7 +1318,7 @@ impl RenderOnce for Popover {
         // open panel — every floating surface goes through `util::floating`
         // (v3 portals the popover above the page).
         root = root.child(crate::util::floating(positioner));
-        root = crate::util::apply_sx(root, &self.sx);
+        root = crate::util::apply_sx(root, self.sx.as_deref());
         root
     }
 }

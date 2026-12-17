@@ -465,6 +465,7 @@ pub struct Checkbox {
     form_focus_target: Option<Rc<RefCell<crate::form::LiveFormFieldState>>>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
+    recipes: Vec<gpui::SharedString>,
 }
 
 impl Checkbox {
@@ -594,6 +595,13 @@ impl Checkbox {
         self
     }
 
+    /// Named theme overlay from [`herogpui_theme::ComponentThemes::checkbox`].
+    /// Stackable; a missing name adds no override.
+    pub fn recipe(mut self, name: impl Into<gpui::SharedString>) -> Self {
+        self.recipes.push(name.into());
+        self
+    }
+
     /// Creates an unchecked checkbox with the given element id.
     pub fn new(id: impl Into<gpui::ElementId>) -> Self {
         Self {
@@ -638,6 +646,7 @@ impl Checkbox {
             })),
             form_focus_target: None,
             sx: None,
+            recipes: Vec::new(),
         }
     }
 
@@ -786,7 +795,7 @@ impl ParentElement for Checkbox {
 }
 
 impl RenderOnce for Checkbox {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // `controlled` takes `cx` mutably, so it precedes the theme tokens.
         let (checked, own) = crate::util::controlled(
             window,
@@ -877,16 +886,44 @@ impl RenderOnce for Checkbox {
         if let Some(target) = &self.form_focus_target {
             target.borrow_mut().focus = Some(focus_handle.clone());
         }
+        let checkbox_theme = cx
+            .theme()
+            .components
+            .checkbox
+            .resolve_named("checkbox", &self.recipes);
+        if self.control_size.is_none() {
+            if let Some(size) = checkbox_theme.control_size {
+                self.control_size = Some(size.max(px(1.)));
+            }
+        }
+        self.radius = self.radius.or(checkbox_theme.radius);
+        let theme_border_color = checkbox_theme.border_color.map(|c| c.resolve(cx.colors()));
+
         // The role's colours, copied out so the keyed-state calls below can
         // take `cx` mutably. `isInvalid` outranks the colour role, as it does
         // on every field: the danger role is chosen here and nowhere else.
         let (accent_color, accent_hover, accent_foreground) = {
+            let colors = cx.colors();
             let sem = if display.is_invalid {
                 cx.role(Color::Danger)
             } else {
                 cx.role(Color::Accent)
             };
-            (sem.color, sem.hover(), sem.foreground)
+            let bg = if display.is_invalid {
+                sem.color
+            } else {
+                checkbox_theme
+                    .accent_bg
+                    .map_or(sem.color, |c| c.resolve(colors))
+            };
+            let fg = if display.is_invalid {
+                sem.foreground
+            } else {
+                checkbox_theme
+                    .accent_foreground
+                    .map_or(sem.foreground, |c| c.resolve(colors))
+            };
+            (bg, sem.hover(), fg)
         };
 
         // Two marks, two targets: the CSS fill lights for any checked box —
@@ -1031,6 +1068,10 @@ impl RenderOnce for Checkbox {
         // indeterminate.
         if display.is_invalid && !fill_visible && !self.is_indeterminate {
             boxel = boxel.border_1().border_color(cx.colors().danger.color);
+        } else if !fill_visible && !self.is_indeterminate {
+            if let Some(border_color) = theme_border_color {
+                boxel = boxel.border_1().border_color(border_color);
+            }
         }
 
         // The hover/press listeners feeding the slot above. A disabled box
@@ -1197,7 +1238,7 @@ impl RenderOnce for Checkbox {
                     .child(crate::field::Description::new(description)),
             );
         }
-        root = crate::util::apply_sx(root, &self.sx);
+        root = crate::util::apply_sx(root, self.sx.as_deref());
         root.into_any_element()
     }
 }
@@ -1667,14 +1708,14 @@ impl RenderOnce for CheckboxGroup {
             list = list.child(checkbox);
         }
 
-        root = root.child(crate::util::apply_sx(list, &self.options_sx));
+        root = root.child(crate::util::apply_sx(list, self.options_sx.as_deref()));
 
         let error = is_invalid.then(|| self.error_message.clone()).flatten();
         if let Some(error) = crate::anim::field_error_panel(&self.id, error, window, cx) {
             root = root.child(error);
         }
 
-        root = crate::util::apply_sx(root, &self.sx);
+        root = crate::util::apply_sx(root, self.sx.as_deref());
         root
     }
 }

@@ -166,13 +166,13 @@ impl RenderOnce for CloseButton {
         // The box is the button's whole shape, so the press-scale derivation
         // below multiplies this resolved value rather than the helper's.
         let radius = self.radius.unwrap_or_else(|| crate::util::small_radius(cx));
-        let sx_corners = crate::util::sx_radius(&self.sx);
+        let sx_corners = crate::util::sx_radius(self.sx.as_deref());
         let disabled_opacity = cx.layout().disabled_opacity;
         // `.close-button` is `h-6 p-1` with a `size-4` glyph.
         let (box_size, icon_size) = (px(24.), px(16.));
         // The `sx` slot refines the root, so its background is the resting
         // value the fade must hold; an explicit `hover_bg` eases from it.
-        let sx_background = crate::util::sx_background(&self.sx);
+        let sx_background = crate::util::sx_background(self.sx.as_deref());
         let idle_bg = sx_background.unwrap_or(colors.default.color);
         let hover_end = self.hover_bg.unwrap_or(colors.default.hover());
         let fade = (!self.is_disabled)
@@ -186,7 +186,7 @@ impl RenderOnce for CloseButton {
         );
         let (skin_style, slot_style) =
             crate::util::split_press_style(&self.sx.clone().unwrap_or_default());
-        let sx_size = crate::util::sx_pixel_size(&self.sx);
+        let sx_size = crate::util::sx_pixel_size(self.sx.as_deref());
         let foreground = self
             .sx
             .as_ref()

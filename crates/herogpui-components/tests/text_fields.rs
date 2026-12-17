@@ -46,7 +46,6 @@
 //! relies on.
 
 use crate::harness;
-use crate::source_scan;
 
 use gpui::{
     point, prelude::*, px, Bounds, Entity, Focusable, Modifiers, MouseButton, Pixels,
@@ -3700,13 +3699,25 @@ fn input_group_gates_chrome_and_forwards_the_seam(cx: &mut TestAppContext) {
         );
     }
 
-    // Remaining source-text check: the held field's own box has no selector,
-    // and its content centres in the group whether or not it took the
-    // forwarded height, so the forward itself leaves no measurable trace.
-    assert!(
-        source_scan::component_src("input_group.rs")
-            .contains("Some(height) => input.height(height),"),
-        "the group must forward the explicit height to the held field"
+    let tall_state = cx.new(|cx| InputState::new(cx));
+    let tall_view = tall_state.clone();
+    let vcx = open_host(cx, move || {
+        gpui::div()
+            .w(px(320.))
+            .child(
+                InputGroup::new()
+                    .height(px(56.))
+                    .input(Input::new(tall_view.clone())),
+            )
+            .into_any_element()
+    });
+    // Click near the bottom of the 56px tall group (past the default 36px field height).
+    click(vcx, 60., 50.);
+    press(vcx, "x");
+    assert_eq!(
+        vcx.update(|_, cx| tall_state.read(cx).value().to_owned()),
+        "x",
+        "InputGroup::height must reach the held Input hit area"
     );
 }
 

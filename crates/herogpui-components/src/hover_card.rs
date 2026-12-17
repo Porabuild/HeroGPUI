@@ -441,7 +441,7 @@ impl RenderOnce for HoverCard {
                 move || name
             })
             .children(body);
-        let card = util::apply_sx(card, &self.sx);
+        let card = util::apply_sx(card, self.sx.as_deref());
         let card = util::dismiss_on_press_outside_with_token(card, token, move |window, cx| {
             dismiss(window, cx)
         });

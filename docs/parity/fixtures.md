@@ -45,7 +45,10 @@ every valid value — still behind the development gate.
 | --- | --- | --- |
 | `button-usage` | `btn-usage` — Button Usage row: default (Primary) variant, label "Click me", default pill corners | `gallery/src/pages/components/buttons.rs` |
 | `select-usage` | `sel-main` — Select Usage specimen at rest: label "State", placeholder "Select one", the six states from `state_items()`, closed and unselected | `gallery/src/pages/components/pickers.rs` |
+| `select-clearable` | `sel-clear` — Select With Clear Button: initialized to California with `Select.ClearButton` visible | `gallery/src/pages/components/pickers.rs` |
+| `calendar-usage` | `cal-default` — Calendar Default Value: fixed `2025-02-14` month grid | `gallery/src/pages/components/date_and_time.rs` |
 | `modal-open` | `md-size-md` — Modal Sizes, Md, rendered open: title "Size: Md", close trigger, one-line body | `gallery/src/pages/components/overlays.rs` |
+| `sheet-open` | `sheet-basic` — Sheet Usage rendered open: title "Sheet Title", drag handle, close trigger, Cancel/Confirm actions | `gallery/src/pages/components/sheet.rs` |
 
 Each fixture renders inside a fixed stage that frames the composition the way
 the gallery's `preview_wrapper` does: centered on the `--background` token,

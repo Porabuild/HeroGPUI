@@ -319,7 +319,7 @@ impl RenderOnce for Typography {
             el = el.child(text.to_string());
         }
         el = el.children(self.children);
-        el = crate::util::apply_sx(el, &self.sx);
+        el = crate::util::apply_sx(el, self.sx.as_deref());
         el
     }
 }
@@ -374,7 +374,7 @@ impl RenderOnce for Prose {
         let el = div()
             .text_color(cx.colors().foreground)
             .children(self.children);
-        crate::util::apply_sx(el, &self.sx)
+        crate::util::apply_sx(el, self.sx.as_deref())
     }
 }
 

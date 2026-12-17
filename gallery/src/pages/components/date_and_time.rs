@@ -314,7 +314,7 @@ fn submit_appointment(
         return;
     };
     if gallery.appointment_submission.is_some()
-        || appointment_invalid(date, h::Date::today())
+        || appointment_invalid(date, gallery.demo_today(cx))
         || data.text("appointmentDate").as_deref() != Some(date.format_iso().as_str())
     {
         return;
@@ -348,7 +348,7 @@ fn submit_trip(
         return;
     };
     if gallery.trip_submission.is_some()
-        || trip_invalid(start, end, h::Date::today())
+        || trip_invalid(start, end, gallery.demo_today(cx))
         || data.text("tripStartDate").as_deref() != Some(start.format_iso().as_str())
         || data.text("tripEndDate").as_deref() != Some(end.format_iso().as_str())
     {
@@ -431,7 +431,7 @@ impl Gallery {
     // -----------------------------------------------------------------------
 
     pub fn page_calendar(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let today = h::Date::today();
+        let today = self.demo_today(cx);
         let focused = self.calendar_focus;
         component_doc_page!(
             "Calendar",
@@ -938,7 +938,7 @@ impl Gallery {
                             .full_width(true)
                             .is_disabled(true)
                             .description("This date field is disabled")
-                            .default_value(h::Date::today()))
+                            .default_value(self.demo_today(cx)))
                         .child(h::DateField::new(self.demo_text("df-dis-empty", "", cx))
                             .label("Date")
                             .full_width(true)
@@ -1052,7 +1052,7 @@ impl Gallery {
                                 cx.notify();
                             }));
                         let actions = gpui::div().flex().gap(px(8.)).children(
-                            [("df-today", "Set today", Some(h::Date::today())), ("df-clear", "Clear", None)]
+                            [("df-today", "Set today", Some(self.demo_today(cx))), ("df-clear", "Clear", None)]
                                 .into_iter().map(|(id, label, date)| {
                                     let state = state.clone();
                                     h::Button::new(id).label(label)
@@ -1074,7 +1074,7 @@ impl Gallery {
                     "Form Example",
                     {
                         let state = self.demo_text("df-form", "", cx);
-                        let today = h::Date::today();
+                        let today = self.demo_today(cx);
                         let pending = self.demo_flag("df-submitting", false);
                         let value = state.read(cx).value();
                         let past = !value.is_empty() && value < today.format_iso().as_str();
@@ -1125,7 +1125,7 @@ impl Gallery {
                 (
                     "With Validation",
                     {
-                        let today = h::Date::today();
+                        let today = self.demo_today(cx);
                         let state = self.demo_text("df-validate", "", cx);
                         let value = state.read(cx).value();
                         let past = !value.is_empty() && value < today.format_iso().as_str();
@@ -1229,14 +1229,15 @@ impl Gallery {
                     specimen_body("dp-disabled", fixed_demo(288.,
                         gpui::div().flex().flex_col().gap(px(4.))
                             .child(h::DatePicker::new(self.demo_calendar("dp-disabled", cx))
-                                .name("date").label("Date").default_value(h::Date::today()).is_disabled(true))
+                                .name("date").label("Date").default_value(self.demo_today(cx)).is_disabled(true))
                             .child(h::Description::new("This date picker is disabled."))), cx),
                 ),
                 (
                     "Controlled",
                     specimen_body("dp-controlled", {
+                        let initial = self.demo_today(cx);
                         let state = self.demo_calendar.entry("dp-controlled").or_insert_with(|| {
-                            cx.new(|cx| h::CalendarState::with_selected(cx, h::Date::today()))
+                            cx.new(|cx| h::CalendarState::with_selected(cx, initial))
                         }).clone();
                         let selected = state.read(cx).selected;
                         let value = selected.map_or_else(|| "(empty)".to_owned(), |d| d.format_iso());
@@ -1247,8 +1248,8 @@ impl Gallery {
                             .child(h::Description::new(format!("Current value: {value}")))
                             .child(gpui::div().flex().gap(px(8.))
                                 .child(h::Button::new("dp-today").label("Set today").variant(Variant::Tertiary)
-                                    .on_press(cx.listener(move |_, _, _, cx| {
-                                        set_appointment(&today, Some(h::Date::today()), cx);
+                                    .on_press(cx.listener(move |this, _, _, cx| {
+                                        set_appointment(&today, Some(this.demo_today(cx)), cx);
                                         cx.notify();
                                     })))
                                 .child(h::Button::new("dp-clear").label("Clear").variant(Variant::Tertiary)
@@ -1262,7 +1263,7 @@ impl Gallery {
                     "Validation",
                     specimen_body("dp-invalid", {
                         let state = self.demo_calendar("dp-invalid", cx);
-                        let today = h::Date::today();
+                        let today = self.demo_today(cx);
                         let invalid = state.read(cx).selected.is_some_and(|day| appointment_invalid(day, today));
                         fixed_demo(288., gpui::div().flex().flex_col().gap(px(4.))
                             .child(h::DatePicker::new(state).name("date").label("Appointment date")
@@ -1280,7 +1281,7 @@ impl Gallery {
                     "Form Example",
                     specimen_body("dp-form", {
                         let state = self.demo_calendar("dp-form", cx);
-                        let today = h::Date::today();
+                        let today = self.demo_today(cx);
                         let date = state.read(cx).selected;
                         let invalid = date.is_some_and(|day| appointment_invalid(day, today));
                         let picker = h::DatePicker::new(state).name("appointmentDate")
@@ -1329,7 +1330,7 @@ impl Gallery {
                     .name("international-date")
                     .locale("hi-IN-u-ca-indian")
                     // v3's `defaultValue={today(getLocalTimeZone())}`.
-                    .default_value(h::Date::today())
+                    .default_value(self.demo_today(cx))
                     .into_any_element()), cx),
                 ),
                 (
@@ -1348,7 +1349,7 @@ impl Gallery {
     }
 
     pub fn page_date_range_picker(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let today = h::Date::today();
+        let today = self.demo_today(cx);
         let owner = cx.entity().downgrade();
         let range_change = || {
             let gallery = owner.clone();
@@ -1421,8 +1422,8 @@ impl Gallery {
                             .child(h::Description::new(format!("Current value: {value}")))
                             .child(gpui::div().flex().gap(px(8.))
                                 .child(h::Button::new("drp-week").label("Set week").variant(Variant::Tertiary)
-                                    .on_press(cx.listener(move |_, _, _, cx| {
-                                        let start = h::Date::today();
+                                    .on_press(cx.listener(move |this, _, _, cx| {
+                                        let start = this.demo_today(cx);
                                         week.update(cx, |range, cx| {
                                             range.start = Some(start);
                                             range.end = Some(h::add_days(&start, 6));
@@ -1517,8 +1518,8 @@ impl Gallery {
                         .locale("hi-IN-u-ca-indian")
                         // v3's `defaultValue={{start: today, end: today + 7d}}`.
                         .default_value((
-                            h::Date::today(),
-                            h::add_days(&h::Date::today(), 7),
+                            today,
+                            h::add_days(&today, 7),
                         )),
                     )]), cx),
                 ),
@@ -1543,7 +1544,7 @@ impl Gallery {
     }
 
     pub fn page_range_calendar(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let today = h::Date::today();
+        let today = self.demo_today(cx);
         let focused = self.range_calendar_focus;
         component_doc_page!(
             "Range Calendar",

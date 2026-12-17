@@ -69,6 +69,8 @@ pub struct RangeCalendar {
     visible_years: Option<usize>,
     /// `RangeCalendar.YearPickerTriggerHeading.offset.months`.
     year_heading_offset_months: i32,
+    /// `RangeCalendar.YearPickerTriggerHeading.format` / `RangeCalendar.YearPickerGrid.format`.
+    format: Option<herogpui_core::DateFormatOptions>,
     on_year_picker_open_change: Option<Arc<dyn Fn(&bool, &mut Window, &mut App) + 'static>>,
     on_focus_change: Option<Arc<dyn Fn(&Date, &mut Window, &mut App) + 'static>>,
     /// `allowsNonContiguousRanges` — lets a range span unavailable dates.
@@ -195,6 +197,7 @@ impl RangeCalendar {
             year_picker: false,
             visible_years: None,
             year_heading_offset_months: 0,
+            format: None,
             on_year_picker_open_change: None,
             on_focus_change: None,
             allows_non_contiguous_ranges: false,
@@ -275,6 +278,12 @@ impl RangeCalendar {
     /// month.
     pub fn offset(mut self, months: i32) -> Self {
         self.year_heading_offset_months = months;
+        self
+    }
+
+    /// `RangeCalendar.YearPickerTriggerHeading.format` / `RangeCalendar.YearPickerGrid.format` — customizes month/year/era formatting.
+    pub fn format(mut self, format: herogpui_core::DateFormatOptions) -> Self {
+        self.format = Some(format);
         self
     }
 
@@ -600,6 +609,8 @@ struct Frame<'a> {
     /// it, otherwise wherever the arrow keys have walked to. `None` while the
     /// grid does not hold the keyboard.
     focused: Option<Date>,
+    grid_focus: &'a gpui::FocusHandle,
+    recorded_active_cell: std::cell::Cell<bool>,
     anchor: Date,
     visible_start: Option<Date>,
     cell_size: gpui::Pixels,
@@ -622,18 +633,29 @@ impl CellSlot {
     }
 }
 
+/// Per-cell placement and identity passed to [`RangeCalendar::range_cell`].
+struct RangeCellMeta {
+    outside_month: bool,
+    key: String,
+    slot: CellSlot,
+}
+
 impl RangeCalendar {
     /// One day cell. The range track lives on the outer cell and runs under
     /// the caps too; the inner button is the circle that takes the press.
     fn range_cell(
         &self,
         date: Date,
-        outside_month: bool,
+        cell: RangeCellMeta,
         frame: &Frame<'_>,
-        key: String,
-        slot: CellSlot,
-        cx: &App,
+        window: &Window,
+        cx: &mut App,
     ) -> gpui::AnyElement {
+        let RangeCellMeta {
+            outside_month,
+            key,
+            slot,
+        } = cell;
         let colors = cx.colors();
         let accent = colors.accent;
         let serial = days_from_civil(&date);
@@ -966,12 +988,16 @@ impl RangeCalendar {
             );
         }
 
-        track
+        let mut track = track
             .when(outside_month, |track| track.opacity(0.5))
             .when(!outside_month && (disabled || unavailable), |track| {
                 track.opacity(cx.layout().disabled_opacity)
-            })
-            .into_any_element()
+            });
+        if frame.focused == Some(date) && !outside_month && !frame.recorded_active_cell.get() {
+            frame.recorded_active_cell.set(true);
+            track = util::record_focus_bounds(track, frame.grid_focus, window, cx);
+        }
+        track.into_any_element()
     }
 
     /// The visible weekday headers -- `.range-calendar__grid-header`.
@@ -1015,7 +1041,7 @@ impl RangeCalendar {
         let Some(date) = system.to_gregorian(year, month, 1) else {
             return String::new();
         };
-        crate::calendar::date_heading_for_locale(system.locale(), date)
+        crate::calendar::date_heading_with_options(system.locale(), date, self.format.as_ref())
             .unwrap_or_else(|| month_year_heading(date.year, date.month))
     }
 
@@ -1029,20 +1055,26 @@ impl RangeCalendar {
     fn range_spill_cell(
         &self,
         date: Option<Date>,
-        outside_month: bool,
+        cell: RangeCellMeta,
         frame: &Frame<'_>,
-        key: String,
-        slot: CellSlot,
-        cx: &App,
+        window: &Window,
+        cx: &mut App,
     ) -> gpui::AnyElement {
         match date {
-            Some(date) => self.range_cell(date, outside_month, frame, key, slot, cx),
+            Some(date) => self.range_cell(date, cell, frame, window, cx),
             None => div().size(frame.cell_size).into_any_element(),
         }
     }
 
     /// The 7-column grid for one month.
-    fn month_grid(&self, y: i32, m: u32, frame: &Frame<'_>, cx: &App) -> gpui::AnyElement {
+    fn month_grid(
+        &self,
+        y: i32,
+        m: u32,
+        frame: &Frame<'_>,
+        window: &Window,
+        cx: &mut App,
+    ) -> gpui::AnyElement {
         let system = self.system();
         let lead = self.constraints.lead_cells_in(system, y, m);
         let total = system.days_in_month(y, m) as usize;
@@ -1069,13 +1101,16 @@ impl RangeCalendar {
                         + 1;
                     self.range_spill_cell(
                         system.to_gregorian(previous_year, previous_month, day as u32),
-                        true,
+                        RangeCellMeta {
+                            outside_month: true,
+                            key: format!(
+                                "{}-{y}-{m}-outside-{previous_year}-{previous_month}-day-{day}",
+                                frame.base
+                            ),
+                            slot: CellSlot { column, columns: 7 },
+                        },
                         frame,
-                        format!(
-                            "{}-{y}-{m}-outside-{previous_year}-{previous_month}-day-{day}",
-                            frame.base
-                        ),
-                        CellSlot { column, columns: 7 },
+                        window,
                         cx,
                     )
                 } else {
@@ -1083,10 +1118,13 @@ impl RangeCalendar {
                     if day <= total {
                         self.range_spill_cell(
                             system.to_gregorian(y, m, day as u32),
-                            false,
+                            RangeCellMeta {
+                                outside_month: false,
+                                key: format!("{}-{y}-{m}-day-{day}", frame.base),
+                                slot: CellSlot { column, columns: 7 },
+                            },
                             frame,
-                            format!("{}-{y}-{m}-day-{day}", frame.base),
-                            CellSlot { column, columns: 7 },
+                            window,
                             cx,
                         )
                     } else {
@@ -1094,13 +1132,16 @@ impl RangeCalendar {
                         let next_day = day - total;
                         self.range_spill_cell(
                             system.to_gregorian(next_year, next_month, next_day as u32),
-                            true,
+                            RangeCellMeta {
+                                outside_month: true,
+                                key: format!(
+                                    "{}-{y}-{m}-outside-{next_year}-{next_month}-day-{next_day}",
+                                    frame.base
+                                ),
+                                slot: CellSlot { column, columns: 7 },
+                            },
                             frame,
-                            format!(
-                                "{}-{y}-{m}-outside-{next_year}-{next_month}-day-{next_day}",
-                                frame.base
-                            ),
-                            CellSlot { column, columns: 7 },
+                            window,
                             cx,
                         )
                     }
@@ -1149,7 +1190,7 @@ impl RangeCalendar {
             .flex()
             .flex_col()
             .gap(px(4.));
-        let year_label = self.system().year_labels();
+        let year_label = self.system().year_labels_with_format(self.format.as_ref());
         for chunk in view.years.chunks(3) {
             let mut row = div().flex().flex_shrink_0().gap(px(4.));
             for &year in chunk {
@@ -1516,6 +1557,8 @@ impl RenderOnce for RangeCalendar {
             selection_before_anchor: &selection_before_anchor,
             base: &base,
             focused: ring_at,
+            grid_focus: &grid_focus,
+            recorded_active_cell: std::cell::Cell::new(false),
             anchor,
             visible_start: matches!(self.duration, VisibleDuration::Days(_)).then_some(anchor),
             cell_size: column_width / 7.,
@@ -2130,7 +2173,7 @@ impl RenderOnce for RangeCalendar {
                         .child(calendar_view::panel_header(title, previous, next)),
                 );
                 col = col.child(self.weekday_header(visible_start, window, cx));
-                col = col.child(self.month_grid(y, m, &frame, cx));
+                col = col.child(self.month_grid(y, m, &frame, window, cx));
                 row = row.child(col);
             }
             root = root.child(headings);
@@ -2185,10 +2228,13 @@ impl RenderOnce for RangeCalendar {
                     line = line.child(match date {
                         Some(date) => self.range_cell(
                             date,
-                            false,
+                            RangeCellMeta {
+                                outside_month: false,
+                                key: format!("{base}-{}", date.format_iso()),
+                                slot: CellSlot { column, columns: 7 },
+                            },
                             &frame,
-                            format!("{base}-{}", date.format_iso()),
-                            CellSlot { column, columns: 7 },
+                            window,
                             cx,
                         ),
                         None => div().size(px(36.)).into_any_element(),
@@ -2228,7 +2274,7 @@ impl RenderOnce for RangeCalendar {
         }
         root = root.child(viewport);
 
-        root = util::apply_sx(root, &self.sx);
+        root = util::apply_sx(root, self.sx.as_deref());
         let app_name = if let Some(&(year, month)) = months.first() {
             self.month_heading_text(year, month)
         } else {
@@ -2251,7 +2297,9 @@ impl RenderOnce for RangeCalendar {
                 },
             )
         });
-        root = util::record_focus_bounds(root, &grid_focus, window, cx);
+        if !frame.recorded_active_cell.get() {
+            root = util::record_focus_bounds(root, &grid_focus, window, cx);
+        }
 
         if columns > 1 {
             let heading = heading_focuses

@@ -174,7 +174,7 @@ fn table_names_belong_to_the_grid_and_tree_grid(cx: &mut TestAppContext) {
     });
 }
 
-#[cfg(feature = "gallery-source")]
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
 #[gpui::test]
 fn table_observer_counts_siblings_and_exposes_responsive_tree_controls(cx: &mut TestAppContext) {
     use herogpui_components::a11y::{
@@ -240,7 +240,7 @@ fn table_observer_counts_siblings_and_exposes_responsive_tree_controls(cx: &mut 
     }
 }
 
-#[cfg(feature = "gallery-source")]
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
 #[gpui::test]
 fn table_observer_keeps_loaded_rows_without_offscreen_hit_targets(cx: &mut TestAppContext) {
     use herogpui_components::a11y::{
@@ -282,7 +282,7 @@ fn table_observer_keeps_loaded_rows_without_offscreen_hit_targets(cx: &mut TestA
     }
 }
 
-#[cfg(feature = "gallery-source")]
+#[cfg(any(feature = "gallery-source", feature = "test-support"))]
 #[gpui::test]
 fn table_observer_retains_offscreen_column_names_and_grid_indices(cx: &mut TestAppContext) {
     use herogpui_components::a11y::{

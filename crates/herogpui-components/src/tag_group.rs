@@ -615,7 +615,7 @@ impl RenderOnce for TagGroup {
                     .text_color(colors.muted)
                     .child(text.to_string()),
             );
-            return crate::util::apply_sx(with_description(root), &self.sx);
+            return crate::util::apply_sx(with_description(root), self.sx.as_deref());
         }
 
         let mut list = div().relative().flex().flex_row().flex_wrap().gap(px(6.));
@@ -1246,7 +1246,7 @@ impl RenderOnce for TagGroup {
             })
         }));
 
-        crate::util::apply_sx(with_description(root), &self.sx)
+        crate::util::apply_sx(with_description(root), self.sx.as_deref())
     }
 }
 

@@ -196,6 +196,7 @@ pub struct RadioGroup {
     options_sx: Option<Box<gpui::StyleRefinement>>,
     option_layout: Option<OptionLayout>,
     control_size: Option<Pixels>,
+    recipes: Vec<SharedString>,
 }
 
 type OptionLayout =
@@ -325,7 +326,15 @@ impl RadioGroup {
             options_sx: None,
             option_layout: None,
             control_size: None,
+            recipes: Vec::new(),
         }
+    }
+
+    /// Named theme overlay from [`herogpui_theme::ComponentThemes::radio`].
+    /// Stackable; a missing name adds no override.
+    pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
+        self.recipes.push(name.into());
+        self
     }
 
     /// The `<Label>` v3 composes inside the group.
@@ -615,6 +624,11 @@ impl RenderOnce for RadioGroup {
             })
             .collect();
 
+        let radio_theme = cx
+            .theme()
+            .components
+            .radio
+            .resolve_named("radio", &self.recipes);
         let sem = *cx.role(Color::Accent);
         let colors = cx.colors().clone();
         let layout = cx.layout().clone();
@@ -624,7 +638,17 @@ impl RenderOnce for RadioGroup {
         // control, which v3's own comment rounds to 6px. (8px is its *pressed*
         // size, `scale: 0.5714`.)
         let (circle, dot, text, gap) = self.size.metrics();
-        let circle = self.control_size.unwrap_or(circle);
+        let circle = self
+            .control_size
+            .or(radio_theme.control_size.map(|s| s.max(px(1.))))
+            .unwrap_or(circle);
+        let dot = radio_theme.indicator_size.map_or(dot, |s| s.max(px(1.)));
+        let active_accent = radio_theme
+            .accent_color
+            .map_or(sem.color, |c| c.resolve(&colors));
+        let unselected_border = radio_theme
+            .border_color
+            .map_or(colors.field.border, |c| c.resolve(&colors));
         // The override reaches the option labels only; the control circle's
         // press box keeps the size step's metrics below.
         let label_text = self.text_size.unwrap_or(text);
@@ -704,7 +728,13 @@ impl RenderOnce for RadioGroup {
                 .size(circle)
                 .rounded(control_radius)
                 .flex_shrink_0()
-                .border(layout.field_border_width)
+                .border(if f32::from(layout.field_border_width) > 0.0 {
+                    layout.field_border_width
+                } else if radio_theme.border_color.is_some() && !is_selected {
+                    px(1.)
+                } else {
+                    px(0.)
+                })
                 // HeroUI removes the field border from the selected control;
                 // the accent fill owns that edge. An enabled custom theme can
                 // expose a nonzero field border, so keep the selected state
@@ -712,9 +742,9 @@ impl RenderOnce for RadioGroup {
                 .border_color(if is_selected {
                     gpui::transparent_black()
                 } else {
-                    colors.field.border
+                    unselected_border
                 })
-                .bg(if is_selected { sem.color } else { control_bg })
+                .bg(if is_selected { active_accent } else { control_bg })
                 .when(is_hovered && !row_disabled, |el| {
                     el.border_color(colors.field.border_hover())
                         .when(!is_selected, |el| el.bg(hover_bg))
@@ -1015,12 +1045,12 @@ impl RenderOnce for RadioGroup {
         if let Some(description) = &self.description {
             root = root.child(crate::field::Description::new(description.clone()));
         }
-        root = root.child(crate::util::apply_sx(group, &self.options_sx));
+        root = root.child(crate::util::apply_sx(group, self.options_sx.as_deref()));
         let error = is_invalid.then(|| self.error_message.clone()).flatten();
         if let Some(error) = crate::anim::field_error_panel(&self.id, error, window, cx) {
             root = root.child(error);
         }
-        root = crate::util::apply_sx(root, &self.sx);
+        root = crate::util::apply_sx(root, self.sx.as_deref());
         root
     }
 }
@@ -1029,44 +1059,42 @@ impl RenderOnce for RadioGroup {
 mod tests {
     use super::*;
 
-    /// Pure internal allocation-sharing invariant with no headless observable
-    /// handle: render wraps the walk list and the value list in `Arc` so every
-    /// enabled option's key handler clones the pointer rather than cloning the
-    /// `Vec` per option.
-    #[test]
-    fn option_key_handlers_share_walk_and_value_lists() {
-        let source = include_str!("radio_group.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("let stops: std::sync::Arc<Vec<usize>> = std::sync::Arc::new("),
-            "the walk list must be one Arc shared by every enabled option"
-        );
-        assert!(
-            source.contains(
-                "let option_values: std::sync::Arc<Vec<SharedString>> = std::sync::Arc::new("
-            ),
-            "the value list must be one Arc shared by every enabled option"
-        );
-        assert!(
-            source.contains("let key_stops = stops.clone();"),
-            "each enabled option must clone the shared walk list"
-        );
-        assert!(
-            source.contains("let key_values = option_values.clone();"),
-            "each enabled option must clone the shared value list"
-        );
+    /// Arrow navigation walks enabled stops only, skipping disabled options
+    /// and wrapping around cleanly.
+    #[gpui::test]
+    fn option_key_handlers_skip_disabled_options_and_wrap(cx: &mut gpui::TestAppContext) {
+        let picked = Rc::new(RefCell::new(Vec::<String>::new()));
+        let seen = picked.clone();
+        let (_, vcx) = crate::test_probe::render_in(cx, move |_, _| {
+            let seen = seen.clone();
+            RadioGroup::new(
+                "rg-walk",
+                vec![
+                    RadioOption::new("Alpha"),
+                    RadioOption::new("Beta").is_disabled(true),
+                    RadioOption::new("Gamma"),
+                ],
+            )
+            .default_value("Alpha")
+            .on_change(move |value, _, _| {
+                seen.borrow_mut().push(value.to_string());
+            })
+            .into_any_element()
+        });
+        vcx.update(|window, cx| {
+            crate::util::set_focus_visible(true, cx);
+            window.focus_next(cx);
+            assert!(window.focused(cx).is_some(), "RadioGroup must take focus");
+        });
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
 
-        // The clones above are `Arc::clone`: two handles to one allocation.
-        let stops: std::sync::Arc<Vec<usize>> = std::sync::Arc::new(vec![0, 1, 2]);
-        let values: std::sync::Arc<Vec<SharedString>> =
-            std::sync::Arc::new(vec![SharedString::from("v0")]);
-        let walk = std::sync::Arc::clone(&stops);
-        let list = std::sync::Arc::clone(&values);
-        assert!(
-            std::sync::Arc::ptr_eq(&walk, &stops) && std::sync::Arc::ptr_eq(&list, &values),
-            "Arc clones of the walk and value lists must share pointer identity"
+        vcx.simulate_keystrokes("down");
+        vcx.simulate_keystrokes("down");
+        assert_eq!(
+            picked.borrow().as_slice(),
+            ["Gamma", "Alpha"],
+            "Down from Alpha must skip disabled Beta -> Gamma and wrap back to Alpha"
         );
     }
 

@@ -373,7 +373,7 @@ impl RenderOnce for AvatarGroup {
             })
             .when(self.is_grid, |el| el.flex_wrap().gap(px(12.)))
             .children(children);
-        crate::util::apply_sx(root, &self.sx)
+        crate::util::apply_sx(root, self.sx.as_deref())
     }
 }
 

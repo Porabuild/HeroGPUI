@@ -358,6 +358,12 @@
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/radius_builders.rs",
           "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
+          "match": "mentions-type"
         }
       ],
       "audits": [
@@ -422,6 +428,18 @@
           "match": "mentions-type"
         },
         {
+          "module": "a11y_pickers_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "font_seams",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/font_seams.rs",
@@ -467,6 +485,18 @@
           "module": "radius_builders",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
           "match": "mentions-type"
         },
         {
@@ -577,6 +607,7 @@
       "audits": [
         ".shots/a11y_audit.py",
         ".shots/api_audit.py",
+        ".shots/design_audit.py",
         ".shots/extra_audit.py"
       ]
     },
@@ -608,6 +639,12 @@
           "suite": "suite_controls",
           "file": "crates/herogpui-components/tests/badge_parts.rs",
           "match": "name"
+        },
+        {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
         },
         {
           "module": "feedback",
@@ -779,6 +816,12 @@
           "module": "a11y_overlays_deep",
           "suite": "suite_foundations",
           "file": "crates/herogpui-components/tests/a11y_overlays_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "a11y_pickers_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_pickers_deep.rs",
           "match": "mentions-type"
         },
         {
@@ -995,6 +1038,12 @@
           "module": "overlays",
           "suite": "suite_overlays",
           "file": "crates/herogpui-components/tests/overlays.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "parts_pagination",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/parts_pagination.rs",
           "match": "mentions-type"
         },
         {
@@ -1242,6 +1291,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "context_menu",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/context_menu.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "date_picker_close",
           "suite": "suite_pickers",
           "file": "crates/herogpui-components/tests/date_picker_close.rs",
@@ -1254,6 +1309,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "i18n",
           "suite": "suite_foundations",
           "file": "crates/herogpui-components/tests/i18n.rs",
@@ -1263,6 +1324,12 @@
           "module": "render_props",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/render_props.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
           "match": "mentions-type"
         }
       ],
@@ -1317,6 +1384,12 @@
           "module": "radius_painted",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
           "match": "mentions-type"
         },
         {
@@ -1389,6 +1462,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "fields",
           "suite": "suite_fields",
           "file": "crates/herogpui-components/tests/fields.rs",
@@ -1413,6 +1492,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "interaction",
           "suite": "suite_controls",
           "file": "crates/herogpui-components/tests/interaction.rs",
@@ -1434,6 +1519,12 @@
           "module": "size_enums_deep",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/size_enums_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
           "match": "mentions-type"
         },
         {
@@ -1558,6 +1649,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "radius_painted",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/radius_painted.rs",
@@ -1669,6 +1766,12 @@
           "module": "sheet_deep",
           "suite": "suite_overlays",
           "file": "crates/herogpui-components/tests/sheet_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
           "match": "mentions-type"
         },
         {
@@ -1902,6 +2005,12 @@
           "module": "overlay_stack_color_deep",
           "suite": "suite_overlays",
           "file": "crates/herogpui-components/tests/overlay_stack_color_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
           "match": "mentions-type"
         }
       ],
@@ -2165,6 +2274,12 @@
           "match": "name"
         },
         {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "fields",
           "suite": "suite_fields",
           "file": "crates/herogpui-components/tests/fields.rs",
@@ -2195,6 +2310,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "overlay_stack_pickers_deep",
           "suite": "suite_overlays",
           "file": "crates/herogpui-components/tests/overlay_stack_pickers_deep.rs",
@@ -2219,9 +2340,21 @@
           "match": "mentions-type"
         },
         {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "text_fields",
           "suite": "suite_fields",
           "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
           "match": "mentions-type"
         },
         {
@@ -2294,6 +2427,12 @@
           "module": "field_keyboard_contracts",
           "suite": "suite_fields",
           "file": "crates/herogpui-components/tests/field_keyboard_contracts.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "focus_ring_overlay",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/focus_ring_overlay.rs",
           "match": "mentions-type"
         },
         {
@@ -2427,6 +2566,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "value_props",
           "suite": "suite_fields",
           "file": "crates/herogpui-components/tests/value_props.rs",
@@ -2495,6 +2640,12 @@
           "module": "form_state_lifecycle",
           "suite": "suite_fields",
           "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
           "match": "mentions-type"
         },
         {
@@ -2642,6 +2793,12 @@
           "suite": "suite_overlays",
           "file": "crates/herogpui-components/tests/popover_stack_deep.rs",
           "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
+          "match": "mentions-type"
         }
       ],
       "audits": [
@@ -2763,6 +2920,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "menu_bar",
           "suite": "suite_overlays",
           "file": "crates/herogpui-components/tests/menu_bar.rs",
@@ -2790,6 +2953,12 @@
           "module": "render_props",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/render_props.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
           "match": "mentions-type"
         },
         {
@@ -2964,7 +3133,7 @@
       },
       "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
       "crate_source": [
-        "crates/herogpui-components/src/input.rs"
+        "crates/herogpui-components/src/input"
       ],
       "tests": [
         {
@@ -3082,6 +3251,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "sx_slot",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/sx_slot.rs",
@@ -3104,9 +3279,7 @@
         ".shots/a11y_audit.py",
         ".shots/api_audit.py",
         ".shots/behaviour_audit.py",
-        ".shots/design_audit.py",
-        ".shots/extra_audit.py",
-        ".shots/state_audit.py"
+        ".shots/design_audit.py"
       ]
     },
     "input-group": {
@@ -3157,6 +3330,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/fields.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "font_seams",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/font_seams.rs",
@@ -3172,6 +3351,12 @@
           "module": "radius_builders",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
           "match": "mentions-type"
         },
         {
@@ -3229,9 +3414,21 @@
           "match": "mentions-type"
         },
         {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "radius_builders",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
           "match": "mentions-type"
         },
         {
@@ -3483,6 +3680,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "overlays",
           "suite": "suite_overlays",
           "file": "crates/herogpui-components/tests/overlays.rs",
@@ -3510,6 +3713,12 @@
           "module": "render_props",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/render_props.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
           "match": "mentions-type"
         },
         {
@@ -3620,6 +3829,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "control_slots",
           "suite": "suite_foundations",
           "file": "crates/herogpui-components/tests/control_slots.rs",
@@ -3653,6 +3868,12 @@
           "module": "radius_builders",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
           "match": "mentions-type"
         }
       ],
@@ -3719,6 +3940,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "field_keyboard_contracts",
           "suite": "suite_fields",
           "file": "crates/herogpui-components/tests/field_keyboard_contracts.rs",
@@ -3728,6 +3955,12 @@
           "module": "fields",
           "suite": "suite_fields",
           "file": "crates/herogpui-components/tests/fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "focus_ring_overlay",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/focus_ring_overlay.rs",
           "match": "mentions-type"
         },
         {
@@ -3764,6 +3997,12 @@
           "module": "slider_number_deep",
           "suite": "suite_pickers",
           "file": "crates/herogpui-components/tests/slider_number_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
           "match": "mentions-type"
         },
         {
@@ -3868,6 +4107,12 @@
           "module": "nav_deep",
           "suite": "suite_collections",
           "file": "crates/herogpui-components/tests/nav_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
           "match": "mentions-type"
         },
         {
@@ -4007,6 +4252,12 @@
           "module": "radius_builders",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
           "match": "mentions-type"
         },
         {
@@ -4180,6 +4431,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "fields",
           "suite": "suite_fields",
           "file": "crates/herogpui-components/tests/fields.rs",
@@ -4287,15 +4544,33 @@
           "match": "mentions-type"
         },
         {
+          "module": "context_menu",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/context_menu.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "date_picker_close",
           "suite": "suite_pickers",
           "file": "crates/herogpui-components/tests/date_picker_close.rs",
           "match": "mentions-type"
         },
         {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "render_props",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/render_props.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
           "match": "mentions-type"
         }
       ],
@@ -4385,7 +4660,7 @@
       },
       "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
       "crate_source": [
-        "crates/herogpui-components/src/input.rs"
+        "crates/herogpui-components/src/input"
       ],
       "tests": [
         {
@@ -4441,8 +4716,6 @@
         ".shots/a11y_audit.py",
         ".shots/api_audit.py",
         ".shots/behaviour_audit.py",
-        ".shots/design_audit.py",
-        ".shots/extra_audit.py",
         ".shots/state_audit.py"
       ]
     },
@@ -4487,7 +4760,7 @@
       },
       "reference_metadata": "gallery/src/pages/reference_metadata/pickers.rs",
       "crate_source": [
-        "crates/herogpui-components/src/select.rs"
+        "crates/herogpui-components/src/select"
       ],
       "tests": [
         {
@@ -4641,9 +4914,21 @@
           "match": "mentions-type"
         },
         {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "table_extras",
           "suite": "suite_tables_layout",
           "file": "crates/herogpui-components/tests/table_extras.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
           "match": "mentions-type"
         },
         {
@@ -4655,12 +4940,9 @@
       ],
       "audits": [
         ".shots/a11y_audit.py",
-        ".shots/anim_audit.py",
         ".shots/api_audit.py",
         ".shots/behaviour_audit.py",
-        ".shots/design_audit.py",
-        ".shots/inert_audit.py",
-        ".shots/state_audit.py"
+        ".shots/inert_audit.py"
       ]
     },
     "separator": {
@@ -4745,6 +5027,18 @@
           "suite": "suite_foundations",
           "file": "crates/herogpui-components/tests/a11y_overlays_deep.rs",
           "match": "mentions-type"
+        },
+        {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
+          "match": "mentions-type"
         }
       ],
       "audits": [
@@ -4752,6 +5046,7 @@
         ".shots/anatomy_audit.py",
         ".shots/api_audit.py",
         ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
         ".shots/state_audit.py"
       ]
     },
@@ -4831,7 +5126,7 @@
       },
       "reference_metadata": "gallery/src/pages/reference_metadata/controls.rs",
       "crate_source": [
-        "crates/herogpui-components/src/slider.rs"
+        "crates/herogpui-components/src/slider"
       ],
       "tests": [
         {
@@ -4936,7 +5231,6 @@
         ".shots/anatomy_audit.py",
         ".shots/api_audit.py",
         ".shots/behaviour_audit.py",
-        ".shots/design_audit.py",
         ".shots/inert_audit.py",
         ".shots/state_audit.py"
       ]
@@ -5128,9 +5422,21 @@
           "match": "mentions-type"
         },
         {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "interaction",
           "suite": "suite_controls",
           "file": "crates/herogpui-components/tests/interaction.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
           "match": "mentions-type"
         },
         {
@@ -5195,7 +5501,7 @@
       },
       "reference_metadata": "gallery/src/pages/reference_metadata/data_display.rs",
       "crate_source": [
-        "crates/herogpui-components/src/table.rs"
+        "crates/herogpui-components/src/table"
       ],
       "tests": [
         {
@@ -5241,9 +5547,21 @@
           "match": "mentions-type"
         },
         {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "context_menu",
           "suite": "suite_overlays",
           "file": "crates/herogpui-components/tests/context_menu.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
           "match": "mentions-type"
         },
         {
@@ -5265,7 +5583,6 @@
         ".shots/api_audit.py",
         ".shots/behaviour_audit.py",
         ".shots/demo_audit.py",
-        ".shots/design_audit.py",
         ".shots/state_audit.py"
       ]
     },
@@ -5374,6 +5691,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "sx_radius_parts",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/sx_radius_parts.rs",
@@ -5471,6 +5794,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "nav_deep",
           "suite": "suite_collections",
           "file": "crates/herogpui-components/tests/nav_deep.rs",
@@ -5492,6 +5821,12 @@
           "module": "render_props",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/render_props.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
           "match": "mentions-type"
         },
         {
@@ -5543,6 +5878,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "focus_ring_overlay",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/focus_ring_overlay.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "forms_deep",
           "suite": "suite_fields",
           "file": "crates/herogpui-components/tests/forms_deep.rs",
@@ -5586,7 +5927,7 @@
       },
       "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
       "crate_source": [
-        "crates/herogpui-components/src/input.rs"
+        "crates/herogpui-components/src/input"
       ],
       "tests": [
         {
@@ -5612,8 +5953,6 @@
         ".shots/a11y_audit.py",
         ".shots/api_audit.py",
         ".shots/behaviour_audit.py",
-        ".shots/design_audit.py",
-        ".shots/extra_audit.py",
         ".shots/state_audit.py"
       ]
     },
@@ -5685,6 +6024,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "i18n",
           "suite": "suite_foundations",
           "file": "crates/herogpui-components/tests/i18n.rs",
@@ -5694,6 +6039,12 @@
           "module": "radius_builders",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
           "match": "mentions-type"
         },
         {
@@ -5776,9 +6127,21 @@
           "match": "mentions-type"
         },
         {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "feedback",
           "suite": "suite_feedback",
           "file": "crates/herogpui-components/tests/feedback.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
           "match": "mentions-type"
         },
         {
@@ -5878,6 +6241,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "focus_ring_overlay",
           "suite": "suite_foundations",
           "file": "crates/herogpui-components/tests/focus_ring_overlay.rs",
@@ -5899,6 +6268,12 @@
           "module": "radius_painted",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
           "match": "mentions-type"
         }
       ],
@@ -5980,6 +6355,12 @@
           "module": "nav_deep",
           "suite": "suite_collections",
           "file": "crates/herogpui-components/tests/nav_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
           "match": "mentions-type"
         }
       ],

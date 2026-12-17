@@ -1235,7 +1235,7 @@ impl RenderOnce for ColorField {
         if let Some(description) = self.description {
             root = root.child(crate::field::Description::new(description));
         }
-        util::apply_sx(root, &self.sx).into_any_element()
+        util::apply_sx(root, self.sx.as_deref()).into_any_element()
     }
 }
 

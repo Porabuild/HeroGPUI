@@ -10767,10 +10767,10 @@
         "prop": "role",
         "type": "'group' | 'region' | 'presentation'",
         "default": "'group'",
-        "description": "An explicit id exposes a group. Arbitrary role overrides are unavailable.",
+        "description": "Selects Group, Region, or Presentation (no group node) on a named container.",
         "rustOwner": "InputGroup",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "role(InputGroupRole)",
+        "status": "implemented"
       },
       {
         "owner": "TextField (pinned context)",
@@ -11872,10 +11872,10 @@
         "prop": "format",
         "type": "DateFormatterOptions",
         "default": "—",
-        "description": "Locale-aware heading format options require an internationalization layer.",
+        "description": "Formats month, year, era and calendar system via ICU4X.",
         "rustOwner": "Calendar",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "format(DateFormatOptions)",
+        "status": "implemented"
       },
       {
         "owner": "Calendar.YearPickerTriggerHeading",
@@ -11892,10 +11892,10 @@
         "prop": "format",
         "type": "DateFormatterOptions",
         "default": "{year: 'numeric'}",
-        "description": "Non-Gregorian year cells use the grid locale and calendar era. Custom formatting options are unsupported.",
+        "description": "Customizes year, era and calendar formatting alongside the grid locale.",
         "rustOwner": "Calendar",
-        "rust": "locale",
-        "status": "partial"
+        "rust": "format(DateFormatOptions)",
+        "status": "implemented"
       },
       {
         "owner": "Calendar.YearPickerGrid",
@@ -15141,10 +15141,10 @@
         "prop": "format",
         "type": "DateFormatterOptions",
         "default": "—",
-        "description": "Locale-aware heading formatting requires an internationalization layer.",
+        "description": "Formats month, year, era and calendar system via ICU4X.",
         "rustOwner": "RangeCalendar",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "format(DateFormatOptions)",
+        "status": "implemented"
       },
       {
         "owner": "RangeCalendar.YearPickerTriggerHeading",
@@ -15161,10 +15161,10 @@
         "prop": "format",
         "type": "DateFormatterOptions",
         "default": "{year: 'numeric'}",
-        "description": "Non-Gregorian year cells use the grid locale and calendar era. Custom formatting options are unsupported.",
+        "description": "Customizes year, era and calendar formatting alongside the grid locale.",
         "rustOwner": "RangeCalendar",
-        "rust": "locale",
-        "status": "partial"
+        "rust": "format(DateFormatOptions)",
+        "status": "implemented"
       },
       {
         "owner": "RangeCalendar.YearPickerGrid",
@@ -15771,12 +15771,12 @@
       {
         "owner": "Drawer.Dialog",
         "prop": "role",
-        "type": "string",
+        "type": "'dialog' | 'alertdialog'",
         "default": "\"dialog\"",
-        "description": "ARIA role override; gpui exposes no accessibility tree.",
+        "description": "Accessible dialog role.",
         "rustOwner": "Drawer",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "role(DialogRole)",
+        "status": "implemented"
       },
       {
         "owner": "Drawer.Dialog",
@@ -16403,7 +16403,7 @@
         "default": "\"dialog\"",
         "description": "Accessible dialog role.",
         "rustOwner": "Sheet",
-        "rust": "role(Role)",
+        "rust": "role(DialogRole)",
         "status": "implemented"
       },
       {
@@ -16956,12 +16956,12 @@
       {
         "owner": "Modal.Dialog",
         "prop": "role",
-        "type": "string",
+        "type": "'dialog' | 'alertdialog'",
         "default": "\"dialog\"",
-        "description": "ARIA role override; gpui exposes no accessibility tree.",
+        "description": "Accessible dialog role.",
         "rustOwner": "Modal",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "role(DialogRole)",
+        "status": "implemented"
       },
       {
         "owner": "Modal.Dialog",
@@ -21357,7 +21357,7 @@
         "prop": "sortDescriptor",
         "type": "SortDescriptor",
         "default": "—",
-        "description": "The header shows the current direction and the web gallery exposes aria-sort. The table does not reorder its own rows.",
+        "description": "The header shows the current direction and exposes AccessKit sort direction (Ascending/Descending) plus web aria-sort. The table does not reorder its own rows.",
         "rustOwner": "Table",
         "rust": "sort_descriptor(descriptor)",
         "status": "implemented"
@@ -23862,12 +23862,12 @@
       {
         "owner": "AlertDialog.Dialog",
         "prop": "role",
-        "type": "string",
+        "type": "'dialog' | 'alertdialog'",
         "default": "\"alertdialog\"",
-        "description": "ARIA role override; gpui exposes no accessibility tree.",
+        "description": "Accessible dialog role.",
         "rustOwner": "AlertDialog",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "role(DialogRole)",
+        "status": "implemented"
       },
       {
         "owner": "AlertDialog.Dialog",

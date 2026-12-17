@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, Label, ListBox, ListBoxItem, Modal, Select } from "@heroui/react";
+import { parseDate } from "@internationalized/date";
+import { Button, Calendar, Label, ListBox, ListBoxItem, Modal, Select, Sheet } from "@heroui/react";
 import type { ReactNode } from "react";
 
 /**
@@ -116,6 +117,89 @@ function ModalOpenFixture() {
 }
 
 /**
+ * Mirrors `sheet-basic` (gallery/src/pages/components/sheet.rs) in its opened
+ * state — `Sheet.Backdrop`, `Sheet.Content`, `Sheet.Dialog`, drag handle, close
+ * trigger, heading, body, and Cancel/Confirm secondary footer actions.
+ */
+function SheetOpenFixture() {
+  return (
+    <Sheet isOpen isDismissable>
+      <Sheet.Backdrop>
+        <Sheet.Content className="mx-auto max-h-[95vh] max-w-[420px]">
+          <Sheet.Dialog>
+            <Sheet.Handle />
+            <Sheet.CloseTrigger aria-label="Dismiss details" />
+            <Sheet.Header>
+              <Sheet.Heading>Sheet Title</Sheet.Heading>
+            </Sheet.Header>
+            <Sheet.Body>
+              <p className="text-sm text-muted">
+                This is a bottom sheet built with smooth drag-to-dismiss animations. Try dragging
+                the handle down to close, or use the close button.
+              </p>
+            </Sheet.Body>
+            <Sheet.Footer>
+              <Button variant="secondary">Cancel</Button>
+              <Button variant="secondary">Confirm</Button>
+            </Sheet.Footer>
+          </Sheet.Dialog>
+        </Sheet.Content>
+      </Sheet.Backdrop>
+    </Sheet>
+  );
+}
+
+/**
+ * Mirrors `sel-clear` (gallery/src/pages/components/pickers.rs): a single-select
+ * initialized to California with `Select.ClearButton` visible inside the 256px column.
+ */
+function SelectClearableFixture() {
+  return (
+    <div className="flex w-64 flex-col gap-3">
+      <Select defaultValue="california" placeholder="Select one">
+        <Label>State</Label>
+        <Select.Trigger>
+          <Select.Value />
+          <Select.ClearButton />
+          <Select.Indicator />
+        </Select.Trigger>
+        <Select.Popover>
+          <ListBox>
+            {STATES.map((state) => (
+              <ListBoxItem key={state.id} id={state.id}>
+                {state.label}
+              </ListBoxItem>
+            ))}
+          </ListBox>
+        </Select.Popover>
+      </Select>
+    </div>
+  );
+}
+
+/**
+ * Mirrors `cal-default` (gallery/src/pages/components/date_and_time.rs): a
+ * deterministic February 2025 month grid with fixed selection (`2025-02-14`).
+ */
+function CalendarUsageFixture() {
+  return (
+    <Calendar aria-label="Appointment date" defaultValue={parseDate("2025-02-14")}>
+      <Calendar.Header>
+        <Calendar.Heading />
+        <Calendar.NavButton slot="previous" />
+        <Calendar.NavButton slot="next" />
+      </Calendar.Header>
+      <Calendar.Grid>
+        <Calendar.GridHeader>
+          {(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}
+        </Calendar.GridHeader>
+        <Calendar.GridBody>{(date) => <Calendar.Cell date={date} />}</Calendar.GridBody>
+      </Calendar.Grid>
+    </Calendar>
+  );
+}
+
+/**
  * The fixture registry. Ids and stage overrides are mirrored in `FIXTURES` in
  * page.tsx (a server component cannot read across the client boundary); keep
  * the two lists in step when adding a fixture.
@@ -123,12 +207,21 @@ function ModalOpenFixture() {
 export const fixtures: FixtureEntry[] = [
   { id: "button-usage", label: "Button Usage", element: <ButtonUsageFixture /> },
   { id: "select-usage", label: "Select Usage", element: <SelectUsageFixture /> },
+  { id: "select-clearable", label: "Select Clearable", element: <SelectClearableFixture /> },
+  { id: "calendar-usage", label: "Calendar Usage", element: <CalendarUsageFixture /> },
   {
     id: "modal-open",
     label: "Modal Sizes — Md, open",
     stageWidth: 720,
     stageHeight: 480,
     element: <ModalOpenFixture />,
+  },
+  {
+    id: "sheet-open",
+    label: "Sheet Basic, open",
+    stageWidth: 720,
+    stageHeight: 480,
+    element: <SheetOpenFixture />,
   },
 ];
 

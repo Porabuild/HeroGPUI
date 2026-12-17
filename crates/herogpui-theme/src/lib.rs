@@ -26,7 +26,13 @@ pub use semantic::*;
 pub use theme::*;
 #[cfg(feature = "serde")]
 pub use theme_document::{
-    ColorPair, RoleOverride, Roles, SurfaceLevels, ThemeDocument, ThemeDocumentError,
+    BadgeStyleDocument, ButtonStyleDocument, CheckboxStyleDocument, ChipStyleDocument, ColorPair,
+    ComponentColorValue, ComponentThemeDocument, ComponentThemesDocument, MenuStyleDocument,
+    ModalStyleDocument, PopoverStyleDocument, RadioStyleDocument, RoleOverride, Roles,
+    SelectStyleDocument, SheetStyleDocument, SliderStyleDocument, SurfaceLevels,
+    SwitchStyleDocument, TableStyleDocument, TabsStyleDocument, TextAreaStyleDocument,
+    TextFieldStyleDocument, ThemeDocument, ThemeDocumentError, ThemeSerializeError,
+    ToastStyleDocument, ToggleButtonStyleDocument, TooltipStyleDocument,
 };
 #[cfg(feature = "serde")]
 pub use theme_registry::{

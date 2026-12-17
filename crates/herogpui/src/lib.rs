@@ -195,8 +195,9 @@ pub use ::herogpui_core as core;
 // feature and without any of the components.
 #[cfg(feature = "core")]
 pub use ::herogpui_core::{
-    Backdrop, Color, CurrencySign, FieldVariant, NumberFormat, NumberStyle, Orientation, Placement,
-    Prominence, SelectionBehavior, SelectionMode, Size, SizeXl, UnitDisplay, Variant,
+    Backdrop, ChipVariant, Color, CurrencySign, FieldVariant, NumberFormat, NumberStyle,
+    Orientation, Placement, Prominence, SelectionBehavior, SelectionMode, Size, SizeXl,
+    ToggleVariant, UnitDisplay, Variant,
 };
 /// The semantic and layout token layer. [`ThemeProvider`] is a GPUI global;
 /// read it through [`ActiveTheme`].
@@ -209,15 +210,22 @@ pub use ::herogpui_theme as theme;
 pub use ::herogpui_theme::{
     follow_system_appearance, set_reduce_motion, set_theme, set_unknown_recipe_diagnostic_handler,
     stop_following_system_appearance, toggle_light_dark, toggle_reduce_motion, use_theme,
-    with_unknown_recipe_diagnostic_handler, ActiveTheme, Appearance, ButtonStyle, ComponentColor,
-    ComponentTheme, ComponentThemes, MenuStyle, PopoverStyle, SelectStyle, SliderStyle,
-    SwitchStyle, TabsStyle, TextAreaStyle, TextFieldStyle, Theme, ThemeProvider, TooltipStyle,
-    UnknownRecipeDiagnostic, UnknownRecipeDiagnosticHandler,
+    with_unknown_recipe_diagnostic_handler, ActiveTheme, Appearance, BadgeStyle, ButtonStyle,
+    CheckboxStyle, ChipStyle, ComponentColor, ComponentColorToken, ComponentTheme, ComponentThemes,
+    MenuStyle, ModalStyle, PopoverStyle, RadioStyle, SelectStyle, SheetStyle, SliderStyle,
+    SwitchStyle, TableStyle, TabsStyle, TextAreaStyle, TextFieldStyle, Theme, ThemeProvider,
+    ToastStyle, ToggleButtonStyle, TooltipStyle, UnknownRecipeDiagnostic,
+    UnknownRecipeDiagnosticHandler,
 };
 #[cfg(feature = "serde")]
 pub use ::herogpui_theme::{
-    load_themes_dir, presets, register_theme_json, ThemeDocument, ThemeDocumentError,
-    ThemeLoadError, THEME_SCHEMA,
+    load_themes_dir, presets, register_theme_json, BadgeStyleDocument, ButtonStyleDocument,
+    CheckboxStyleDocument, ChipStyleDocument, ComponentColorValue, ComponentThemeDocument,
+    ComponentThemesDocument, MenuStyleDocument, ModalStyleDocument, PopoverStyleDocument,
+    RadioStyleDocument, SelectStyleDocument, SheetStyleDocument, SliderStyleDocument,
+    SwitchStyleDocument, TableStyleDocument, TabsStyleDocument, TextAreaStyleDocument,
+    TextFieldStyleDocument, ThemeDocument, ThemeDocumentError, ThemeLoadError, ThemeSerializeError,
+    ToastStyleDocument, ToggleButtonStyleDocument, TooltipStyleDocument, THEME_SCHEMA,
 };
 #[cfg(feature = "watch")]
 pub use ::herogpui_theme::{watch_themes_dir, ThemeReload, ThemeWatcher, THEME_WATCH_INTERVAL};
@@ -377,19 +385,20 @@ pub mod prelude {
     pub use herogpui_components::*;
     #[cfg(feature = "core")]
     pub use herogpui_core::{
-        Backdrop, Color, CurrencySign, FieldVariant, NumberFormat, NumberStyle, Orientation,
-        Placement, Prominence, SelectionBehavior, SelectionMode, Size, SizeXl, UnitDisplay,
-        Variant,
+        Backdrop, ChipVariant, Color, CurrencySign, FieldVariant, NumberFormat, NumberStyle,
+        Orientation, Placement, Prominence, SelectionBehavior, SelectionMode, Size, SizeXl,
+        ToggleVariant, UnitDisplay, Variant,
     };
     #[cfg(feature = "theme")]
     pub use herogpui_theme::{
         follow_system_appearance, set_reduce_motion, set_theme,
         set_unknown_recipe_diagnostic_handler, stop_following_system_appearance, toggle_light_dark,
         toggle_reduce_motion, use_theme, with_unknown_recipe_diagnostic_handler, ActiveTheme,
-        Appearance, ButtonStyle, ComponentColor, ComponentTheme, ComponentThemes, MenuStyle,
-        PopoverStyle, SelectStyle, SliderStyle, SwitchStyle, TabsStyle, TextAreaStyle,
-        TextFieldStyle, Theme, ThemeProvider, TooltipStyle, UnknownRecipeDiagnostic,
-        UnknownRecipeDiagnosticHandler,
+        Appearance, BadgeStyle, ButtonStyle, CheckboxStyle, ChipStyle, ComponentColor,
+        ComponentColorToken, ComponentTheme, ComponentThemes, MenuStyle, ModalStyle, PopoverStyle,
+        RadioStyle, SelectStyle, SheetStyle, SliderStyle, SwitchStyle, TableStyle, TabsStyle,
+        TextAreaStyle, TextFieldStyle, Theme, ThemeProvider, ToastStyle, ToggleButtonStyle,
+        TooltipStyle, UnknownRecipeDiagnostic, UnknownRecipeDiagnosticHandler,
     };
 }
 
