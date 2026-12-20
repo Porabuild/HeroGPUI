@@ -1013,9 +1013,8 @@ impl Gallery {
                                 .title("Drawer Title")
                                 .placement(h::DrawerPlacement::Right)
                                 .child(gpui::div().child(
-                                    "This is a bottom drawer built with React Aria's Modal \
-                                     component. It slides up from the bottom of the screen \
-                                     with a smooth CSS transition.",
+                                    "This is a right-side drawer that slides in from the \
+                                     right edge of the screen with a smooth transition.",
                                 ))
                                 .footer_child(
                                     h::Button::new("dr-cancel")

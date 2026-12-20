@@ -7,14 +7,12 @@ use herogpui_theme::ActiveTheme;
 use crate::app::Gallery;
 use crate::pages::{code_block, doc_page, nav_sections, para, Page};
 
-const INSTALL_MAIN_RS: &str = r#"// Cargo.toml: herogpui = "0.16.2"
+const INSTALL_MAIN_RS: &str = r#"// Cargo.toml: herogpui = "0.17.0"
 // `herogpui` re-exports GPUI itself, so this glob is GPUI too.
 use herogpui::*;
 
-const FONT_FAMILY: &str = if cfg!(target_arch = "wasm32") {
+const FONT_FAMILY: &str = if cfg!(any(target_arch = "wasm32", target_os = "macos")) {
     "Inter Variable"
-} else if cfg!(target_os = "macos") {
-    "Helvetica Neue"
 } else if cfg!(target_os = "linux") {
     "Ubuntu"
 } else {
@@ -128,7 +126,7 @@ impl Gallery {
         doc_page(
             "Installation",
             "Add one dependency. HeroGPUI re-exports GPUI, so `herogpui` is the whole install; then register its embedded assets and initialize the theme provider.",
-            r#"herogpui = "0.16.2""#,
+            r#"herogpui = "0.17.0""#,
             vec![
                 ("Setup GPUI", code_block(INSTALL_MAIN_RS, cx)),
                 (
@@ -315,11 +313,12 @@ fn feature_row(title: &str, desc: &str, cx: &App) -> gpui::AnyElement {
             gpui::div()
                 .mt(px(6.))
                 .size(px(8.))
+                .flex_shrink_0()
                 .rounded_full()
                 .bg(colors.accent.color),
         )
         .child(
-            gpui::div().flex().flex_col().child(
+            gpui::div().flex().flex_1().min_w_0().flex_col().child(
                 gpui::div()
                     .text_size(px(14.))
                     .line_height(px(22.))
@@ -334,7 +333,7 @@ fn feature_row(title: &str, desc: &str, cx: &App) -> gpui::AnyElement {
 pub(super) fn doc_code_blocks() -> Vec<(&'static str, &'static str)> {
     vec![
         ("Installation/main.rs", INSTALL_MAIN_RS),
-        ("Installation/import", r#"herogpui = "0.16.2""#),
+        ("Installation/import", r#"herogpui = "0.17.0""#),
         (
             "Theming/import",
             "use herogpui::theme::{ThemeProvider, ActiveTheme};",

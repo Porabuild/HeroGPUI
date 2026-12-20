@@ -447,6 +447,7 @@ impl RowKeyNav {
                 cx.notify();
             });
             window.focus(&self.table_focus, cx);
+            crate::util::set_focus_visible(true, cx);
             cx.stop_propagation();
         }
     }

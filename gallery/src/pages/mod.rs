@@ -1185,7 +1185,6 @@ impl RenderOnce for DocsCodeBlock {
             .overflow_x_scroll()
             .restrict_scroll_to_axis()
             .whitespace_nowrap()
-            .bg(gpui::rgb(CODE_BG))
             .font_family(crate::app::MONO_FONT)
             .text_size(px(CODE_TEXT_SIZE))
             .line_height(px(CODE_LINE_HEIGHT))
