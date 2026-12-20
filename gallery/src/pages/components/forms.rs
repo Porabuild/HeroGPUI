@@ -1655,6 +1655,7 @@ impl Gallery {
                         h::Input::new(self.demo_text("in-invalid", "", cx))
                             .label("Invalid")
                             .placeholder("Taken name")
+                            .is_invalid(true)
                             .error_message("That name is taken.")
                             .into_any_element(),
                         h::Input::new(self.demo_text("in-disabled", "", cx))

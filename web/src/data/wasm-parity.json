@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "a5130dbc7bb7fc9cf766912cb591547037ab4a2d04420466246ebc8819aa5c3c",
+  "inputsSha256": "d0973f97944cc97fcc1210d526375667a38f78a7018ce2da9af02217c5233487",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -831,8 +831,8 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-picker/Open / Placement": {
-      "codeSha256": "3826e9ed430850719b774c94dd00e87e82dbef3797488ed4ce2a7e23f9a24114",
-      "descriptionSha256": "fbf26f07c7ace043cdd303a8e701955503d602c17b121236dce90074ce59dde6"
+      "codeSha256": "e5562ab116576551ab11c0486f4cf8418783323125fbc09ff1a3685b2e466570",
+      "descriptionSha256": "e0016bb2f40d94b380409b30af41c398e91f1c911d8428042f2b49def226ae64"
     },
     "color-picker/Usage": {
       "codeSha256": "5c5353c46a246acd643aa9d9e1fac633c445abf72457111861638f349d82ea7d",
@@ -1283,7 +1283,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "drawer/Usage": {
-      "codeSha256": "5c1e57173014778d1c5cc8933422e739d635d1abf297a3031d4614904875d1a5",
+      "codeSha256": "04382e6c870954e956a8cf94d909ca7a6ad0412050593ca83dc308ce6ef44c9d",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "drawer/With Form": {
@@ -1587,7 +1587,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "input/States": {
-      "codeSha256": "188b0c7116d6bdcc34bed72573ba622edf72d2425d0db6e9d30fd25eb30b5b14",
+      "codeSha256": "aefdaa483e10922e6ef740ee49ed4742513b502b25c661ef1cf1c8b8b1d35165",
       "descriptionSha256": "dc1dc27fbaf02b7df7ee26ca61f5dec5ade2b0a595b763b7c00aa7ae2577439f"
     },
     "input/Usage": {

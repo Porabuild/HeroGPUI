@@ -963,19 +963,22 @@ impl Gallery {
                 ),
                 (
                     "Open / Placement",
-                    "A controlled-open picker exercises the initial overlay mount and placement resolver without requiring a trigger press.",
-                    specimen_body("cp-open", col(vec![h::ColorPicker::new("cp-open", value)
-                        .default_value(value)
-                        .is_open(true)
-                        .placement(h::Placement::BottomStart)
-                        .label("Accent")
-                        .font_family(crate::app::MONO_FONT)
-                        .show_alpha(true)
-                        // Controlled open state intentionally ignores close
-                        // requests so the initial placement stays visible in
-                        // the visual specimen.
-                        .on_open_change(|_, _, _| {})
-                        .into_any_element()]), cx),
+                    "A controlled-open picker exercises the initial overlay mount and placement resolver when overlays are seeded open or when the trigger is pressed.",
+                    {
+                        let open = self.demo_overlay("cp-open");
+                        specimen_body("cp-open", col(vec![h::ColorPicker::new("cp-open", value)
+                            .default_value(value)
+                            .is_open(open)
+                            .placement(h::Placement::BottomStart)
+                            .label("Accent")
+                            .font_family(crate::app::MONO_FONT)
+                            .show_alpha(true)
+                            .on_open_change(cx.listener(|this, next: &bool, _, cx| {
+                                this.set_demo_flag("cp-open", *next);
+                                cx.notify();
+                            }))
+                            .into_any_element()]), cx)
+                    },
                 ),
             ],
             cx,

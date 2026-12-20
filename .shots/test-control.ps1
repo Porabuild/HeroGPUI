@@ -204,6 +204,8 @@ try {
     Assert-Control (Test-GalleryNeedsControlInput 'click:@trigger') '@id steps need in-process input'
     Assert-Control (Test-GalleryNeedsControlInput 'click:1,2 key:shift+tab') 'a modifier chord needs in-process input'
     Assert-Control (Test-GalleryNeedsControlInput 'key:ctrl-a') 'a dash chord needs in-process input'
+    Assert-Control (Test-GalleryNeedsControlInput 'scroll:100,200,-120') 'scroll steps need in-process input'
+    Assert-Control (Test-GalleryNeedsControlInput 'scroll-x:100,200,-120') 'scroll-x steps need in-process input'
     Assert-Control (-not (Test-GalleryNeedsControlInput 'click:1,2 key:tab key:down*3 type:hi wait:50')) 'plain steps stay posted'
     $converted = ConvertTo-GalleryInput -Do 'click:@a/b key:shift+tab key:ctrl+a*2 scroll:@l,-5 wheel:1' -Scale 1
     Assert-Control ($converted -eq 'click:@a/b key:shift-tab key:ctrl-a key:ctrl-a scroll:@l,-5 scroll:600,400,-120') "unexpected conversion: $converted"

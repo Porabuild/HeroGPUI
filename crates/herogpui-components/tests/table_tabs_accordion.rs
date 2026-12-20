@@ -280,6 +280,36 @@ fn table_page_keys_rove_a_plain_body_to_its_ends(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn table_header_down_enables_focus_visible_after_pointer_click(cx: &mut TestAppContext) {
+    let cx = open_host(cx, move || {
+        Table::new(vec![])
+            .id("tbl-header-fv")
+            .column(TableColumn::new("Name").allows_sorting(true))
+            .column(TableColumn::new("Role"))
+            .keyed_row("alpha", vec![tall_cell("Alpha"), tall_cell("CEO")])
+            .keyed_row("beta", vec![tall_cell("Beta"), tall_cell("CTO")])
+            .into_any_element()
+    });
+
+    // Click header to focus it via pointer (clears focus-visible).
+    click(cx, 60., 18.);
+    let visible_after_click = cx.read(herogpui_components::extend::focus_visible);
+    assert!(
+        !visible_after_click,
+        "pointer clicking a header must keep focus_visible false"
+    );
+
+    // Down from the focused header stops propagation while entering row 0,
+    // so the Table must turn focus_visible back on itself.
+    press(cx, "down");
+    let visible_after_down = cx.read(herogpui_components::extend::focus_visible);
+    assert!(
+        visible_after_down,
+        "Down from a clicked header must enable focus_visible for the focused body row"
+    );
+}
+
+#[gpui::test]
 fn table_focusable_header_preserves_fixed_column_width(cx: &mut TestAppContext) {
     let recorded = events();
     let for_view = recorded.clone();

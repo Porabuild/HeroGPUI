@@ -209,6 +209,7 @@ function Test-GalleryNeedsControlInput {
     foreach ($token in ($Do -split '\s+')) {
         if ($token -eq '') { continue }
         $kind, $arg = $token.Split(':', 2)
+        if ($kind -in @('scroll', 'scroll-x')) { return $true }
         if ($arg -and $arg.StartsWith('@')) { return $true }
         if ($kind -eq 'key' -and $arg -match '^(ctrl|control|shift|alt|cmd|super|win|secondary|function|fn)[-+].') { return $true }
     }

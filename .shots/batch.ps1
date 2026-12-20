@@ -162,8 +162,14 @@ function Invoke-Step($h, [string]$do, [int]$wheelX = 600, [int]$wheelY = 400) {
                 }
             }
             'wheel' {
+                $sp = New-Object Batch+POINT
+                $sp.X = $wheelX - $script:offX
+                $sp.Y = $wheelY - $script:offY
+                [void][Batch]::ClientToScreen($h, [ref]$sp)
+                $wheelLparam = [IntPtr](($sp.Y -shl 16) -bor ($sp.X -band 0xFFFF))
+                $wheelWparam = [IntPtr]([int64]((-120 -band 0xFFFF) -shl 16))
                 for ($i = 0; $i -lt [int]$arg; $i++) {
-                    [void][Batch]::PostMessage($h, $WM_MOUSEWHEEL, [IntPtr](-120 -shl 16), (Get-Lparam $wheelX $wheelY))
+                    [void][Batch]::PostMessage($h, $WM_MOUSEWHEEL, $wheelWparam, $wheelLparam)
                     Start-Sleep -Milliseconds 35
                 }
             }
