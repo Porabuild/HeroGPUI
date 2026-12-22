@@ -8,7 +8,7 @@ version covers `herogpui`, `herogpui-core`, `herogpui-theme`,
 
 ## [Unreleased]
 
-## [0.17.0] - 2026-12-17
+## [0.17.0] - 2026-12-22
 
 Upgrading from 0.16: see the
 [migration guide](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.17.md)
@@ -20,6 +20,7 @@ for each breaking or additive change, with before/after code.
 - Newly supported HeroUI v3.2.7 props and native AccessKit semantics: `Modal::role`, `Drawer::role`, and `AlertDialog::role` (`DialogRole`), `InputGroup::role` (`InputGroupRole`), `Calendar::format` and `RangeCalendar::format` (`DateFormatOptions`), AccessKit `SortDirection` (`aria-sort`) on sorted `Table` column headers, and AccessKit `HasPopup` on owned popup-opening controls (`Select`, `Autocomplete`, `ComboBox`, `DatePicker`, `DateRangePicker`, `ColorPicker`, `Sheet`, `MenuBar`, and `Menu` submenus).
 - Semantic headless UI test helpers in `herogpui::test` (`SemanticNode`, `TestWindowExt::{semantic_nodes, by_role, get_by_role, click_by_role}`, and re-exported `Role`, `HasPopup`, `SortDirection`, `Toggled`).
 - Desktop integration helpers: `MenuBar::{menus, to_os_menus}` and `MenuBarMenu::{key, label, to_os_menu}` for native OS menu bars, `extend::record_focus_bounds` (wired into `Calendar` and `RangeCalendar` active day cells for keyboard `ContextMenu` anchoring), and the `examples/desktop-workbench` multi-pane reference example.
+- `Tabs` & theme foreground tokens (#66): `TabTriggerState` and `TabItem::trigger_fn` for stateful custom/icon-only tab triggers; optional foreground tokens on `TabsStyle` (`tab_foreground`, `tab_hover_foreground`, `selected_foreground`), `SelectStyle` (`row_foreground`, `row_hover_foreground`, wired across `Select`, `ComboBox`, and `Autocomplete`), and `TableStyle` (`row_foreground`, `row_hover_foreground`, `selected_row_foreground`) with matching `ThemeDocument` / JSON schema fields; and `herogpui_core::composite_over` for Porter-Duff source-over color compositing.
 
 ### Changed
 
@@ -29,6 +30,8 @@ for each breaking or additive change, with before/after code.
 ### Fixed
 
 - Gallery and design token consistency (`REFERENCE_TODAY` `2025-12-25` determinism across native and web previews, tokenized scrollbar/skeleton/calendar surfaces, and refreshed upstream GPUI `=0.3.0` patch notes under `docs/upstream/prs/`).
+- `Tabs`, `ScrollShadow`, `ToggleButton`, and shared hover/tint paths (#66): dark translucent `Tabs` trays composite over the opaque backdrop before applying `hover_fill(true)` so hovered tabs stay dimmer than the selected indicator; per-tab interaction tracking and sibling hover clearing eliminate stale hover across repeated tab switches without intermediate mouse moves; `ToggleButton` reads `hovered` instead of `pressed` for resting hover; `anim::hover_fade` (`interaction: None`) and `anim::field_chrome_ramp` repaint on `true -> false` leave transitions while `Pagination`, `Calendar`, and `RangeCalendar` nav buttons keep `hover_fade` mounted with `.suppressed(...)`; `ScrollShadow` falls back to solid `sx` background and composites translucent fade colors; direct GPUI 0.3.0 `Svg` children without an explicit color receive resolved foreground tinting across `Tabs`, `TagGroup`, `Select`, `Accordion`, and `Pagination`; theme-derived washes in `Button`, `Dropdown`, and `Table` scale alpha via `.opacity(...)` instead of overwriting it.
+- Windows gallery QA and desktop polish (#64): `Table` enables `focus_visible` when pressing `Down`/`PageDown` from a clicked header into body rows; Color Picker open/placement specimen uses `demo_overlay`; Introduction cards prevent bullet dot collapse and text overflow; Input invalid specimen sets `is_invalid(true)`; `DocsCodeBlock` preserves rounded bottom corners; Drawer Usage copy matches `DrawerPlacement::Right`; Installation docs updated to `0.17.0` and `Inter Variable`; Windows `.shots` scroll drivers route scroll events and `WM_MOUSEWHEEL` coordinates reliably.
 
 ## [0.16.3] - 2026-12-14
 

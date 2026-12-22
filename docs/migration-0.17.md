@@ -17,7 +17,9 @@ herogpui = "0.17"
   recipes across all 19 component style structs,
   [newly supported props and accessibility](#newly-supported-props-and-accessibility),
   updated [`herogpui::test` semantic test helpers](#semantic-test-kit-helpers),
-  and [desktop OS menu bridge and focus anchor helpers](#desktop-os-menu-bridge-and-focus-anchor-helper).
+  and [desktop OS menu bridge and focus anchor helpers](#desktop-os-menu-bridge-and-focus-anchor-helper),
+  plus `TabItem::trigger_fn` (`TabTriggerState`), optional foreground tokens on
+  `TabsStyle`/`SelectStyle`/`TableStyle`, and `herogpui_core::composite_over`.
 
 ## `anim::hover_fade` takes `HoverFadeSpec`
 
@@ -58,6 +60,12 @@ layout/typography metrics.
 non-serializable closure recipe). In Rust builders,
 `ThemeBuilder::refine_components` merges into existing `ComponentThemes`
 overrides without replacing inherited entries.
+
+`TabsStyle` also gains optional `tab_foreground`, `tab_hover_foreground`, and
+`selected_foreground`; `SelectStyle` gains `row_foreground` and
+`row_hover_foreground` (wired across `Select`, `ComboBox`, and `Autocomplete`);
+and `TableStyle` gains `row_foreground`, `row_hover_foreground`, and
+`selected_row_foreground`.
 
 ## Newly supported props and accessibility
 

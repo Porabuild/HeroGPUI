@@ -166,6 +166,12 @@ Slider::new("vol", 0.5).recipe("pill");
 Input::new(&state).recipe("search");
 ```
 
+### Changes in 0.17.0
+
+- **Breaking (`herogpui-components`):** `anim::hover_fade` now takes 6 parameters with `HoverFadeSpec::new((idle, hovered))` instead of 8 positional parameters.
+- Serializable `ThemeDocument::components` recipes across all 19 `ComponentThemes` style documents (`serde`), `ThemeDocument::from_theme`, and `ThemeBuilder::refine_components`.
+- `TabItem::trigger_fn` (`TabTriggerState`) for stateful custom/icon-only tab triggers, `herogpui_core::composite_over` for Porter-Duff source-over compositing, and optional foreground tokens on `TabsStyle` (`tab_foreground`, `tab_hover_foreground`, `selected_foreground`), `SelectStyle` (`row_foreground`, `row_hover_foreground`), and `TableStyle` (`row_foreground`, `row_hover_foreground`, `selected_row_foreground`).
+
 ### Changes in 0.16.0
 
 - Migrated from `gpui-pre` `=0.3.11` to official `gpui` `=0.3.0` and `gpui_platform` `=0.3.0`, and bumped the minimum Rust version to 1.100 (`rust-toolchain.toml` 1.100.0).
@@ -220,7 +226,7 @@ These APIs are included in HeroGPUI 0.15.1.
 - Under `serde`, `ThemeDocument::components` (`ComponentThemesDocument`), `ComponentColorValue` (`"token"`, `"#hex"` / `"oklch(...)"`, or `{ "token": "...", "alpha": 0.15 }`), and `ThemeDocument::from_theme` round-trip pure-data themes and recipes.
 - Style fields are all `Option`. Unset keeps stock.
   - `SliderStyle` / `SwitchStyle`: `radius`
-  - `SelectStyle`: `variant`, `height`, `padding_x`, `trigger_text_size`, `row_height`, `row_padding_x`, `row_padding_y`, `row_text_size`, `panel_padding`, `radius`, `row_hover_bg`, `is_bare`
+  - `SelectStyle`: `variant`, `height`, `padding_x`, `trigger_text_size`, `row_height`, `row_padding_x`, `row_padding_y`, `row_text_size`, `panel_padding`, `radius`, `row_hover_bg`, `row_foreground`, `row_hover_foreground`, `is_bare`
   - `MenuStyle`: `panel_min_width`, `panel_max_width`, `panel_max_height`, `panel_padding`, `panel_gap`, `row_height`, `row_padding_x`, `row_padding_y`, `row_text_size`, `row_gap`, `row_hover_bg`, `row_hover_foreground`, `radius`, `animate_entry`
   - `TextFieldStyle`: `variant`, `height`, `padding_x`, `text_size`, `radius`, `is_bare`, `background`, `foreground`, `placeholder`
   - `ButtonStyle`: `variant`, `size`, `radius`, `background`, `foreground`, `hover_bg`, `hover_foreground`, `pressed_bg`, `pressed_foreground`, `disabled_foreground`, `style`
