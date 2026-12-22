@@ -2,8 +2,8 @@
 # HeroGPUI parity coverage report
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
-Inventory date: `2026-12-20`
-Inventory verification: `722e9b5e943df13d66a2afef76e64a97a131ebbcdf527dcbb22a750bb26c1446`
+Inventory date: `2026-12-22`
+Inventory verification: `9bb86469278bc2728954e404b934d2b74ea72bf20f645cc3865295a252d00b0d`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.

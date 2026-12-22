@@ -382,7 +382,7 @@ PROSE_EVIDENCE_OVERRIDE = {
     ('Modal', 'active'): r'pressed_with_background(?:_ramp)?\(',
     # Switch's pressed background now feeds the animated track target from the
     # same interaction slot its render props read, rather than using `.active`.
-    ('Switch', 'pressed'): r'interaction_state\.1',
+    ('Switch', 'pressed'): r'interaction_state\.pressed',
     # Checkbox presses only its indeterminate background. Require the color
     # branch and its animated control layer, not just a stored press flag.
     ('Checkbox', 'pressed'):

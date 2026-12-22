@@ -416,7 +416,9 @@ impl RenderOnce for ToggleButton {
         // `role = 'radio'`, `aria-checked`, and `delete aria-pressed`.
         let single = self.group_single_selection;
         let name = a11y::Name::maybe(self.aria_label.clone().or(self.label.clone()));
-        let (_, resting_hovered) = interaction.as_ref().map_or_default(|slot| *slot.read(cx));
+        let resting_hovered = interaction
+            .as_ref()
+            .is_some_and(|slot| slot.read(cx).hovered);
         let mut el = div()
             .id(self.id.clone())
             .flex()
@@ -567,8 +569,10 @@ impl RenderOnce for ToggleButton {
         }
 
         if let Some(render) = self.content.clone() {
-            let (is_hovered, is_pressed) =
-                interaction.as_ref().map_or_default(|slot| *slot.read(cx));
+            let crate::util::InteractionState {
+                hovered: is_hovered,
+                pressed: is_pressed,
+            } = interaction.as_ref().map_or_default(|slot| *slot.read(cx));
             let focused = focus_handle.is_focused(window);
             self.children.insert(
                 0,

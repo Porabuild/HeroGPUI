@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "d0973f97944cc97fcc1210d526375667a38f78a7018ce2da9af02217c5233487",
+  "inputsSha256": "2e3936c4d21bfa29bd77a2401963d5080e515322abdae34075950057696ee8e7",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -2823,8 +2823,8 @@
       "descriptionSha256": "9b838a1c960b14b6ee02da772dc36691010e8c5aa41392802ff5966bd3c9ff75"
     },
     "tabs/Icon-Only Toolbar Segments": {
-      "codeSha256": "288b53d78857efec02e4eea00faf80a3c2eea202055d4b8e3a9e3ee1da7f7764",
-      "descriptionSha256": "f461ef36bfe384faad3a33b660af3ba4e2d843e5cd5c78b757e6e4791ce5e9fd"
+      "codeSha256": "a0cb9437a40432cd78a923658ea76b5d4d2b15a0f3aadaa3a7f815f605e14f9c",
+      "descriptionSha256": "23beadc8f3b2cf85d728d22231ca6a73e97ac14d5d71ffc79f46f729e70a20de"
     },
     "tabs/Label Size": {
       "codeSha256": "c5bdb76ccfb5e2924a25c5d452944ccb991a13a3e1ecd281b88d09cafbda3ba0",

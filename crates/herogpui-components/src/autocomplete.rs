@@ -153,6 +153,10 @@ pub struct Autocomplete {
     row_padding_y: Option<Pixels>,
     /// The fill a hovered row takes, in place of `--default`.
     row_hover_bg: Option<gpui::Hsla>,
+    /// Theme-resolved resting text/icon foreground for option rows.
+    row_foreground: Option<gpui::Hsla>,
+    /// Theme-resolved hovered text/icon foreground for option rows.
+    row_hover_foreground: Option<gpui::Hsla>,
     /// The trigger's hover endpoint, in place of the variant's hover token.
     trigger_hover_bg: Option<gpui::Hsla>,
     /// The clear button's hover fill, in place of `--default-hover`.
@@ -361,6 +365,8 @@ impl Autocomplete {
             row_padding_x: None,
             row_padding_y: None,
             row_hover_bg: None,
+            row_foreground: None,
+            row_hover_foreground: None,
             trigger_hover_bg: None,
             clear_hover_bg: None,
             row_font_family: None,
@@ -855,6 +861,8 @@ impl RenderOnce for Autocomplete {
                 row_padding_y: &mut self.row_padding_y,
                 radius: &mut self.radius,
                 row_hover_bg: &mut self.row_hover_bg,
+                row_foreground: &mut self.row_foreground,
+                row_hover_foreground: &mut self.row_hover_foreground,
             },
             cx.colors(),
         );
@@ -1219,13 +1227,16 @@ impl Autocomplete {
         // pointer can leave and the selection can flip with no event reaching
         // the detached handler. The inert frames normalize the slot back to
         // rest, so a stale flag cannot survive a clear-and-reselect.
-        if !clear_active && *clear_slot.read(cx) != (false, false) {
-            clear_slot.update(cx, |state, _| *state = (false, false));
+        if !clear_active && *clear_slot.read(cx) != util::InteractionState::default() {
+            clear_slot.update(cx, |state, _| *state = util::InteractionState::default());
         }
-        let (clear_hovered, clear_pressed) = if clear_active {
+        let util::InteractionState {
+            hovered: clear_hovered,
+            pressed: clear_pressed,
+        } = if clear_active {
             *clear_slot.read(cx)
         } else {
-            (false, false)
+            util::InteractionState::default()
         };
         let reduce_motion = ActiveTheme::reduce_motion(cx);
         let mut clear_opacity = crate::anim::Tween::keyed(
@@ -2120,6 +2131,8 @@ impl Autocomplete {
             row_trigger_focus,
             colors,
             row_hover_bg: self.row_hover_bg,
+            row_foreground: self.row_foreground,
+            row_hover_foreground: self.row_hover_foreground,
             row_disabled_opacity,
             row_padding_x,
             row_font_family,
@@ -2494,6 +2507,8 @@ struct AutoRows {
     row_trigger_focus: Option<gpui::FocusHandle>,
     colors: herogpui_theme::ThemeColors,
     row_hover_bg: Option<gpui::Hsla>,
+    row_foreground: Option<gpui::Hsla>,
+    row_hover_foreground: Option<gpui::Hsla>,
     row_disabled_opacity: f32,
     row_padding_x: Pixels,
     row_font_family: Option<SharedString>,
@@ -2529,7 +2544,6 @@ impl AutoRows {
             ..
         } = *self;
         let row_muted = colors.muted;
-        let row_fg = colors.foreground;
         let row_hover_bg = self.row_hover_bg.unwrap_or(colors.default.color);
         let row_focus = colors.focus;
         let row_accent = colors.accent.color;
@@ -2616,6 +2630,8 @@ impl AutoRows {
             row = row.font_family(family);
         }
 
+        let row_fg = self.row_foreground.unwrap_or(colors.foreground);
+        let row_hover_fg = self.row_hover_foreground;
         if item_disabled {
             row = row.opacity(row_disabled_opacity);
         } else if item_interactive {
@@ -2623,8 +2639,13 @@ impl AutoRows {
             // `shouldFocusOnHover` the other popup lists share; the search
             // field keeps the real focus and only the cursor moves.
             row = self.core.seat_on_hover(
-                row.cursor(util::interactive_cursor(cx))
-                    .hover(move |s| s.bg(row_hover_bg)),
+                row.cursor(util::interactive_cursor(cx)).hover(move |s| {
+                    let s = s.bg(row_hover_bg);
+                    match row_hover_fg {
+                        Some(fg) => s.text_color(fg),
+                        None => s,
+                    }
+                }),
                 item.key().clone(),
             );
         }

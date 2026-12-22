@@ -701,7 +701,10 @@ impl RenderOnce for RadioGroup {
             // affordance, no click handler and no place in the tab order or
             // the arrow navigation.
             let row_disabled = self.is_disabled || option.is_disabled;
-            let (is_hovered, is_pressed) = interaction.get(i).map_or_default(|slot| *slot.read(cx));
+            let crate::util::InteractionState {
+                hovered: is_hovered,
+                pressed: is_pressed,
+            } = interaction.get(i).map_or_default(|slot| *slot.read(cx));
             let option_state = RadioOptionState {
                 is_selected,
                 is_disabled: row_disabled,

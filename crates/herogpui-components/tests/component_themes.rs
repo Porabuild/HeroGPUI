@@ -884,6 +884,115 @@ fn tabs_theme_defaults_recipes_and_instance_overrides(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn tabs_theme_foreground_defaults_and_recipes(cx: &mut TestAppContext) {
+    still();
+    let default_tab_fg: gpui::Hsla = gpui::rgb(0x445566).into();
+    let default_hover_fg: gpui::Hsla = gpui::rgb(0x778899).into();
+    let default_selected_fg: gpui::Hsla = gpui::rgb(0xee9922).into();
+    let recipe_tab_fg: gpui::Hsla = gpui::rgb(0x99aabb).into();
+    let recipe_selected_fg: gpui::Hsla = gpui::rgb(0x33dd88).into();
+
+    let default_sink = harness::style_sink();
+    let default_seen = default_sink.clone();
+    let default_selected_sink = harness::style_sink();
+    let default_selected_seen = default_selected_sink.clone();
+    let recipe_sink = harness::style_sink();
+    let recipe_seen = recipe_sink.clone();
+    let recipe_selected_sink = harness::style_sink();
+    let recipe_selected_seen = recipe_selected_sink.clone();
+
+    let vcx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .gap(px(16.))
+            .child(
+                Tabs::new(
+                    "tabs-fg-default",
+                    vec![
+                        TabItem::new("a", "One").width(px(80.)).trigger(
+                            gpui::div().child(harness::style_probe(&default_selected_sink)),
+                        ),
+                        TabItem::new("b", "Two").width(px(80.)).trigger(
+                            gpui::div()
+                                .debug_selector(|| "tabs-fg-default-b".into())
+                                .size_full()
+                                .child(harness::style_probe(&default_sink)),
+                        ),
+                    ],
+                    "a",
+                )
+                .hover_fill(false),
+            )
+            .child(
+                Tabs::new(
+                    "tabs-fg-recipe",
+                    vec![
+                        TabItem::new("a", "One").width(px(80.)).trigger(
+                            gpui::div().child(harness::style_probe(&recipe_selected_sink)),
+                        ),
+                        TabItem::new("b", "Two")
+                            .width(px(80.))
+                            .trigger(gpui::div().child(harness::style_probe(&recipe_sink))),
+                    ],
+                    "a",
+                )
+                .recipe("bright")
+                .hover_fill(false),
+            )
+            .into_any_element()
+    });
+
+    apply_theme(
+        vcx,
+        themed(
+            ComponentThemes::default().tabs(
+                ComponentTheme::new(
+                    TabsStyle::default()
+                        .tab_foreground(default_tab_fg)
+                        .tab_hover_foreground(default_hover_fg)
+                        .selected_foreground(default_selected_fg),
+                )
+                .recipe(
+                    "bright",
+                    TabsStyle::default()
+                        .tab_foreground(recipe_tab_fg)
+                        .selected_foreground(recipe_selected_fg),
+                ),
+            ),
+        ),
+    );
+    settle(vcx);
+
+    assert_eq!(
+        harness::seen_style(&default_selected_seen, "default selected").color,
+        default_selected_fg
+    );
+    assert_eq!(
+        harness::seen_style(&default_seen, "default unselected").color,
+        default_tab_fg
+    );
+    assert_eq!(
+        harness::seen_style(&recipe_selected_seen, "recipe selected").color,
+        recipe_selected_fg
+    );
+    assert_eq!(
+        harness::seen_style(&recipe_seen, "recipe unselected").color,
+        recipe_tab_fg
+    );
+
+    let b_bounds = vcx
+        .debug_bounds("tabs-fg-default-b")
+        .expect("default unselected tab bounds");
+    vcx.simulate_mouse_move(b_bounds.center(), None, gpui::Modifiers::none());
+    settle(vcx);
+    assert_eq!(
+        harness::seen_style(&default_seen, "default hovered").color,
+        default_hover_fg
+    );
+}
+
+#[gpui::test]
 fn unknown_recipe_diagnostics_report_live_components_when_opted_in(cx: &mut TestAppContext) {
     still();
     let seen = Arc::new(Mutex::new(Vec::<UnknownRecipeDiagnostic>::new()));
@@ -1638,5 +1747,267 @@ fn component_theme_disabled_button_icon_square_table_secondary_and_single_diagno
             .filter(|d| d.requested == "missing-ref")
             .count(),
         "NumberField must diagnose its recipe once per frame: {events:?}"
+    );
+}
+
+#[gpui::test]
+fn toggle_button_hover_foreground_applies_on_hover_not_only_press(cx: &mut TestAppContext) {
+    still();
+    let rest_fg: gpui::Hsla = gpui::rgb(0x334455).into();
+    let hover_fg: gpui::Hsla = gpui::rgb(0xee6622).into();
+    let selected_fg: gpui::Hsla = gpui::rgb(0x22cc88).into();
+
+    let default_sink = harness::style_sink();
+    let default_seen = default_sink.clone();
+    let ghost_sink = harness::style_sink();
+    let ghost_seen = ghost_sink.clone();
+    let selected_sink = harness::style_sink();
+    let selected_seen = selected_sink.clone();
+
+    let vcx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .gap(px(12.))
+            .child(gpui::div().debug_selector(|| "tb-default".into()).child(
+                ToggleButton::new("tb-fg-default").child(harness::style_probe(&default_sink)),
+            ))
+            .child(
+                gpui::div().debug_selector(|| "tb-ghost".into()).child(
+                    ToggleButton::new("tb-fg-ghost")
+                        .variant(herogpui_core::ToggleVariant::Ghost)
+                        .child(harness::style_probe(&ghost_sink)),
+                ),
+            )
+            .child(
+                gpui::div().debug_selector(|| "tb-selected".into()).child(
+                    ToggleButton::new("tb-fg-selected")
+                        .is_selected(true)
+                        .child(harness::style_probe(&selected_sink)),
+                ),
+            )
+            .into_any_element()
+    });
+    apply_theme(
+        vcx,
+        themed(
+            ComponentThemes::default().toggle_button(ComponentTheme::new(
+                ToggleButtonStyle::default()
+                    .foreground(rest_fg)
+                    .hover_foreground(hover_fg)
+                    .selected_foreground(selected_fg),
+            )),
+        ),
+    );
+    settle(vcx);
+
+    assert_eq!(
+        harness::seen_style(&default_seen, "default rest").color,
+        rest_fg
+    );
+    assert_eq!(
+        harness::seen_style(&ghost_seen, "ghost rest").color,
+        rest_fg
+    );
+    assert_eq!(
+        harness::seen_style(&selected_seen, "selected rest").color,
+        selected_fg
+    );
+
+    for (selector, sink, rest, label) in [
+        ("tb-default", &default_seen, rest_fg, "default"),
+        ("tb-ghost", &ghost_seen, rest_fg, "ghost"),
+        ("tb-selected", &selected_seen, selected_fg, "selected"),
+    ] {
+        let bounds = vcx.debug_bounds(selector).expect("toggle bounds");
+        // Hover WITHOUT pressing: previously ToggleButton read the pressed bit (.1).
+        vcx.simulate_mouse_move(bounds.center(), None, gpui::Modifiers::none());
+        settle(vcx);
+        assert_eq!(
+            harness::seen_style(sink, label).color,
+            hover_fg,
+            "{label} ToggleButton must apply hover_foreground on hover without press"
+        );
+        vcx.simulate_mouse_move(
+            gpui::point(px(900.), px(900.)),
+            None,
+            gpui::Modifiers::none(),
+        );
+        settle(vcx);
+        assert_eq!(
+            harness::seen_style(sink, label).color,
+            rest,
+            "{label} ToggleButton must restore resting foreground after hover exit"
+        );
+    }
+}
+
+#[gpui::test]
+fn select_theme_row_foreground_defaults_and_recipes(cx: &mut TestAppContext) {
+    still();
+    let default_fg: gpui::Hsla = gpui::rgb(0x445577).into();
+    let default_hover_fg: gpui::Hsla = gpui::rgb(0xdd5522).into();
+    let recipe_fg: gpui::Hsla = gpui::rgb(0x33aa66).into();
+
+    let default_sink = harness::style_sink();
+    let default_seen = default_sink.clone();
+    let recipe_sink = harness::style_sink();
+    let recipe_seen = recipe_sink.clone();
+
+    let vcx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .gap(px(24.))
+            .child(
+                Select::new("sel-fg-default", vec![PickerItem::new("a", "Alpha")])
+                    .is_open(true)
+                    .item_content({
+                        let sink = default_sink.clone();
+                        move |_, _, _, _| {
+                            gpui::div()
+                                .debug_selector(|| "sel-default-opt".into())
+                                .child(harness::style_probe(&sink))
+                                .into_any_element()
+                        }
+                    }),
+            )
+            .child(
+                Select::new("sel-fg-recipe", vec![PickerItem::new("a", "Alpha")])
+                    .is_open(true)
+                    .recipe("alt")
+                    .item_content({
+                        let sink = recipe_sink.clone();
+                        move |_, _, _, _| {
+                            gpui::div()
+                                .child(harness::style_probe(&sink))
+                                .into_any_element()
+                        }
+                    }),
+            )
+            .into_any_element()
+    });
+    apply_theme(
+        vcx,
+        themed(
+            ComponentThemes::default().select(
+                ComponentTheme::new(
+                    SelectStyle::default()
+                        .row_foreground(default_fg)
+                        .row_hover_foreground(default_hover_fg),
+                )
+                .recipe("alt", SelectStyle::default().row_foreground(recipe_fg)),
+            ),
+        ),
+    );
+    settle(vcx);
+
+    assert_eq!(
+        harness::seen_style(&default_seen, "select default row").color,
+        default_fg
+    );
+    assert_eq!(
+        harness::seen_style(&recipe_seen, "select recipe row").color,
+        recipe_fg
+    );
+
+    let opt_bounds = vcx
+        .debug_bounds("sel-default-opt")
+        .expect("select option bounds");
+    vcx.simulate_mouse_move(opt_bounds.center(), None, gpui::Modifiers::none());
+    settle(vcx);
+    assert_eq!(
+        harness::seen_style(&default_seen, "select hovered row").color,
+        default_hover_fg
+    );
+}
+
+#[gpui::test]
+fn table_theme_row_foreground_defaults_and_recipes(cx: &mut TestAppContext) {
+    still();
+    let default_fg: gpui::Hsla = gpui::rgb(0x445566).into();
+    let default_hover_fg: gpui::Hsla = gpui::rgb(0xee6611).into();
+    let default_selected_fg: gpui::Hsla = gpui::rgb(0x11aa88).into();
+    let recipe_fg: gpui::Hsla = gpui::rgb(0x8855cc).into();
+
+    let rest_sink = harness::style_sink();
+    let rest_seen = rest_sink.clone();
+    let selected_sink = harness::style_sink();
+    let selected_seen = selected_sink.clone();
+    let recipe_sink = harness::style_sink();
+    let recipe_seen = recipe_sink.clone();
+
+    let vcx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .gap(px(16.))
+            .child(
+                Table::new(vec!["Col".into()])
+                    .id("tbl-fg-default")
+                    .selection_mode(herogpui_core::SelectionMode::Single)
+                    .selected_keys(["r2"])
+                    .keyed_row(
+                        "r1",
+                        vec![gpui::div()
+                            .debug_selector(|| "tbl-r1-cell".into())
+                            .child(harness::style_probe(&rest_sink))
+                            .into_any_element()],
+                    )
+                    .keyed_row(
+                        "r2",
+                        vec![gpui::div()
+                            .child(harness::style_probe(&selected_sink))
+                            .into_any_element()],
+                    ),
+            )
+            .child(
+                Table::new(vec!["Col".into()])
+                    .id("tbl-fg-recipe")
+                    .recipe("violet")
+                    .keyed_row(
+                        "r1",
+                        vec![gpui::div()
+                            .child(harness::style_probe(&recipe_sink))
+                            .into_any_element()],
+                    ),
+            )
+            .into_any_element()
+    });
+    apply_theme(
+        vcx,
+        themed(
+            ComponentThemes::default().table(
+                ComponentTheme::new(
+                    TableStyle::default()
+                        .row_foreground(default_fg)
+                        .row_hover_foreground(default_hover_fg)
+                        .selected_row_foreground(default_selected_fg),
+                )
+                .recipe("violet", TableStyle::default().row_foreground(recipe_fg)),
+            ),
+        ),
+    );
+    settle(vcx);
+
+    assert_eq!(
+        harness::seen_style(&rest_seen, "table resting row").color,
+        default_fg
+    );
+    assert_eq!(
+        harness::seen_style(&selected_seen, "table selected row").color,
+        default_selected_fg
+    );
+    assert_eq!(
+        harness::seen_style(&recipe_seen, "table recipe row").color,
+        recipe_fg
+    );
+
+    let r1_bounds = vcx
+        .debug_bounds("tbl-r1-cell")
+        .expect("table row 1 cell bounds");
+    vcx.simulate_mouse_move(r1_bounds.center(), None, gpui::Modifiers::none());
+    settle(vcx);
+    assert_eq!(
+        harness::seen_style(&rest_seen, "table hovered row").color,
+        default_hover_fg
     );
 }

@@ -363,7 +363,10 @@ impl RenderOnce for ColorSwatchPicker {
             // order (`track_focus` below is gated on it, and a stop resting
             // on nothing is what takes a control out of the order).
             let item_disabled = self.is_disabled || self.disabled_keys.contains(&index);
-            let (recorded_hover, recorded_press) = interactions
+            let util::InteractionState {
+                hovered: recorded_hover,
+                pressed: recorded_press,
+            } = interactions
                 .get(index)
                 .map_or_default(|slot| *slot.read(cx));
             let item_focused = !item_disabled

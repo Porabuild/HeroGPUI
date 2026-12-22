@@ -10,6 +10,8 @@ pub(super) struct SelectRows {
     /// back a borrow of the app, which a `'static` closure cannot hold.
     pub(super) colors: herogpui_theme::ThemeColors,
     pub(super) row_hover_bg: Option<gpui::Hsla>,
+    pub(super) row_foreground: Option<gpui::Hsla>,
+    pub(super) row_hover_foreground: Option<gpui::Hsla>,
     pub(super) multiple: bool,
     pub(super) selected: Option<SharedString>,
     pub(super) selected_keys: Vec<SharedString>,
@@ -83,8 +85,9 @@ impl SelectRows {
             ..
         } = *self;
         let row_muted = colors.muted;
-        let row_fg = colors.foreground;
+        let row_fg = self.row_foreground.unwrap_or(colors.foreground);
         let row_hover_bg = self.row_hover_bg.unwrap_or(colors.default.color);
+        let row_hover_fg = self.row_hover_foreground;
         let base = &base_row;
         let base_id = &base_row_id;
         let opt = &items[i];
@@ -170,8 +173,13 @@ impl SelectRows {
             // focus stays on the trigger; only the cursor moves, and the
             // row ring stays gated on `shows_focus_ring`.
             item = self.core.seat_on_hover(
-                item.cursor(util::interactive_cursor(cx))
-                    .hover(move |s| s.bg(row_hover_bg)),
+                item.cursor(util::interactive_cursor(cx)).hover(move |s| {
+                    let s = s.bg(row_hover_bg);
+                    match row_hover_fg {
+                        Some(fg) => s.text_color(fg),
+                        None => s,
+                    }
+                }),
                 row_key.clone(),
             );
         }

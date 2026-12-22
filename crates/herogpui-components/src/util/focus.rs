@@ -16,7 +16,7 @@ impl gpui::Global for FocusVisible {}
 
 #[derive(Default)]
 pub(super) struct ActiveKeyboardPresses(
-    Vec<(gpui::WindowId, String, gpui::WeakEntity<(bool, bool)>)>,
+    Vec<(gpui::WindowId, String, gpui::WeakEntity<InteractionState>)>,
 );
 impl gpui::Global for ActiveKeyboardPresses {}
 
@@ -107,8 +107,15 @@ pub struct InteractiveState {
     pub is_indeterminate: bool,
 }
 
+/// Hover and press bits stored in a keyed [`Interaction`] slot.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct InteractionState {
+    pub(crate) hovered: bool,
+    pub(crate) pressed: bool,
+}
+
 /// Where a control keeps the hover and press it will report next frame.
-pub type Interaction = gpui::Entity<(bool, bool)>;
+pub type Interaction = gpui::Entity<InteractionState>;
 
 pub(super) fn has_active_keyboard_press(
     slot: &Interaction,
@@ -132,8 +139,8 @@ pub(super) fn clear_inactive_keyboard_press(
 ) {
     if !has_active_keyboard_press(slot, window, cx) {
         slot.update(cx, |state, cx| {
-            if state.1 {
-                state.1 = false;
+            if state.pressed {
+                state.pressed = false;
                 cx.notify();
             }
         });
@@ -221,8 +228,8 @@ pub(crate) fn begin_keyboard_press(
         return;
     }
     slot.update(cx, |state, cx| {
-        if !state.1 {
-            state.1 = true;
+        if !state.pressed {
+            state.pressed = true;
             cx.notify();
         }
     });
@@ -247,13 +254,13 @@ pub(crate) fn begin_keyboard_press(
     });
 }
 
-/// The keyed `(hovered, pressed)` slot for one control.
+/// The keyed [`InteractionState`] slot for one control.
 ///
 /// gpui tells a *handler* about a hover and a press; a render can only read what
 /// the last frame recorded, which is why this is a piece of state rather than a
 /// question asked during layout.
 pub fn interaction(id: gpui::ElementId, window: &mut gpui::Window, cx: &mut App) -> Interaction {
-    element_id::own_state(window, cx, &id, |_, _| (false, false))
+    element_id::own_state(window, cx, &id, |_, _| InteractionState::default())
 }
 
 /// Wires the hover and press handlers that keep an [`Interaction`] current.
@@ -297,8 +304,8 @@ where
                     && !has_active_keyboard_press(&outside_up, window, cx)
                 {
                     outside_up.update(cx, |state, cx| {
-                        if state.1 {
-                            state.1 = false;
+                        if state.pressed {
+                            state.pressed = false;
                             cx.notify();
                         }
                     });
@@ -311,16 +318,16 @@ where
     el.on_hover(move |over, _, cx| {
         let over = *over;
         hover.update(cx, |state, cx| {
-            if state.0 != over {
-                state.0 = over;
+            if state.hovered != over {
+                state.hovered = over;
                 cx.notify();
             }
         });
     })
     .on_mouse_down(gpui::MouseButton::Left, move |_, window, cx| {
         down.update(cx, |state, cx| {
-            if !state.1 {
-                state.1 = true;
+            if !state.pressed {
+                state.pressed = true;
                 cx.notify();
             }
         });
@@ -329,8 +336,8 @@ where
     .on_mouse_up(gpui::MouseButton::Left, move |_, window, cx| {
         if !has_active_keyboard_press(&up, window, cx) {
             up.update(cx, |state, cx| {
-                if state.1 {
-                    state.1 = false;
+                if state.pressed {
+                    state.pressed = false;
                     cx.notify();
                 }
             });

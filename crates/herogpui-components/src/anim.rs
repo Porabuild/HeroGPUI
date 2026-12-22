@@ -5,31 +5,29 @@
 //! suppressed when the user asks for reduced motion — with no opt-in required
 //! from the caller.
 //!
-//! ## Hover slots never request their own frame
+//! ## Hover slots never notify on entry (`false -> true`)
 //!
 //! [`hover_fade`] and `field_chrome_ramp` keep a copy of the pointer state in
 //! keyed state, because a colour ramp needs to know which endpoint it is easing
 //! towards and gpui hands that out only through a listener. Those listeners
-//! record the new value and stop; they must never call `cx.notify()`.
+//! keep `false -> true` silent; they only call `cx.notify()` on `true -> false`.
 //!
 //! gpui reconciles an `on_hover` listener during *paint* whenever the element's
 //! interactive state is new, deferring a call so the listener catches up with a
-//! pointer that was already inside (`Interactivity::paint` in pinned gpui-pre
-//! 0.3.3). That reconciliation is not a user event, so a listener that notifies
-//! turns every such frame into a request for another one. It settles only if
-//! the element keeps the same id across frames -- and a control whose id comes
-//! from a caller-owned state entity does not, if the caller rebuilds that
-//! entity in `render`. The result is an unbounded re-render that spins a real
-//! app at full CPU and hangs a headless test, where `App::flush_effects` draws
-//! every dirty window until none is left.
+//! pointer that was already inside (`Interactivity::paint` in pinned gpui
+//! 0.3.0). That reconciliation is not a user event, so notifying on `false ->
+//! true` turns every such frame into a request for another one when a caller
+//! rebuilds a state entity in `render`. A brand-new slot always starts `false`,
+//! so a `true -> false` transition can never fire on first mount — notifying on
+//! leave cannot loop, and it ensures covering a hovered control without a
+//! `MouseMoveEvent` still repaints it back to rest.
 //!
-//! What repaints on a genuine crossing instead is gpui's own hover machinery:
-//! when an element carries a hover style, `Interactivity::paint` installs a
-//! capture-phase `MouseMoveEvent` handler that notifies the view. That handler
-//! is the *only* repaint on offer -- `Window::dispatch_mouse_event` refreshes
-//! for an active drag and nothing else -- and it is gated on `hover_style`
-//! specifically: a `mouse_cursor`-only element installs the handler but leaves
-//! its `hover_state` `None` and so notifies nothing.
+//! What repaints on a genuine entry crossing instead is gpui's own hover
+//! machinery: when an element carries a hover style, `Interactivity::paint`
+//! installs a capture-phase `MouseMoveEvent` handler that notifies the view.
+//! That handler is gated on `hover_style` specifically: a `mouse_cursor`-only
+//! element installs the handler but leaves its `hover_state` `None` and so
+//! notifies nothing.
 //!
 //! So the rule is **whoever owns the element's `on_hover` owns its gpui hover
 //! style**, and these two helpers own both rather than trusting a caller to
@@ -832,9 +830,11 @@ impl gpui::RenderOnce for PressSlotContent {
         let interaction = self.frozen.is_none().then(|| {
             crate::util::interaction(element_id::scoped(&self.id, "instant-press"), window, cx)
         });
-        let frozen = self
-            .frozen
-            .unwrap_or_else(|| interaction.as_ref().is_some_and(|state| state.read(cx).1));
+        let frozen = self.frozen.unwrap_or_else(|| {
+            interaction
+                .as_ref()
+                .is_some_and(|state| state.read(cx).pressed)
+        });
         let recorded = width.clone();
         let mut content = gpui::div()
             .id(self.id)
@@ -1116,11 +1116,11 @@ pub(crate) fn pressed_with_background_ramp(
     // The pressed bit a frame behind the pointer, exactly like a render
     // prop's: a handler stashes it in the keyed slot and this render reads it.
     let (tracked, pressed) = match interaction {
-        Some(slot) => (None, slot.read(cx).1),
+        Some(slot) => (None, slot.read(cx).pressed),
         None => {
             let tracked =
                 crate::util::interaction(element_id::scoped(&id, "press-track"), window, cx);
-            let pressed = tracked.read(cx).1;
+            let pressed = tracked.read(cx).pressed;
             (Some(tracked), pressed)
         }
     };
@@ -1658,7 +1658,7 @@ pub fn hover_fade(
             // The slot is the hover source; `suppressed` is a render-time
             // flag, applied where the target is resolved below rather than
             // stored.
-            let hovered_now = slot.read(cx).0;
+            let hovered_now = slot.read(cx).hovered;
             if hovered_now != current.hovered {
                 current.hovered = hovered_now;
                 state.update(cx, |s, _| *s = current);
@@ -1667,24 +1667,25 @@ pub fn hover_fade(
         }
         None => {
             // This branch owns the element's `on_hover`, so it also owns its
-            // gpui hover style -- the listener below records the pointer
-            // without notifying, and this is what makes gpui notify on a real
-            // crossing. See the hover-slot note in the module documentation.
-            // `hover_border` carries the caller's immediate border endpoint;
-            // the fill itself is the interpolated child, never a style swap.
+            // gpui hover style -- the listener below keeps `false -> true`
+            // silent so gpui's hover style drives entry, while notifying on
+            // `true -> false` so covering a hovered control without a mouse
+            // move still repaints it back to rest. See the module docs.
             let el = el.hover(move |style| match hover_border {
                 Some(color) => style.border_color(color),
                 None => style,
             });
             let held = state.clone();
             el.on_hover(move |over: &bool, _, cx| {
-                // The raw pointer bit, stored without `suppressed` (a
-                // render-time flag) and without `cx.notify()` -- see the
-                // hover-slot note in the module documentation above.
+                // Store the raw pointer bit without `suppressed`. Only a
+                // `true -> false` transition notifies: a brand-new slot starts
+                // `false`, so unstable caller-owned ids can never loop here.
                 let over = *over;
-                held.update(cx, |s, _| {
-                    if s.hovered != over {
-                        s.hovered = over;
+                held.update(cx, |s, cx| {
+                    let leaving = s.hovered && !over;
+                    s.hovered = over;
+                    if leaving {
+                        cx.notify();
                     }
                 });
             })
@@ -1695,7 +1696,7 @@ pub fn hover_fade(
     // stronger state, so the fill eases to the pressed endpoint while the
     // interaction slot's pressed bit is set.
     let is_hovered = current.hovered && !suppressed;
-    let pressed_now = interaction.is_some_and(|slot| slot.read(cx).1);
+    let pressed_now = interaction.is_some_and(|slot| slot.read(cx).pressed);
     debug_assert!(
         pressed.is_none() || interaction.is_some(),
         "a pressed endpoint needs the interaction slot's pressed bit"
@@ -2220,12 +2221,14 @@ where
     el = el.hover(|style| style);
     el.interactivity().on_hover({
         move |over: &bool, _, cx| {
-            slot.update(cx, |hovered, _| {
-                if *hovered != *over {
-                    *hovered = *over;
-                    // Recording the pointer must not itself ask for a frame
-                    // -- see the hover-slot note in the module documentation
-                    // above.
+            slot.update(cx, |hovered, cx| {
+                let leaving = *hovered && !*over;
+                *hovered = *over;
+                if leaving {
+                    // Only `true -> false` notifies: a fresh slot starts
+                    // `false`, so unstable caller-owned ids cannot loop, while
+                    // covering a hovered control without a mouse move repaints.
+                    cx.notify();
                 }
             });
         }

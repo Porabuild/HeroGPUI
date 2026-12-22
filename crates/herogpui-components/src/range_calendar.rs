@@ -1663,30 +1663,38 @@ impl RenderOnce for RangeCalendar {
                 .size(px(24.))
                 .rounded(util::small_radius(cx))
                 .when(!disabled && !inert, |b| {
-                    let pressed = b
-                        .cursor(util::interactive_cursor(cx))
+                    b.cursor(util::interactive_cursor(cx))
                         .on_click(move |_, _, cx| {
                             state.update(cx, |s, cx| {
                                 s.set_anchor(target);
                                 cx.notify();
                             });
-                        });
-                    let pressed = crate::anim::hover_fade(
-                        pressed,
+                        })
+                })
+                .when(!inert, |b| {
+                    // Keep `hover_fade` mounted while disabled at min/max
+                    // bounds so `on_hover` never freezes a stale hover.
+                    let b = crate::anim::hover_fade(
+                        b,
                         element_id::scoped(&button_id, "hover-fade"),
                         crate::anim::HoverFadeSpec::new((
                             herogpui_core::with_alpha(colors.default.color, 0.0),
                             hover_bg,
                         ))
+                        .suppressed(disabled)
                         .duration_ms(100),
                         move |fill| fill.rounded(radius),
                         window,
                         cx,
                     );
-                    let pressed = pressed.child(nav_icon());
-                    crate::anim::pressed(pressed, press_box, cx)
+                    let b = b.child(nav_icon());
+                    if disabled {
+                        b
+                    } else {
+                        crate::anim::pressed(b, press_box, cx)
+                    }
                 })
-                .when(disabled || inert, |b| b.child(nav_icon()))
+                .when(inert, |b| b.child(nav_icon()))
                 .when(disabled, |b| b.opacity(layout.disabled_opacity))
                 .when(year_picker_open, |b| b.invisible());
             let button = if inert {

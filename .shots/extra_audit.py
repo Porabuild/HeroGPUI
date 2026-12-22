@@ -623,6 +623,10 @@ EXTRA_OK_SCOPED = {
     # becomes the named part overrides below. gpui has no `className`, so
     # each painted part needs its own builder.
     'Tabs.trigger': 'no-classname',
+    # Stateful trigger closure passing TabTriggerState (active/hover/pressed/
+    # focus/resolved foreground) so custom icon triggers avoid duplicating state
+    # styling outside Tabs.
+    'Tabs.trigger_fn': 'no-classname',
     'Tabs.radius': 'repository-radius-extension',
     'Tabs.list_bg': 'no-classname',
     'Tabs.indicator_bg': 'no-classname',

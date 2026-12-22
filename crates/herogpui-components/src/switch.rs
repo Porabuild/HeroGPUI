@@ -791,7 +791,7 @@ impl RenderOnce for Switch {
         let interaction_state = *interaction.read(cx);
         let track_target = if !self.is_disabled
             && !self.is_read_only
-            && (interaction_state.0 || interaction_state.1)
+            && (interaction_state.hovered || interaction_state.pressed)
         {
             hover_bg
         } else {
@@ -984,7 +984,10 @@ impl RenderOnce for Switch {
                 root.cursor(crate::util::interactive_cursor(cx))
             });
         let content_row = self.content.clone().map(|render| {
-            let (is_hovered, is_pressed) = *interaction.read(cx);
+            let crate::util::InteractionState {
+                hovered: is_hovered,
+                pressed: is_pressed,
+            } = *interaction.read(cx);
             let focused = focus_handle.is_focused(window);
             render(SwitchState {
                 is_hovered,

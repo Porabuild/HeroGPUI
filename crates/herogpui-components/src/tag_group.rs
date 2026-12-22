@@ -514,9 +514,11 @@ impl RenderOnce for TagGroup {
         for (index, slot) in interaction.iter().enumerate() {
             let tag = &self.tags[index];
             if (self.is_disabled || tag.is_disabled || self.disabled_keys.contains(&tag.key))
-                && *slot.read(cx) != (false, false)
+                && *slot.read(cx) != crate::util::InteractionState::default()
             {
-                slot.update(cx, |state, _| *state = (false, false));
+                slot.update(cx, |state, _| {
+                    *state = crate::util::InteractionState::default();
+                });
             }
         }
         let remove_focus_handles = if self.on_remove.is_some() {
@@ -735,10 +737,13 @@ impl RenderOnce for TagGroup {
 
             chip = match &self.tag_content {
                 Some(render) => {
-                    let (is_hovered, is_pressed) = if interactive {
+                    let crate::util::InteractionState {
+                        hovered: is_hovered,
+                        pressed: is_pressed,
+                    } = if interactive {
                         interaction.get(index).map_or_default(|slot| *slot.read(cx))
                     } else {
-                        (false, false)
+                        crate::util::InteractionState::default()
                     };
                     let focused = !disabled && owns_focus && cursor_index == Some(index);
                     chip.child(render(
@@ -799,10 +804,8 @@ impl RenderOnce for TagGroup {
                     window,
                     cx,
                 );
-                let pressed = !disabled && removal.read(cx).1;
-                if let Some(svg) = remove_content.downcast_mut::<gpui::Svg>() {
-                    svg.text_style().color.get_or_insert(tag_foreground);
-                }
+                let pressed = !disabled && removal.read(cx).pressed;
+                crate::util::tint_unset_svg(&mut remove_content, tag_foreground);
                 crate::util::fit_press_svg(&mut remove_content, |size| {
                     gpui::relative(f32::from(size) / 12.).into()
                 });

@@ -546,11 +546,13 @@ impl RenderOnce for Accordion {
             header = header.child(title_col);
 
             let indicator = if let Some(render) = &item.indicator {
+                let mut el = render(item_state, window, cx);
+                crate::util::tint_unset_svg(&mut el, colors.muted);
                 gpui::div()
                     .size(px(16.))
                     .flex_shrink_0()
                     .text_color(colors.muted)
-                    .child(render(item_state, window, cx))
+                    .child(el)
                     .into_any_element()
             } else {
                 // `.accordion__indicator` is one `size-4` down-chevron; the

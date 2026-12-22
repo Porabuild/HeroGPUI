@@ -246,7 +246,10 @@ pub(super) struct RowCtxRows {
     pub(super) cell_padding_x: Option<Pixels>,
     pub(super) cell_padding_y: Option<Pixels>,
     pub(super) cell_text_size: Option<Pixels>,
+    pub(super) row_foreground: Option<gpui::Hsla>,
+    pub(super) row_hover_foreground: Option<gpui::Hsla>,
     pub(super) selected_row_bg: Option<gpui::Hsla>,
+    pub(super) selected_row_foreground: Option<gpui::Hsla>,
     pub(super) separator_color: Option<gpui::Hsla>,
 }
 
@@ -311,7 +314,12 @@ impl RenderOnce for Table {
             self.row_hover_bg = table_theme.row_hover_bg.map(|c| c.resolve(&colors));
         }
         let header_bg = table_theme.header_bg.map(|c| c.resolve(&colors));
+        let row_foreground = table_theme.row_foreground.map(|c| c.resolve(&colors));
+        let row_hover_foreground = table_theme.row_hover_foreground.map(|c| c.resolve(&colors));
         let selected_row_bg = table_theme.selected_row_bg.map(|c| c.resolve(&colors));
+        let selected_row_foreground = table_theme
+            .selected_row_foreground
+            .map(|c| c.resolve(&colors));
         let separator_color = table_theme.separator_color.map(|c| c.resolve(&colors));
         let header_text_size = table_theme.header_text_size;
         let cell_text_size = table_theme.cell_text_size;
@@ -552,7 +560,10 @@ impl RenderOnce for Table {
                 cell_padding_x,
                 cell_padding_y,
                 cell_text_size,
+                row_foreground,
+                row_hover_foreground,
                 selected_row_bg,
+                selected_row_foreground,
                 separator_color,
             },
         ));
@@ -1312,7 +1323,10 @@ impl Table {
             cell_padding_x: rows.cell_padding_x,
             cell_padding_y: rows.cell_padding_y,
             cell_text_size: rows.cell_text_size,
+            row_foreground: rows.row_foreground,
+            row_hover_foreground: rows.row_hover_foreground,
             selected_row_bg: rows.selected_row_bg,
+            selected_row_foreground: rows.selected_row_foreground,
             separator_color: rows.separator_color,
         }
     }
