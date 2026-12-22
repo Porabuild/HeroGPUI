@@ -1467,7 +1467,7 @@ impl Gallery {
                 ),
                 (
                     "Icon-Only Toolbar Segments",
-                    "The fixed-box toolbar shape: `width`, `height` and `padding_x` fix every icon segment at 32px with no side padding — v3 spells that `TabsTrigger className=\"size-8 p-0\"` — while `list_padding(0)` removes the primary tray's inset the way `Tabs.List className=\"p-0\"` does, and `hover_fill(false)` drops the unselected-tab wash so the pointer only changes the label colour, not the fill.",
+                    "The fixed-box toolbar shape: `width`, `height` and `padding_x` fix every icon segment at 32px with no side padding — v3 spells that `TabsTrigger className=\"size-8 p-0\"` — while `list_padding(0)` removes the primary tray's inset the way `Tabs.List className=\"p-0\"` does, `hover_fill(false)` drops the unselected-tab wash so the pointer only changes the foreground colour, and `trigger_fn` hands each icon `state.foreground` without duplicating hover/selected state outside `Tabs`.",
                     specimen_body("tabs-icon-toolbar", col(vec![h::Tabs::new(
                         "tabs-icon-toolbar",
                         vec![
@@ -1475,32 +1475,32 @@ impl Gallery {
                                 .width(px(32.))
                                 .height(px(32.))
                                 .padding_x(px(0.))
-                                .trigger(
+                                .trigger_fn(|state| {
                                     gpui::svg()
                                         .size(px(16.))
                                         .path(h::icons::EYE)
-                                        .text_color(cx.colors().foreground),
-                                ),
+                                        .text_color(state.foreground)
+                                }),
                             h::TabItem::new("duplicate", "Duplicate")
                                 .width(px(32.))
                                 .height(px(32.))
                                 .padding_x(px(0.))
-                                .trigger(
+                                .trigger_fn(|state| {
                                     gpui::svg()
                                         .size(px(16.))
                                         .path(h::icons::COPY)
-                                        .text_color(cx.colors().foreground),
-                                ),
+                                        .text_color(state.foreground)
+                                }),
                             h::TabItem::new("discard", "Discard")
                                 .width(px(32.))
                                 .height(px(32.))
                                 .padding_x(px(0.))
-                                .trigger(
+                                .trigger_fn(|state| {
                                     gpui::svg()
                                         .size(px(16.))
                                         .path(h::icons::TRASH)
-                                        .text_color(cx.colors().foreground),
-                                ),
+                                        .text_color(state.foreground)
+                                }),
                         ],
                         "preview",
                     )

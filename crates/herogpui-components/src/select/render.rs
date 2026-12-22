@@ -450,7 +450,7 @@ impl Select {
                 )
             })
             .collect();
-        let clear_hovered = clear_enabled && clear_slots.iter().any(|slot| slot.read(cx).0);
+        let clear_hovered = clear_enabled && clear_slots.iter().any(|slot| slot.read(cx).hovered);
         let clear_own = value_own.clone();
         let clear_keys_own = indices_own.clone();
         let clear_form = self.form_state.clone();
@@ -622,6 +622,8 @@ impl Select {
                 row_padding_y: &mut self.row_padding_y,
                 radius: &mut self.radius,
                 row_hover_bg: &mut self.row_hover_bg,
+                row_foreground: &mut self.row_foreground,
+                row_hover_foreground: &mut self.row_hover_foreground,
             },
             colors,
         );
@@ -942,8 +944,8 @@ impl Select {
             .enumerate()
         {
             let id = element_id::scoped(&self.id, format!("clear-button-{index}"));
-            let pressed = clear_enabled && slot.read(cx).1;
-            let hovered = clear_enabled && slot.read(cx).0;
+            let pressed = clear_enabled && slot.read(cx).pressed;
+            let hovered = clear_enabled && slot.read(cx).hovered;
             let scale = if pressed { 0.93 } else { 1. };
             let mut visual = gpui::div()
                 .flex()
@@ -964,8 +966,8 @@ impl Select {
                 )
             } else {
                 for child in &mut button.children {
+                    util::tint_unset_svg(child, colors.muted);
                     if let Some(svg) = child.downcast_mut::<gpui::Svg>() {
-                        svg.text_style().color.get_or_insert(colors.muted);
                         svg.style().flex_shrink = Some(0.);
                     }
                     if pressed {
@@ -1455,6 +1457,8 @@ impl Select {
         let rows = SelectRows {
             colors: colors.clone(),
             row_hover_bg: self.row_hover_bg,
+            row_foreground: self.row_foreground,
+            row_hover_foreground: self.row_hover_foreground,
             multiple,
             selected,
             selected_keys,
@@ -1593,6 +1597,8 @@ pub(crate) struct SelectFieldTargets<'a> {
     pub(crate) row_padding_y: &'a mut Option<Pixels>,
     pub(crate) radius: &'a mut Option<Pixels>,
     pub(crate) row_hover_bg: &'a mut Option<gpui::Hsla>,
+    pub(crate) row_foreground: &'a mut Option<gpui::Hsla>,
+    pub(crate) row_hover_foreground: &'a mut Option<gpui::Hsla>,
 }
 
 /// Folds the shared trigger-box and option-row fields of `SelectStyle` under explicit overrides.
@@ -1620,5 +1626,15 @@ pub(crate) fn apply_select_field_theme(
     *targets.radius = targets.radius.or(select_theme.radius);
     if targets.row_hover_bg.is_none() {
         *targets.row_hover_bg = select_theme.row_hover_bg.map(|color| color.resolve(colors));
+    }
+    if targets.row_foreground.is_none() {
+        *targets.row_foreground = select_theme
+            .row_foreground
+            .map(|color| color.resolve(colors));
+    }
+    if targets.row_hover_foreground.is_none() {
+        *targets.row_hover_foreground = select_theme
+            .row_hover_foreground
+            .map(|color| color.resolve(colors));
     }
 }

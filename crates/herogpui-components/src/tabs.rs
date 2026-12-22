@@ -410,6 +410,26 @@ pub enum KeyboardActivation {
     Manual,
 }
 
+/// State passed to [`TabItem::trigger_fn`] when building a custom tab trigger.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct TabTriggerState {
+    /// Whether this tab is currently selected.
+    pub is_selected: bool,
+    /// Whether the pointer is hovering this enabled tab (one frame late).
+    pub is_hovered: bool,
+    /// Whether this enabled tab is currently pressed (one frame late).
+    pub is_pressed: bool,
+    /// Whether this tab currently holds the tab list's focus handle.
+    pub is_focused: bool,
+    /// Whether this tab should display its keyboard focus indicator.
+    pub is_focus_visible: bool,
+    /// Whether this tab (or the whole tab list) is disabled.
+    pub is_disabled: bool,
+    /// The resolved foreground colour for this tab in its current state.
+    pub foreground: gpui::Hsla,
+}
+
 /// One tab: key + label + panel content.
 #[must_use = "builder methods return a new value; pass it on to its component"]
 #[non_exhaustive]
@@ -422,6 +442,8 @@ pub struct TabItem {
     /// not rendered when it is set. `label` stays the tab's accessible name —
     /// an svg or icon div child carries no accessible name of its own.
     pub trigger: Option<AnyElement>,
+    /// Stateful trigger closure; takes precedence over [`TabItem::trigger`].
+    trigger_fn: Option<Box<dyn FnOnce(TabTriggerState) -> AnyElement>>,
     /// Content shown in the panel when the tab is selected.
     pub content: Option<AnyElement>,
     /// `Tabs.Tab.isDisabled` — removes this tab from activation and the roving
@@ -449,6 +471,7 @@ impl TabItem {
             key: key.into(),
             label: label.into(),
             trigger: None,
+            trigger_fn: None,
             content: None,
             is_disabled: false,
             separator: false,
@@ -464,11 +487,32 @@ impl TabItem {
     /// application are built: every trigger stays the same tab box with its
     /// id, hit area, hover, focus ring and keyboard activation, while the
     /// content becomes an icon. The trigger is presentational — keep it a
-    /// plain `svg()` or `div()` so presses keep reaching the tab — and
-    /// `svg()` does not inherit the tab's `text_color`, so set it explicitly.
-    /// `label` is still the accessible name; an icon child carries none.
+    /// plain `svg()` or `div()` so presses keep reaching the tab — and a
+    /// direct `svg()` without an explicit `text_color` receives the tab's
+    /// resolved foreground colour. `label` is still the accessible name; an
+    /// icon child carries none.
     pub fn trigger(mut self, el: impl IntoElement) -> Self {
+        self.trigger_fn = None;
         self.trigger = Some(el.into_any_element());
+        self
+    }
+
+    /// Renders a custom segment trigger from the tab's live [`TabTriggerState`]
+    /// instead of the label text.
+    ///
+    /// This avoids duplicating selected/hover/focus/foreground styling outside
+    /// `Tabs`, especially for icon-only `svg()` triggers. As with
+    /// [`TabItem::trigger`], keep the trigger presentational so presses reach
+    /// the tab; a direct `svg()` without an explicit `text_color` receives
+    /// `state.foreground`. `label` stays the tab's accessible name.
+    /// Calling [`TabItem::trigger`] or `trigger_fn` replaces the previous
+    /// trigger configuration.
+    pub fn trigger_fn<E: IntoElement>(
+        mut self,
+        render: impl FnOnce(TabTriggerState) -> E + 'static,
+    ) -> Self {
+        self.trigger = None;
+        self.trigger_fn = Some(Box::new(move |state| render(state).into_any_element()));
         self
     }
 
@@ -831,20 +875,21 @@ impl Tabs {
     }
 
     /// `false` drops the unselected-tab hover wash and replaces it with a
-    /// text-colour change: a hovered unselected tab keeps its resting fill
-    /// and its label moves to the theme foreground, while the selected
-    /// fill, the indicator, the focus rings and every tab's activation stay
-    /// exactly as they are. The wash is the port's translation of the
-    /// stylesheet's `opacity-70` dim on a hovered unselected tab — the same
-    /// tray-dimmed overlay for `list_bg` and a root `sx` background alike —
-    /// so with it off, none is painted regardless of what the tray resolves
-    /// to. The overflow chevrons keep their own hover dim. The default
-    /// keeps the wash.
+    /// foreground-colour change: a hovered unselected tab keeps its resting
+    /// fill and moves to `TabsStyle::tab_hover_foreground` (defaulting to the
+    /// theme foreground), while the selected fill, the indicator, the focus
+    /// rings and every tab's activation stay exactly as they are. The wash is
+    /// the port's translation of the stylesheet's `opacity-70` dim on a
+    /// hovered unselected tab — resolved from the tray fill (with translucent
+    /// trays composited over the opaque backdrop behind them so a dark-mode
+    /// wash never brightens past the selected indicator) — so with it off,
+    /// none is painted regardless of what the tray resolves to. The overflow
+    /// chevrons keep their own hover dim. The default keeps the wash.
     ///
-    /// A `trigger` svg still needs its own `text_color`: gpui svgs do not
-    /// inherit the tab's, so this hover cannot recolour an icon the caller
-    /// painted explicitly. Unset the svg colour only when the rest colour
-    /// is acceptable; otherwise the caller owns both rest and hover.
+    /// A direct `svg()` trigger without an explicit `text_color` receives the
+    /// tab's resolved foreground colour (including hover and selected states),
+    /// while [`TabItem::trigger_fn`] passes the full [`TabTriggerState`] for
+    /// custom trigger styling.
     ///
     /// Not a v3 prop; v3's hover dim is stylesheet work, and turning it off
     /// there is className work on the tab too.
@@ -1101,19 +1146,63 @@ impl RenderOnce for Tabs {
         // `tabs_hover_opacity`. GPUI cannot animate an element's opacity
         // without moving its listener path, so a same-colour overlay is faded
         // over the finished content while the stable tab/arrow element keeps
-        // focus and pointer ownership. The overlay's colour is the resolved
-        // tray fill — a state fill fades from the resting background, which
-        // `list_bg` overrides and a root `sx` background refines last, the
-        // same resting value `scrollbar.rs` resolves — not the stock token
-        // those overrides replaced.
+        // focus and pointer ownership. Resolve the overlay against an opaque
+        // backdrop: a translucent `list_bg` (such as `muted.alpha(0.10)` in
+        // dark mode) would otherwise paint a semi-opaque light-toned wash that
+        // brightens a hovered tab past the selected indicator instead of
+        // dimming it.
         let sx_background = crate::util::sx_background(self.sx.as_deref());
-        let tray = if secondary {
-            sx_background.or(list_bg).unwrap_or(colors.background)
-        } else {
-            sx_background.or(list_bg).unwrap_or(colors.default.color)
+        let tray_backdrop = match (sx_background, list_bg) {
+            (Some(sx_bg), Some(list)) if list.a < 1.0 - f32::EPSILON => {
+                herogpui_core::composite_over(
+                    list,
+                    herogpui_core::composite_over(sx_bg, colors.background),
+                )
+            }
+            _ => {
+                let raw_tray = if secondary {
+                    sx_background.or(list_bg).unwrap_or(colors.background)
+                } else {
+                    sx_background.or(list_bg).unwrap_or(colors.default.color)
+                };
+                herogpui_core::composite_over(raw_tray, colors.background)
+            }
         };
-        let tab_overlay = tray.alpha(1.0 - tabs_hover_opacity);
-        let hover_fg = colors.foreground;
+        let tab_overlay = tray_backdrop.alpha(1.0 - tabs_hover_opacity);
+        let tab_fg = tabs_theme
+            .tab_foreground
+            .map_or(colors.muted, |c| c.resolve(&colors));
+        let selected_fg = tabs_theme.selected_foreground.map_or(
+            if secondary {
+                colors.foreground
+            } else {
+                colors.segment.foreground
+            },
+            |c| c.resolve(&colors),
+        );
+        let explicit_hover_fg = tabs_theme.tab_hover_foreground.map(|c| c.resolve(&colors));
+        let unselected_hover_fg = if hover_fill {
+            explicit_hover_fg
+        } else {
+            Some(explicit_hover_fg.unwrap_or(colors.foreground))
+        };
+        let mut tab_interactions = Vec::with_capacity(self.items.len());
+        let mut enabled_interactions = Vec::new();
+        for item in &self.items {
+            if self.is_disabled || item.is_disabled {
+                tab_interactions.push(None);
+            } else {
+                let tab_id =
+                    element_id::scoped(&element_id::scoped(&base, "tab"), item.key.clone());
+                let slot = crate::util::interaction(
+                    element_id::scoped(&tab_id, "interaction"),
+                    window,
+                    cx,
+                );
+                enabled_interactions.push((item.key.clone(), slot.clone()));
+                tab_interactions.push(Some(slot));
+            }
+        }
         let key_stops: Vec<usize> = self
             .items
             .iter()
@@ -1304,9 +1393,21 @@ impl RenderOnce for Tabs {
                         // `status-disabled` is `--disabled-opacity`.
                         .when(disabled, |t| t.opacity(cx.layout().disabled_opacity));
                     tab = tab.child(measure_tab(item.key.clone()));
+                    let interaction_slot = tab_interactions[index].as_ref();
+                    let crate::util::InteractionState {
+                        hovered: is_hovered,
+                        pressed: is_pressed,
+                    } = interaction_slot.map_or_default(|slot| *slot.read(cx));
+                    let tab_fg_now = if active {
+                        selected_fg
+                    } else if !disabled && is_hovered {
+                        unselected_hover_fg.unwrap_or(tab_fg)
+                    } else {
+                        tab_fg
+                    };
                     if active {
                         tab = tab
-                            .text_color(colors.segment.foreground)
+                            .text_color(tab_fg_now)
                             .font_weight(gpui::FontWeight::MEDIUM)
                             // Before the indicator has measured geometry this
                             // active tab paints its fill itself, so it reads
@@ -1320,7 +1421,7 @@ impl RenderOnce for Tabs {
                                     )
                             });
                     } else {
-                        tab = tab.text_color(colors.muted);
+                        tab = tab.text_color(tab_fg_now);
                     }
                     if !disabled {
                         // A tab list is one stop and the arrows move within
@@ -1379,6 +1480,10 @@ impl RenderOnce for Tabs {
                             // focused tab claim the list's handle.
                         });
                         let key = item.key.clone();
+                        let key_for_clear = key.clone();
+                        let siblings = enabled_interactions.clone();
+                        let slot = interaction_slot
+                            .expect("enabled tabs always allocate an interaction slot");
                         let cb = self.on_selection_change.clone();
                         let own = selection_own.clone();
                         let focus = focus_state.clone();
@@ -1404,17 +1509,30 @@ impl RenderOnce for Tabs {
                                 }
                             });
                         let pointer_select = select.clone();
-                        tab = tab
-                            .on_mouse_down(gpui::MouseButton::Left, move |_, window, cx| {
+                        tab = crate::util::track_interaction_on_mouse_down(
+                            tab,
+                            slot,
+                            move |window, cx| {
+                                for (other_key, other_slot) in &siblings {
+                                    if other_key != &key_for_clear {
+                                        other_slot.update(cx, |state, cx| {
+                                            if state.hovered {
+                                                state.hovered = false;
+                                                cx.notify();
+                                            }
+                                        });
+                                    }
+                                }
                                 pointer_select(window, cx);
                                 let list_focus = list_focus_after_pointer.clone();
                                 window.defer(cx, move |window, cx| window.focus(&list_focus, cx));
-                            })
-                            .on_click(move |event, window, cx| {
-                                if matches!(event, gpui::ClickEvent::Keyboard(_)) {
-                                    select(window, cx);
-                                }
-                            });
+                            },
+                        )
+                        .on_click(move |event, window, cx| {
+                            if matches!(event, gpui::ClickEvent::Keyboard(_)) {
+                                select(window, cx);
+                            }
+                        });
                     }
                     // `.tab:focus-visible` is `status-focused`. The ring is an
                     // overlay child rather than a spread shadow so its corner
@@ -1433,23 +1551,20 @@ impl RenderOnce for Tabs {
                         cx,
                     );
                     let mut tab = tab.children(ring);
-                    if !active && !disabled {
-                        if hover_fill {
-                            let radius = crate::util::control_radius(cx);
-                            tab = crate::anim::hover_fade(
-                                tab,
-                                element_id::scoped(&base, format!("tab-hover-{}", item.key)),
-                                crate::anim::HoverFadeSpec::new((
-                                    colors.default.color.alpha(0.0),
-                                    tab_overlay,
-                                )),
-                                move |fill| fill.rounded(radius),
-                                window,
-                                cx,
-                            );
-                        } else {
-                            tab = tab.hover(move |style| style.text_color(hover_fg));
-                        }
+                    if !disabled && hover_fill && (!active || indicator_ready) {
+                        let slot = interaction_slot
+                            .expect("enabled tabs always allocate an interaction slot");
+                        let radius = crate::util::control_radius(cx);
+                        tab = crate::anim::hover_fade(
+                            tab,
+                            element_id::scoped(&base, format!("tab-hover-{}", item.key)),
+                            crate::anim::HoverFadeSpec::new((tab_overlay.alpha(0.0), tab_overlay))
+                                .interaction(Some(slot))
+                                .suppressed(active),
+                            move |fill| fill.rounded(radius),
+                            window,
+                            cx,
+                        );
                     }
                     // `.tabs__separator` is the absolute `w-px h-1/2
                     // rounded-sm` hairline inside the tab that carries it. It
@@ -1486,8 +1601,25 @@ impl RenderOnce for Tabs {
                     // `a11y_named` restatement above either way. It joins
                     // after the fade's fill — the fill is appended and would
                     // paint over a child already present.
-                    tab = match item.trigger.take() {
-                        Some(trigger) => tab.child(trigger),
+                    let trigger_state = TabTriggerState {
+                        is_selected: active,
+                        is_hovered: !disabled && is_hovered,
+                        is_pressed: !disabled && is_pressed,
+                        is_focused: !disabled && focused && list_focus.is_focused(window),
+                        is_focus_visible: !disabled && focused && keyboard_focus,
+                        is_disabled: disabled,
+                        foreground: tab_fg_now,
+                    };
+                    let custom_trigger = item
+                        .trigger_fn
+                        .take()
+                        .map(|render| render(trigger_state))
+                        .or_else(|| item.trigger.take());
+                    tab = match custom_trigger {
+                        Some(mut trigger) => {
+                            crate::util::tint_unset_svg(&mut trigger, tab_fg_now);
+                            tab.child(trigger)
+                        }
                         None => tab.child(tab_label(item.label.clone())),
                     };
                     if focused && !disabled {
@@ -1555,8 +1687,20 @@ impl RenderOnce for Tabs {
                         // `status-disabled` is `--disabled-opacity`.
                         .when(disabled, |t| t.opacity(cx.layout().disabled_opacity));
                     tab = tab.child(measure_tab(item.key.clone()));
+                    let interaction_slot = tab_interactions[index].as_ref();
+                    let crate::util::InteractionState {
+                        hovered: is_hovered,
+                        pressed: is_pressed,
+                    } = interaction_slot.map_or_default(|slot| *slot.read(cx));
+                    let tab_fg_now = if active {
+                        selected_fg
+                    } else if !disabled && is_hovered {
+                        unselected_hover_fg.unwrap_or(tab_fg)
+                    } else {
+                        tab_fg
+                    };
                     tab = if active {
-                        tab.text_color(colors.foreground)
+                        tab.text_color(tab_fg_now)
                             .font_weight(gpui::FontWeight::MEDIUM)
                             // Same pre-measurement fallback as the primary
                             // branch: the underline honors `indicator_bg`.
@@ -1564,7 +1708,7 @@ impl RenderOnce for Tabs {
                                 tab.border_color(indicator_bg.unwrap_or(colors.accent.color))
                             })
                     } else {
-                        tab.text_color(colors.muted).when(!indicator_ready, |tab| {
+                        tab.text_color(tab_fg_now).when(!indicator_ready, |tab| {
                             tab.border_color(gpui::transparent_black())
                         })
                     };
@@ -1625,6 +1769,10 @@ impl RenderOnce for Tabs {
                             // focused tab claim the list's handle.
                         });
                         let key = item.key.clone();
+                        let key_for_clear = key.clone();
+                        let siblings = enabled_interactions.clone();
+                        let slot = interaction_slot
+                            .expect("enabled tabs always allocate an interaction slot");
                         let cb = self.on_selection_change.clone();
                         let own = selection_own.clone();
                         let focus = focus_state.clone();
@@ -1650,17 +1798,30 @@ impl RenderOnce for Tabs {
                                 }
                             });
                         let pointer_select = select.clone();
-                        tab = tab
-                            .on_mouse_down(gpui::MouseButton::Left, move |_, window, cx| {
+                        tab = crate::util::track_interaction_on_mouse_down(
+                            tab,
+                            slot,
+                            move |window, cx| {
+                                for (other_key, other_slot) in &siblings {
+                                    if other_key != &key_for_clear {
+                                        other_slot.update(cx, |state, cx| {
+                                            if state.hovered {
+                                                state.hovered = false;
+                                                cx.notify();
+                                            }
+                                        });
+                                    }
+                                }
                                 pointer_select(window, cx);
                                 let list_focus = list_focus_after_pointer.clone();
                                 window.defer(cx, move |window, cx| window.focus(&list_focus, cx));
-                            })
-                            .on_click(move |event, window, cx| {
-                                if matches!(event, gpui::ClickEvent::Keyboard(_)) {
-                                    select(window, cx);
-                                }
-                            });
+                            },
+                        )
+                        .on_click(move |event, window, cx| {
+                            if matches!(event, gpui::ClickEvent::Keyboard(_)) {
+                                select(window, cx);
+                            }
+                        });
                     }
                     // `.tab:focus-visible` is `status-focused`, painted as an
                     // overlay child. A secondary tab is `rounded-none`, so the
@@ -1678,30 +1839,44 @@ impl RenderOnce for Tabs {
                         cx,
                     );
                     let mut tab = tab.children(ring);
-                    if !active && !disabled {
-                        if hover_fill {
-                            let radius = crate::util::control_radius(cx);
-                            tab = crate::anim::hover_fade(
-                                tab,
-                                element_id::scoped(&base, format!("tab-hover-{}", item.key)),
-                                crate::anim::HoverFadeSpec::new((
-                                    colors.background.alpha(0.0),
-                                    tab_overlay,
-                                )),
-                                move |fill| fill.rounded(radius),
-                                window,
-                                cx,
-                            );
-                        } else {
-                            tab = tab.hover(move |style| style.text_color(hover_fg));
-                        }
+                    if !disabled && hover_fill && (!active || indicator_ready) {
+                        let slot = interaction_slot
+                            .expect("enabled tabs always allocate an interaction slot");
+                        let radius = crate::util::control_radius(cx);
+                        tab = crate::anim::hover_fade(
+                            tab,
+                            element_id::scoped(&base, format!("tab-hover-{}", item.key)),
+                            crate::anim::HoverFadeSpec::new((tab_overlay.alpha(0.0), tab_overlay))
+                                .interaction(Some(slot))
+                                .suppressed(active),
+                            move |fill| fill.rounded(radius),
+                            window,
+                            cx,
+                        );
                     }
                     // As in the primary branch: the trigger element replaces
                     // the label text; `label` keeps naming the tab. It joins
                     // after the fade's fill — the fill is appended and would
                     // paint over a child already present.
-                    tab = match item.trigger.take() {
-                        Some(trigger) => tab.child(trigger),
+                    let trigger_state = TabTriggerState {
+                        is_selected: active,
+                        is_hovered: !disabled && is_hovered,
+                        is_pressed: !disabled && is_pressed,
+                        is_focused: !disabled && focused && list_focus.is_focused(window),
+                        is_focus_visible: !disabled && focused && keyboard_focus,
+                        is_disabled: disabled,
+                        foreground: tab_fg_now,
+                    };
+                    let custom_trigger = item
+                        .trigger_fn
+                        .take()
+                        .map(|render| render(trigger_state))
+                        .or_else(|| item.trigger.take());
+                    tab = match custom_trigger {
+                        Some(mut trigger) => {
+                            crate::util::tint_unset_svg(&mut trigger, tab_fg_now);
+                            tab.child(trigger)
+                        }
                         None => tab.child(tab_label(item.label.clone())),
                     };
                     if focused && !disabled {
@@ -1780,14 +1955,7 @@ impl RenderOnce for Tabs {
                 let arrow = crate::anim::hover_fade(
                     arrow,
                     element_id::scoped(&arrow_id, "hover-fade"),
-                    crate::anim::HoverFadeSpec::new((
-                        if secondary {
-                            colors.background.alpha(0.0)
-                        } else {
-                            colors.default.color.alpha(0.0)
-                        },
-                        tab_overlay,
-                    )),
+                    crate::anim::HoverFadeSpec::new((tab_overlay.alpha(0.0), tab_overlay)),
                     move |fill| fill.rounded_full(),
                     window,
                     cx,

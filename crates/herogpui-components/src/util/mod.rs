@@ -47,6 +47,15 @@ pub(crate) fn fit_press_svg(
     }
 }
 
+/// GPUI 0.3.0 only paints a monochrome `Svg` with an explicit text color on
+/// the `Svg` itself rather than inheriting the parent's `text_color`. Fill
+/// in `foreground` when the caller did not set one on a direct `Svg` child.
+pub(crate) fn tint_unset_svg(child: &mut gpui::AnyElement, foreground: Hsla) {
+    if let Some(svg) = child.downcast_mut::<gpui::Svg>() {
+        svg.style().text.color.get_or_insert(foreground);
+    }
+}
+
 /// HeroUI's numeric outputs use `tabular-nums` so changing a value does not
 /// move the label row. GPUI exposes the equivalent OpenType feature directly;
 /// keep the construction here so every numeric component uses the same

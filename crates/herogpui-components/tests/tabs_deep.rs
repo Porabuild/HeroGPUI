@@ -24,7 +24,7 @@ use gpui::{
     Modifiers, MouseButton, Pixels, TestAppContext, VisualTestContext, WindowTextSystem,
 };
 use herogpui_components::{
-    Button, KeyboardActivation, Orientation, TabItem, Tabs, TabsAlign, TabsVariant,
+    Button, KeyboardActivation, Orientation, TabItem, TabTriggerState, Tabs, TabsAlign, TabsVariant,
 };
 use herogpui_theme::ActiveTheme;
 
@@ -2626,6 +2626,558 @@ fn tabs_toolbar_overrides_reach_the_tray_and_the_label(cx: &mut TestAppContext) 
                 "{variant:?} hover_fill={hover_fill}: only the wash-less hover \
                  recolours the label"
             );
+        }
+    }
+}
+
+fn srgb_to_linear(c: f32) -> f32 {
+    if c <= 0.040_45 {
+        c / 12.92
+    } else {
+        ((c + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+fn source_over(fg: gpui::Hsla, bg: gpui::Rgba) -> gpui::Rgba {
+    let fg = gpui::Rgba::from(fg);
+    let a = fg.a.clamp(0.0, 1.0);
+    gpui::Rgba {
+        r: fg.r * a + bg.r * (1.0 - a),
+        g: fg.g * a + bg.g * (1.0 - a),
+        b: fg.b * a + bg.b * (1.0 - a),
+        a: 1.0,
+    }
+}
+
+fn relative_luminance(c: gpui::Rgba) -> f32 {
+    0.2126 * srgb_to_linear(c.r) + 0.7152 * srgb_to_linear(c.g) + 0.0722 * srgb_to_linear(c.b)
+}
+
+fn color_close(a: gpui::Hsla, b: gpui::Hsla) -> bool {
+    let a = gpui::Rgba::from(a);
+    let b = gpui::Rgba::from(b);
+    (a.r - b.r).abs() < 0.01
+        && (a.g - b.g).abs() < 0.01
+        && (a.b - b.b).abs() < 0.01
+        && (a.a - b.a).abs() < 0.01
+}
+
+/// On a dark theme with a translucent `list_bg` tray and translucent
+/// `indicator_bg`, `hover_fill(true)` must composite the tray against the
+/// opaque backdrop before applying `tabs_hover_opacity`, so a hovered
+/// unselected tab never brightens past the selected indicator.
+#[gpui::test]
+fn tabs_dark_translucent_tray_hover_stays_dimmer_than_selected_indicator(cx: &mut TestAppContext) {
+    type PaletteFn = fn(&herogpui_theme::ThemeColors) -> (gpui::Hsla, gpui::Hsla);
+    let cases: [(&'static str, bool, PaletteFn); 4] = [
+        ("bg-muted", false, |c| {
+            (c.muted.alpha(0.10), c.muted.alpha(0.25))
+        }),
+        ("surface-muted", true, |c| {
+            (c.muted.alpha(0.10), c.muted.alpha(0.25))
+        }),
+        ("bg-fg", false, |c| {
+            (c.foreground.alpha(0.08), c.foreground.alpha(0.16))
+        }),
+        ("surface-fg", true, |c| {
+            (c.foreground.alpha(0.08), c.foreground.alpha(0.16))
+        }),
+    ];
+
+    for (label, use_surface, palette) in cases {
+        harness::still();
+        let tab_id: &'static str = Box::leak(format!("td-dark-{label}").into_boxed_str());
+        let indicator_sel: &'static str =
+            Box::leak(format!("td-dark-{label}-indicator").into_boxed_str());
+        let dark = herogpui_theme::Theme::dark();
+        let (list_bg, indicator_bg) = palette(&dark.colors);
+        let backdrop = if use_surface {
+            dark.colors.surface.background
+        } else {
+            dark.colors.background
+        };
+        let wash_alpha = 1.0 - dark.layout.tabs_hover_opacity;
+        let raw_wash = list_bg.alpha(wash_alpha);
+
+        let vcx = open_host(cx, move || {
+            let mut tabs = Tabs::new(
+                tab_id,
+                vec![
+                    TabItem::new("a", "Alpha").width(px(80.)),
+                    TabItem::new("b", "Beta").width(px(80.)),
+                ],
+                "a",
+            )
+            .list_bg(list_bg)
+            .indicator_bg(indicator_bg)
+            .hover_fill(true);
+            if use_surface {
+                tabs = tabs.sx(move |s| s.bg(backdrop));
+            }
+            tabs.into_any_element()
+        });
+        vcx.update(|window, cx| {
+            herogpui_theme::set_theme(herogpui_theme::Theme::dark(), cx);
+            window.refresh();
+        });
+        let boxes = measure_tabs(vcx, indicator_sel, 2);
+        // Move back to first tab so `b` is unselected, then hover `b`.
+        press(vcx, "left");
+        harness::settle(vcx);
+        vcx.simulate_mouse_move(boxes[1].center(), None, Modifiers::none());
+        harness::settle(vcx);
+
+        let scene = harness::painted(vcx);
+        let solids = scene.solids();
+        assert!(
+            !solids.iter().any(|c| color_close(*c, raw_wash)),
+            "{label}: raw un-composited translucent wash {raw_wash:?} must not be painted: {solids:?}"
+        );
+        let wash_color = scene
+            .quads
+            .iter()
+            .filter(|q| {
+                let b = scene.bounds(q);
+                harness::contains(b, boxes[1]) && harness::contains(boxes[1], b)
+            })
+            .filter_map(|q| q.background.as_solid())
+            .find(|c| c.a > 0.0 && c.a < 1.0)
+            .unwrap_or_else(|| {
+                panic!(
+                    "{label}: expected hover wash quad on hovered unselected tab\n{}",
+                    scene.describe()
+                )
+            });
+
+        let backdrop_rgba = gpui::Rgba::from(backdrop);
+        let resting_tray = source_over(list_bg, backdrop_rgba);
+        let indicator_px = source_over(indicator_bg, resting_tray);
+        let hovered_px = source_over(wash_color, resting_tray);
+        let resting_lum = relative_luminance(resting_tray);
+        let indicator_lum = relative_luminance(indicator_px);
+        let hovered_lum = relative_luminance(hovered_px);
+
+        assert!(
+            hovered_lum < indicator_lum,
+            "{label}: hovered luminance ({hovered_lum:.5}) must stay dimmer than selected indicator ({indicator_lum:.5})"
+        );
+        assert!(
+            hovered_lum <= resting_lum + 1e-4,
+            "{label}: hovered luminance ({hovered_lum:.5}) must not brighten past resting tray ({resting_lum:.5})"
+        );
+    }
+}
+
+/// Repeatedly clicking tabs (or switching via keyboard) without intermediate
+/// mouse moves must not leave a stale hover wash or stale `is_hovered` state
+/// on unselected tabs.
+#[gpui::test]
+fn tabs_repeated_switching_without_intermediate_mouse_moves_clears_stale_hover(
+    cx: &mut TestAppContext,
+) {
+    let sequence = ["b", "a", "c", "b", "a", "b"];
+    let centers = [("a", 30.), ("b", 90.), ("c", 150.)];
+    let center_of = |key: &str| {
+        centers
+            .iter()
+            .find_map(|(k, x)| (*k == key).then_some(*x))
+            .unwrap()
+    };
+
+    // Case 1 & 2: hover_fill(true) with dark translucent tray and stock tray.
+    for (label, translucent_dark) in [("dark-translucent", true), ("stock-tray", false)] {
+        harness::still();
+        let tab_id: &'static str = Box::leak(format!("td-switch-{label}").into_boxed_str());
+        let ind_sel: &'static str =
+            Box::leak(format!("td-switch-{label}-indicator").into_boxed_str());
+        let recorded = events();
+        let seen_clicks = recorded.clone();
+        let vcx = open_host(cx, move || {
+            let recorded = recorded.clone();
+            let mut tabs = Tabs::new(
+                tab_id,
+                vec![
+                    TabItem::new("a", "A")
+                        .width(px(60.))
+                        .height(px(32.))
+                        .padding_x(px(0.)),
+                    TabItem::new("b", "B")
+                        .width(px(60.))
+                        .height(px(32.))
+                        .padding_x(px(0.)),
+                    TabItem::new("c", "C")
+                        .width(px(60.))
+                        .height(px(32.))
+                        .padding_x(px(0.)),
+                ],
+                "a",
+            )
+            .list_padding(px(0.))
+            .hover_fill(true)
+            .on_selection_change(move |key, _, _| recorded.borrow_mut().push(key.to_string()));
+            if translucent_dark {
+                let dark = herogpui_theme::Theme::dark();
+                tabs = tabs
+                    .list_bg(dark.colors.muted.alpha(0.10))
+                    .indicator_bg(dark.colors.muted.alpha(0.25));
+            }
+            tabs.into_any_element()
+        });
+        if translucent_dark {
+            vcx.update(|window, cx| {
+                herogpui_theme::set_theme(herogpui_theme::Theme::dark(), cx);
+                window.refresh();
+            });
+        }
+        let boxes = measure_tabs(vcx, ind_sel, 3);
+        press(vcx, "left");
+        press(vcx, "left");
+        harness::settle(vcx);
+        seen_clicks.borrow_mut().clear();
+
+        let expected_wash = vcx.update(|_, cx| {
+            let colors = cx.colors();
+            let raw = if translucent_dark {
+                colors.muted.alpha(0.10)
+            } else {
+                colors.default.color
+            };
+            let bg = gpui::Rgba::from(colors.background);
+            let fg = gpui::Rgba::from(raw);
+            let a = fg.a.clamp(0.0, 1.0);
+            let backdrop = if raw.a >= 1.0 - f32::EPSILON {
+                raw
+            } else {
+                gpui::Hsla::from(gpui::Rgba {
+                    r: fg.r * a + bg.r * (1.0 - a),
+                    g: fg.g * a + bg.g * (1.0 - a),
+                    b: fg.b * a + bg.b * (1.0 - a),
+                    a: 1.0,
+                })
+            };
+            backdrop.alpha(1.0 - cx.layout().tabs_hover_opacity)
+        });
+
+        let has_wash_on = |vcx: &mut VisualTestContext, idx: usize| {
+            let scene = harness::painted(vcx);
+            scene.quads.iter().any(|q| {
+                let b = scene.bounds(q);
+                harness::contains(b, boxes[idx])
+                    && harness::contains(boxes[idx], b)
+                    && q.background
+                        .as_solid()
+                        .is_some_and(|c| color_close(c, expected_wash))
+            })
+        };
+
+        // Confirm hovering `b` paints the wash before switching without mouse moves.
+        vcx.simulate_mouse_move(point(px(90.), px(16.)), None, Modifiers::none());
+        harness::settle(vcx);
+        assert!(has_wash_on(vcx, 1), "{label}: hovering b must paint wash");
+
+        let mut expected_clicks = Vec::new();
+        for &target in &sequence {
+            click(vcx, center_of(target), 16.);
+            harness::settle(vcx);
+            expected_clicks.push(target);
+            assert_eq!(seen_clicks.borrow().as_slice(), expected_clicks.as_slice());
+
+            let active_idx = match target {
+                "a" => 0,
+                "b" => 1,
+                _ => 2,
+            };
+            let ind = vcx
+                .debug_bounds(ind_sel)
+                .expect("indicator must stay painted");
+            assert!(
+                harness::contains(ind, boxes[active_idx])
+                    && harness::contains(boxes[active_idx], ind),
+                "{label}: indicator must sit on {target}, got {ind:?} vs {:?}",
+                boxes[active_idx]
+            );
+            for (idx, name) in [(0, "a"), (1, "b"), (2, "c")] {
+                assert!(
+                    !has_wash_on(vcx, idx),
+                    "{label}: after clicking {target}, tab {name} must not show a stuck hover wash"
+                );
+            }
+        }
+
+        // Park pointer over `c`, verify hover wash, then switch with keyboard only.
+        vcx.simulate_mouse_move(point(px(150.), px(16.)), None, Modifiers::none());
+        harness::settle(vcx);
+        assert!(has_wash_on(vcx, 2), "{label}: hovering c must paint wash");
+        for key in ["left", "left", "right"] {
+            press(vcx, key);
+            harness::settle(vcx);
+            for (idx, name) in [(0, "a"), (1, "b"), (2, "c")] {
+                assert!(
+                    !has_wash_on(vcx, idx),
+                    "{label}: after keyboard {key} with pointer parked on c, tab {name} must not show a stuck hover wash"
+                );
+            }
+        }
+    }
+
+    // Case 3: hover_fill(false) + TabsStyle foreground tokens + trigger_fn.
+    harness::still();
+    let tab_fg: gpui::Hsla = gpui::rgb(0x667788).into();
+    let hover_fg: gpui::Hsla = gpui::rgb(0x22cc88).into();
+    let selected_fg: gpui::Hsla = gpui::rgb(0xffbb33).into();
+    let states: Rc<RefCell<std::collections::HashMap<String, TabTriggerState>>> =
+        Rc::new(RefCell::new(std::collections::HashMap::new()));
+    let seen_states = states.clone();
+    let recorded = events();
+    let seen_clicks = recorded.clone();
+    let vcx = open_host(cx, move || {
+        let recorded = recorded.clone();
+        let make_item = |key: &'static str, label: &'static str| {
+            let states = states.clone();
+            TabItem::new(key, label)
+                .width(px(60.))
+                .height(px(32.))
+                .padding_x(px(0.))
+                .trigger_fn(move |state| {
+                    states.borrow_mut().insert(key.to_owned(), state);
+                    gpui::div().size(px(16.))
+                })
+        };
+        Tabs::new(
+            "td-switch-fn",
+            vec![
+                make_item("a", "A"),
+                make_item("b", "B"),
+                make_item("c", "C"),
+            ],
+            "a",
+        )
+        .list_padding(px(0.))
+        .hover_fill(false)
+        .on_selection_change(move |key, _, _| recorded.borrow_mut().push(key.to_string()))
+        .into_any_element()
+    });
+    vcx.update(|window, cx| {
+        let theme = herogpui_theme::Theme::builder("td-switch-fn", herogpui_theme::Theme::dark())
+            .components(
+                herogpui_theme::ComponentThemes::default().tabs(
+                    herogpui_theme::ComponentTheme::new(
+                        herogpui_theme::TabsStyle::default()
+                            .tab_foreground(tab_fg)
+                            .tab_hover_foreground(hover_fg)
+                            .selected_foreground(selected_fg),
+                    ),
+                ),
+            )
+            .build();
+        herogpui_theme::set_theme(theme, cx);
+        window.refresh();
+    });
+    let boxes = measure_tabs(vcx, "td-switch-fn-indicator", 3);
+    press(vcx, "left");
+    press(vcx, "left");
+    harness::settle(vcx);
+    seen_clicks.borrow_mut().clear();
+
+    vcx.simulate_mouse_move(point(px(90.), px(16.)), None, Modifiers::none());
+    harness::settle(vcx);
+    let b_hovered = seen_states.borrow()["b"];
+    assert!(b_hovered.is_hovered);
+    assert_eq!(b_hovered.foreground, hover_fg);
+
+    let mut expected_clicks = Vec::new();
+    for &target in &sequence {
+        click(vcx, center_of(target), 16.);
+        harness::settle(vcx);
+        expected_clicks.push(target);
+        assert_eq!(seen_clicks.borrow().as_slice(), expected_clicks.as_slice());
+
+        let active_idx = match target {
+            "a" => 0,
+            "b" => 1,
+            _ => 2,
+        };
+        let ind = vcx
+            .debug_bounds("td-switch-fn-indicator")
+            .expect("indicator must stay painted");
+        assert!(
+            harness::contains(ind, boxes[active_idx]) && harness::contains(boxes[active_idx], ind),
+            "trigger_fn: indicator must sit on {target}"
+        );
+        let snap = seen_states.borrow();
+        for key in ["a", "b", "c"] {
+            let st = snap[key];
+            if key == target {
+                assert!(st.is_selected, "active tab {key} must be selected");
+                assert_eq!(st.foreground, selected_fg);
+            } else {
+                assert!(!st.is_selected, "inactive tab {key} must not be selected");
+                assert!(
+                    !st.is_hovered,
+                    "after clicking {target}, inactive tab {key} must not stay hovered"
+                );
+                assert_eq!(st.foreground, tab_fg);
+            }
+        }
+    }
+
+    vcx.simulate_mouse_move(point(px(150.), px(16.)), None, Modifiers::none());
+    harness::settle(vcx);
+    assert!(seen_states.borrow()["c"].is_hovered);
+    for (key, active) in [("left", "a"), ("left", "c"), ("right", "a")] {
+        press(vcx, key);
+        harness::settle(vcx);
+        let snap = seen_states.borrow();
+        for name in ["a", "b", "c"] {
+            let st = snap[name];
+            if name == active {
+                assert!(st.is_selected);
+                assert_eq!(st.foreground, selected_fg);
+            } else {
+                assert!(
+                    !st.is_hovered,
+                    "keyboard {key}: {name} must not stay hovered"
+                );
+                assert_eq!(st.foreground, tab_fg);
+            }
+        }
+    }
+}
+
+/// `TabsStyle` foreground tokens (`tab_foreground`, `tab_hover_foreground`,
+/// `selected_foreground`) drive resting, hovered, and selected states in both
+/// `Primary` and `Secondary` variants and under both `hover_fill(false)` and
+/// `hover_fill(true)`. `TabItem::trigger_fn` receives the matching live state
+/// while AccessKit keeps `item.label` as the tab name.
+#[gpui::test]
+fn tabs_style_foreground_tokens_and_trigger_fn_state(cx: &mut TestAppContext) {
+    let tab_fg: gpui::Hsla = gpui::rgb(0x8899aa).into();
+    let hover_fg: gpui::Hsla = gpui::rgb(0x22cc88).into();
+    let selected_fg: gpui::Hsla = gpui::rgb(0xffaa33).into();
+
+    for variant in [TabsVariant::Primary, TabsVariant::Secondary] {
+        for hover_fill in [false, true] {
+            harness::still();
+            let sink = harness::style_sink();
+            let seen = sink.clone();
+            let states: Rc<RefCell<std::collections::HashMap<String, TabTriggerState>>> =
+                Rc::new(RefCell::new(std::collections::HashMap::new()));
+            let seen_states = states.clone();
+            let tab_id: &'static str = Box::leak(
+                format!("td-style-{variant:?}-{hover_fill}")
+                    .to_lowercase()
+                    .into_boxed_str(),
+            );
+            let target_sel: &'static str = Box::leak(format!("{tab_id}-b").into_boxed_str());
+
+            let vcx = open_host(cx, move || {
+                let s_a = states.clone();
+                let s_b = states.clone();
+                let s_c = states.clone();
+                Tabs::new(
+                    tab_id,
+                    vec![
+                        TabItem::new("a", "Alpha")
+                            .width(px(70.))
+                            .trigger_fn(move |st| {
+                                s_a.borrow_mut().insert("a".into(), st);
+                                gpui::div().size(px(16.))
+                            }),
+                        TabItem::new("b", "Beta").width(px(70.)).trigger_fn({
+                            let probe_sink = sink.clone();
+                            move |st| {
+                                s_b.borrow_mut().insert("b".into(), st);
+                                gpui::div()
+                                    .debug_selector(move || target_sel.into())
+                                    .size_full()
+                                    .child(harness::style_probe(&probe_sink))
+                            }
+                        }),
+                        TabItem::new("c", "Gamma")
+                            .width(px(70.))
+                            .is_disabled(true)
+                            .trigger_fn(move |st| {
+                                s_c.borrow_mut().insert("c".into(), st);
+                                gpui::div().size(px(16.))
+                            }),
+                    ],
+                    "a",
+                )
+                .variant(variant)
+                .hover_fill(hover_fill)
+                .into_any_element()
+            });
+            vcx.update(|window, cx| {
+                let theme =
+                    herogpui_theme::Theme::builder("tabs-fg", herogpui_theme::Theme::dark())
+                        .components(
+                            herogpui_theme::ComponentThemes::default().tabs(
+                                herogpui_theme::ComponentTheme::new(
+                                    herogpui_theme::TabsStyle::default()
+                                        .tab_foreground(tab_fg)
+                                        .tab_hover_foreground(hover_fg)
+                                        .selected_foreground(selected_fg),
+                                ),
+                            ),
+                        )
+                        .build();
+                herogpui_theme::set_theme(theme, cx);
+                window.refresh();
+            });
+            harness::settle(vcx);
+
+            let resting_probe = harness::seen_style(&seen, "resting tab").color;
+            assert_eq!(resting_probe, tab_fg);
+            {
+                let snap = seen_states.borrow();
+                assert!(snap["a"].is_selected);
+                assert_eq!(snap["a"].foreground, selected_fg);
+                assert!(!snap["b"].is_selected);
+                assert!(!snap["b"].is_hovered);
+                assert_eq!(snap["b"].foreground, tab_fg);
+                assert!(snap["c"].is_disabled);
+                assert!(!snap["c"].is_selected);
+                assert_eq!(snap["c"].foreground, tab_fg);
+            }
+
+            let target = vcx.debug_bounds(target_sel).expect("tab b bounds");
+            vcx.simulate_mouse_move(target.center(), None, Modifiers::none());
+            harness::settle(vcx);
+
+            let hovered_probe = harness::seen_style(&seen, "hovered tab").color;
+            assert_eq!(
+                hovered_probe, hover_fg,
+                "{variant:?} hover_fill={hover_fill}: explicit tab_hover_foreground must apply"
+            );
+            {
+                let snap = seen_states.borrow();
+                assert!(snap["b"].is_hovered);
+                assert_eq!(snap["b"].foreground, hover_fg);
+            }
+
+            vcx.simulate_accessibility_activation();
+            let tree: serde_json::Value = vcx.update(|window, cx| {
+                window.draw(cx).clear(cx);
+                serde_json::from_str(&window.debug_a11y_tree_json().expect("active tree")).unwrap()
+            });
+            let nodes = tree["nodes"].as_object().expect("nodes object");
+            for (key, expected_label) in [("a", "Alpha"), ("b", "Beta"), ("c", "Gamma")] {
+                let needle = format!("Name({tab_id:?}), \"tab\"), {key:?}");
+                let matched: Vec<_> = nodes
+                    .values()
+                    .filter(|n| {
+                        n["element_id"]
+                            .as_str()
+                            .is_some_and(|elem| elem.contains(&needle))
+                    })
+                    .collect();
+                assert_eq!(matched.len(), 1, "{tab_id}/{key}: expected one Tab node");
+                assert_eq!(
+                    matched[0]["aria"]["label"].as_str(),
+                    Some(expected_label),
+                    "{tab_id}/{key}: trigger_fn must preserve item.label as accessible name"
+                );
+            }
         }
     }
 }

@@ -403,31 +403,38 @@ impl RenderOnce for Pagination {
                     // caller can style the current page without re-deriving
                     // which one it is.
                     let paint_label = |btn: gpui::Stateful<gpui::Div>| match &self.link {
-                        Some(render) => btn.child(render(n, active)),
+                        Some(render) => {
+                            let mut el = render(n, active);
+                            crate::util::tint_unset_svg(&mut el, colors.foreground);
+                            btn.child(el)
+                        }
                         None => btn.child(n.to_string()),
                     };
+                    let hover_bg = control_hover_bg;
+                    // `.pagination__link[data-pressed]` applies to every
+                    // enabled link, including the active page: the
+                    // default-hover fill rides inside the press
+                    // refinement, which owns the scale.
+                    let pressed_bg = control_hover_bg;
+                    let idle_bg = if active {
+                        colors.default.color
+                    } else {
+                        herogpui_core::with_alpha(colors.foreground, 0.0)
+                    };
+                    let radius = crate::util::control_radius(cx);
+                    // Keep the fade mounted across disabled transitions so
+                    // `on_hover` stays attached and never freezes a stale hover.
+                    btn = crate::anim::hover_fade(
+                        btn,
+                        element_id::scoped(&base, format!("page-hover-{n}")),
+                        crate::anim::HoverFadeSpec::new((idle_bg, hover_bg))
+                            .suppressed(link_disabled),
+                        move |fill| fill.rounded(radius),
+                        window,
+                        cx,
+                    );
+                    btn = paint_label(btn);
                     if !link_disabled {
-                        let hover_bg = control_hover_bg;
-                        // `.pagination__link[data-pressed]` applies to every
-                        // enabled link, including the active page: the
-                        // default-hover fill rides inside the press
-                        // refinement, which owns the scale.
-                        let pressed_bg = control_hover_bg;
-                        let idle_bg = if active {
-                            colors.default.color
-                        } else {
-                            herogpui_core::with_alpha(colors.foreground, 0.0)
-                        };
-                        let radius = crate::util::control_radius(cx);
-                        btn = crate::anim::hover_fade(
-                            btn,
-                            element_id::scoped(&base, format!("page-hover-{n}")),
-                            crate::anim::HoverFadeSpec::new((idle_bg, hover_bg)),
-                            move |fill| fill.rounded(radius),
-                            window,
-                            cx,
-                        );
-                        btn = paint_label(btn);
                         btn = crate::anim::pressed_with_background(
                             btn,
                             crate::anim::PressBox {
@@ -445,8 +452,6 @@ impl RenderOnce for Pagination {
                             pressed_bg,
                             cx,
                         );
-                    } else {
-                        btn = paint_label(btn);
                     }
                     // `aria-current` identifies the active page without
                     // disabling its React Aria Button. Every enabled numeric
@@ -721,22 +726,27 @@ fn nav_button(
         .px(padding_x)
         .rounded(radius)
         .text_color(foreground);
+    let radius_for_hover = radius;
     if enabled {
-        let radius_for_hover = radius;
         btn = btn.cursor(crate::util::interactive_cursor(cx));
-        btn = crate::anim::hover_fade(
-            btn,
-            hover_id,
-            crate::anim::HoverFadeSpec::new((herogpui_core::with_alpha(foreground, 0.0), hover_bg)),
-            move |fill| fill.rounded(radius_for_hover),
-            window,
-            cx,
-        );
-        // The icon joins the skin after the fade's fill — the fill is
-        // appended and would paint over a child already present — and
-        // before the press wrap, whose slot would inherit children added
-        // after it.
-        btn = btn.child(icon);
+    }
+    // Keep the fade mounted when a boundary arrow toggles disabled/enabled so
+    // `on_hover` stays attached and never freezes a stale hover fill.
+    btn = crate::anim::hover_fade(
+        btn,
+        hover_id,
+        crate::anim::HoverFadeSpec::new((herogpui_core::with_alpha(foreground, 0.0), hover_bg))
+            .suppressed(!enabled),
+        move |fill| fill.rounded(radius_for_hover),
+        window,
+        cx,
+    );
+    // The icon joins the skin after the fade's fill — the fill is
+    // appended and would paint over a child already present — and
+    // before the press wrap, whose slot would inherit children added
+    // after it.
+    btn = btn.child(icon);
+    if enabled {
         btn = crate::anim::pressed_with_background(
             btn,
             crate::anim::PressBox {
@@ -755,7 +765,7 @@ fn nav_button(
             cx,
         );
     } else {
-        btn = btn.child(icon).opacity(disabled_opacity);
+        btn = btn.opacity(disabled_opacity);
     }
     // A disabled control must leave the tab order — `track_focus` is what
     // puts it in, so gate it (v3 gives a disabled arrow `pointer-events-none`

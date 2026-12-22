@@ -1232,7 +1232,7 @@ impl RenderOnce for Menu {
                     let highlighted = !is_item_disabled
                         && (cursor_at == Some(i)
                             || submenu_open.as_ref() == Some(&open_key)
-                            || interaction.get(i).is_some_and(|slot| slot.read(cx).0));
+                            || interaction.get(i).is_some_and(|slot| slot.read(cx).hovered));
                     let highlight_foreground = self.row_hover_foreground.filter(|_| highlighted);
                     let text_color = if let Some(color) = highlight_foreground {
                         color
@@ -1411,8 +1411,8 @@ impl RenderOnce for Menu {
                     // lists no `isHovered`, so the hover the slot also tracks
                     // is not handed over; a row is focused when the keyboard
                     // cursor is on it.
-                    let (_, recorded_press) =
-                        interaction.get(i).map_or_default(|slot| *slot.read(cx));
+                    let recorded_press =
+                        interaction.get(i).is_some_and(|slot| slot.read(cx).pressed);
                     let row_state = crate::util::InteractiveState {
                         is_hovered: false,
                         is_pressed: !is_item_disabled && recorded_press,
@@ -1886,7 +1886,7 @@ fn when_selected(
     color: gpui::Hsla,
 ) -> gpui::Stateful<gpui::Div> {
     if selected {
-        el.bg(color.alpha(0.14)).text_color(color)
+        el.bg(color.opacity(0.14)).text_color(color)
     } else {
         el
     }

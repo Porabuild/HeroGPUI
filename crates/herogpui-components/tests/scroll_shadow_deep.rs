@@ -194,3 +194,73 @@ fn controlled_visibility_does_not_report_a_synthetic_change(cx: &mut TestAppCont
         "an explicit visibility must render without emitting onVisibilityChange"
     );
 }
+
+#[gpui::test]
+fn scroll_shadow_uses_sx_background_and_composites_translucent_fade_color(cx: &mut TestAppContext) {
+    use herogpui_theme::ActiveTheme;
+
+    let sx_surface: gpui::Hsla = gpui::rgb(0x224466).into();
+    let translucent_fade = gpui::Hsla::from(gpui::rgb(0xcc3333)).alpha(0.5);
+
+    let vcx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .gap(px(20.))
+            .child(
+                ScrollShadow::new("ss-sx-bg")
+                    .orientation(Orientation::Horizontal)
+                    .max_w(px(120.))
+                    .visibility(ScrollShadowVisibility::Left)
+                    .sx(move |s| s.bg(sx_surface))
+                    .children((0..6).map(|_| {
+                        gpui::div()
+                            .w(px(40.))
+                            .h(px(40.))
+                            .flex_shrink_0()
+                            .into_any_element()
+                    })),
+            )
+            .child(
+                ScrollShadow::new("ss-translucent")
+                    .orientation(Orientation::Horizontal)
+                    .max_w(px(120.))
+                    .visibility(ScrollShadowVisibility::Left)
+                    .fade_color(translucent_fade)
+                    .children((0..6).map(|_| {
+                        gpui::div()
+                            .w(px(40.))
+                            .h(px(40.))
+                            .flex_shrink_0()
+                            .into_any_element()
+                    })),
+            )
+            .into_any_element()
+    });
+    flush_frame(vcx);
+
+    let (expected_composited, quads) = vcx.update(|window, cx| {
+        (
+            herogpui_core::composite_over(translucent_fade, cx.colors().background),
+            window.painted_quads(),
+        )
+    });
+    let expected_sx_grad = gpui::linear_gradient(
+        90.,
+        gpui::linear_color_stop(sx_surface, 0.),
+        gpui::linear_color_stop(sx_surface.alpha(0.), 1.),
+    );
+    let expected_composited_grad = gpui::linear_gradient(
+        90.,
+        gpui::linear_color_stop(expected_composited, 0.),
+        gpui::linear_color_stop(expected_composited.alpha(0.), 1.),
+    );
+    let backgrounds: Vec<gpui::Background> = quads.iter().map(|q| q.background).collect();
+    assert!(
+        backgrounds.contains(&expected_sx_grad),
+        "unset fade_color must inherit solid sx background gradient {expected_sx_grad:?}; saw {backgrounds:?}"
+    );
+    assert!(
+        backgrounds.contains(&expected_composited_grad),
+        "translucent fade_color must composite over page background to gradient {expected_composited_grad:?}; saw {backgrounds:?}"
+    );
+}

@@ -336,6 +336,8 @@
         "panel_min_width": { "$ref": "#/$defs/nonNegNumber" },
         "radius": { "$ref": "#/$defs/nonNegNumber" },
         "row_hover_bg": { "$ref": "#/$defs/componentColor" },
+        "row_foreground": { "$ref": "#/$defs/componentColor" },
+        "row_hover_foreground": { "$ref": "#/$defs/componentColor" },
         "is_bare": { "type": "boolean" }
       }
     },
@@ -453,7 +455,10 @@
         "list_padding": { "$ref": "#/$defs/nonNegNumber" },
         "hover_fill": { "type": "boolean" },
         "text_size": { "$ref": "#/$defs/nonNegNumber" },
-        "vertical_tab_min_width": { "$ref": "#/$defs/nonNegNumber" }
+        "vertical_tab_min_width": { "$ref": "#/$defs/nonNegNumber" },
+        "tab_foreground": { "$ref": "#/$defs/componentColor" },
+        "tab_hover_foreground": { "$ref": "#/$defs/componentColor" },
+        "selected_foreground": { "$ref": "#/$defs/componentColor" }
       }
     },
     "toggleButtonStyle": {
@@ -573,8 +578,11 @@
         "header_text_size": { "$ref": "#/$defs/nonNegNumber" },
         "cell_text_size": { "$ref": "#/$defs/nonNegNumber" },
         "header_bg": { "$ref": "#/$defs/componentColor" },
+        "row_foreground": { "$ref": "#/$defs/componentColor" },
         "row_hover_bg": { "$ref": "#/$defs/componentColor" },
+        "row_hover_foreground": { "$ref": "#/$defs/componentColor" },
         "selected_row_bg": { "$ref": "#/$defs/componentColor" },
+        "selected_row_foreground": { "$ref": "#/$defs/componentColor" },
         "separator_color": { "$ref": "#/$defs/componentColor" }
       }
     },

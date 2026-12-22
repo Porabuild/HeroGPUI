@@ -858,8 +858,8 @@ const TABS_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".tabs__tab:hover",
         value: "unselected enabled opacity-70",
-        description: "Pointer hover treatment in both variants.",
-        rust: "anim::hover_fade + tabs_hover_opacity (hover_fill(false) drops the wash; unselected labels go to foreground)",
+        description: "Pointer hover treatment in both variants. Translucent trays composite over the opaque backdrop before applying the hover wash opacity, and TabsStyle provides optional tab_foreground, tab_hover_foreground and selected_foreground tokens.",
+        rust: "anim::hover_fade (suppressed when active) + herogpui_core::composite_over + tabs_hover_opacity; TabsStyle tab_foreground/tab_hover_foreground/selected_foreground (hover_fill(false) drops the wash and defaults hover to foreground)",
         status: ImplementationStatus::Implemented,
     },
     StyleDoc {

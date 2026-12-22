@@ -2,9 +2,9 @@
   "schema_version": 1,
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
-  "inventory_recorded_on": "2026-12-20",
-  "inventory_verification_sha256": "722e9b5e943df13d66a2afef76e64a97a131ebbcdf527dcbb22a750bb26c1446",
-  "source_snapshot_sha256": "20594be4536d80bba2e904cbb2171e7e8abc80d996f321f34dad8f38c4bf751a",
+  "inventory_recorded_on": "2026-12-22",
+  "inventory_verification_sha256": "9bb86469278bc2728954e404b934d2b74ea72bf20f645cc3865295a252d00b0d",
+  "source_snapshot_sha256": "f22d54929472f86c84e3c40eac29eded49d8f3ca4d15a19321a1ec7c862b19ce",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {

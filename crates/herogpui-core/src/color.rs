@@ -12,6 +12,33 @@ pub fn with_alpha(color: Hsla, alpha: f32) -> Hsla {
     hsla(color.h, color.s, color.l, alpha)
 }
 
+/// Source-over composites `foreground` over `backdrop` in sRGB space.
+///
+/// An opaque foreground is returned unchanged. Translucent fills are blended
+/// onto `backdrop` (opaque or translucent) using standard Porter-Duff
+/// source-over math so simulated overlays and surface fades do not drop or
+/// overwrite the underlying backdrop color.
+pub fn composite_over(foreground: Hsla, backdrop: Hsla) -> Hsla {
+    if foreground.a >= 1.0 - f32::EPSILON {
+        return foreground;
+    }
+    let af = foreground.a.clamp(0.0, 1.0);
+    let ab = backdrop.a.clamp(0.0, 1.0);
+    let out_a = af + ab * (1.0 - af);
+    if out_a <= f32::EPSILON {
+        return hsla(0.0, 0.0, 0.0, 0.0);
+    }
+    let (fr, fg, fb, _) = rgba_parts(foreground);
+    let (br, bg, bb, _) = rgba_parts(backdrop);
+    let blend = |f: f32, b: f32| (f * af + b * ab * (1.0 - af)) / out_a;
+    Hsla::from(Rgba {
+        r: blend(fr, br),
+        g: blend(fg, bg),
+        b: blend(fb, bb),
+        a: out_a,
+    })
+}
+
 // ---------------------------------------------------------------------------
 // OKLCH / OKLab
 // ---------------------------------------------------------------------------
@@ -250,5 +277,37 @@ mod tests {
         let b = oklch(0.73, 0.19, 150.0);
         assert_eq!(rgb8(mix_oklab(a, b, 0.0)), rgb8(a));
         assert_eq!(rgb8(mix_oklab(a, b, 1.0)), rgb8(b));
+    }
+
+    #[test]
+    fn composite_over_handles_opaque_translucent_and_transparent_layers() {
+        let red = Hsla::from(Rgba {
+            r: 1.0,
+            g: 0.0,
+            b: 0.0,
+            a: 1.0,
+        });
+        let blue = Hsla::from(Rgba {
+            r: 0.0,
+            g: 0.0,
+            b: 1.0,
+            a: 1.0,
+        });
+        assert_eq!(composite_over(red, blue), red);
+
+        let over_opaque = Rgba::from(composite_over(red.alpha(0.5), blue));
+        assert!((over_opaque.r - 0.5).abs() < 1e-4);
+        assert!(over_opaque.g.abs() < 1e-4);
+        assert!((over_opaque.b - 0.5).abs() < 1e-4);
+        assert!((over_opaque.a - 1.0).abs() < 1e-4);
+
+        let over_translucent = Rgba::from(composite_over(red.alpha(0.5), blue.alpha(0.5)));
+        assert!((over_translucent.a - 0.75).abs() < 1e-4);
+        assert!((over_translucent.r - (0.5 / 0.75)).abs() < 1e-4);
+        assert!((over_translucent.b - (0.25 / 0.75)).abs() < 1e-4);
+
+        let transparent = hsla(0.0, 0.0, 0.0, 0.0);
+        assert_eq!(composite_over(transparent, blue), blue);
+        assert_eq!(composite_over(transparent, transparent), transparent);
     }
 }

@@ -940,8 +940,11 @@ impl RenderOnce for Checkbox {
         // hovers; only `is_disabled` guards.
         let interaction =
             crate::util::interaction(element_id::scoped(&self.id, "interaction"), window, cx);
-        let (is_hovered, is_pressed) = if self.is_disabled {
-            (false, false)
+        let crate::util::InteractionState {
+            hovered: is_hovered,
+            pressed: is_pressed,
+        } = if self.is_disabled {
+            crate::util::InteractionState::default()
         } else {
             *interaction.read(cx)
         };

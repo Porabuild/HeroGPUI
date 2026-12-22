@@ -632,6 +632,10 @@ style_document! {
         radius: px_nonneg,
         /// Hovered row background color.
         row_hover_bg: color,
+        /// Resting option row foreground color.
+        row_foreground: color,
+        /// Hovered option row foreground color.
+        row_hover_foreground: color,
         /// Whether the trigger omits field chrome.
         is_bare: bool,
     }
@@ -819,6 +823,12 @@ style_document! {
         text_size: px_nonneg,
         /// Minimum tab width in a vertical tab list in pixels.
         vertical_tab_min_width: px_nonneg,
+        /// Resting foreground (text/icon) color for an unselected tab.
+        tab_foreground: color,
+        /// Foreground (text/icon) color for a hovered unselected tab.
+        tab_hover_foreground: color,
+        /// Foreground (text/icon) color for the selected tab.
+        selected_foreground: color,
     }
 }
 style_document! {
@@ -994,10 +1004,16 @@ style_document! {
         cell_text_size: px_nonneg,
         /// Header row background color.
         header_bg: color,
+        /// Resting body row foreground color.
+        row_foreground: color,
         /// Unselected body row hover wash color.
         row_hover_bg: color,
+        /// Hovered unselected body row foreground color.
+        row_hover_foreground: color,
         /// Selected row background tint color.
         selected_row_bg: color,
+        /// Selected body row foreground color.
+        selected_row_foreground: color,
         /// Header rule and cell divider color.
         separator_color: color,
     }
@@ -2055,14 +2071,14 @@ mod tests {
             "components": {
                 "slider": { "defaults": { "radius": 4.0 } },
                 "switch": { "defaults": { "radius": 8.0 } },
-                "select": { "defaults": { "variant": "secondary", "height": 28.0, "is_bare": true, "row_hover_bg": "accent-soft" } },
+                "select": { "defaults": { "variant": "secondary", "height": 28.0, "is_bare": true, "row_hover_bg": "accent-soft", "row_foreground": "muted", "row_hover_foreground": "foreground" } },
                 "menu": { "defaults": { "panel_padding": 4.0, "separator_inset": 12.0, "separator_thickness": 1.0, "animate_entry": false } },
                 "button": { "recipes": { "danger-pill": { "variant": "danger-soft", "size": "lg", "opacity": 0.8 } } },
                 "text_field": { "defaults": { "variant": "secondary", "focus_ring": false, "placeholder": "muted" } },
                 "tooltip": { "defaults": { "offset": -4.0, "delay_ms": 120, "close_delay_ms": 40 } },
                 "popover": { "defaults": { "offset": -2.0, "panel_width": 260.0 } },
                 "textarea": { "defaults": { "padding_x": 10.0, "is_bare": false } },
-                "tabs": { "defaults": { "indicator_shadow": false, "hover_fill": false, "list_bg": "surface-secondary" } },
+                "tabs": { "defaults": { "indicator_shadow": false, "hover_fill": false, "list_bg": "surface-secondary", "tab_foreground": "muted", "tab_hover_foreground": "foreground", "selected_foreground": "accent-foreground" } },
                 "toggle_button": { "recipes": { "ghost-sm": { "variant": "ghost", "size": "sm", "selected_bg": "accent-soft" } } },
                 "badge": { "defaults": { "size": "lg", "radius": 12.0, "border_color": "background" } },
                 "chip": { "defaults": { "variant": "soft", "size": "sm", "gap": 4.0 } },
@@ -2071,7 +2087,7 @@ mod tests {
                 "modal": { "defaults": { "radius": 16.0, "padding": 20.0, "backdrop": "blur" } },
                 "sheet": { "defaults": { "backdrop": "transparent", "handle_color": "separator" } },
                 "toast": { "defaults": { "width": 380.0, "gap": 10.0, "border_color": "border" } },
-                "table": { "defaults": { "header_height": 34.0, "row_height": 38.0, "header_bg": "surface-secondary", "selected_row_bg": { "token": "accent", "alpha": 0.12 } } }
+                "table": { "defaults": { "header_height": 34.0, "row_height": 38.0, "header_bg": "surface-secondary", "row_foreground": "muted", "row_hover_foreground": "foreground", "selected_row_bg": { "token": "accent", "alpha": 0.12 }, "selected_row_foreground": "accent-foreground" } }
             }
         }"#;
         let parsed = ThemeDocument::from_json(json).unwrap();

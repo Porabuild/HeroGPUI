@@ -602,6 +602,10 @@ component_style! {
         radius: Pixels,
         /// Background of a hovered option row.
         row_hover_bg: ComponentColor,
+        /// Resting text/icon foreground of an option row.
+        row_foreground: ComponentColor,
+        /// Text/icon foreground of a hovered option row.
+        row_hover_foreground: ComponentColor,
         /// Whether the trigger drops its own field chrome.
         is_bare: bool,
     }
@@ -758,6 +762,12 @@ component_style! {
         text_size: Pixels,
         /// Minimum width of each tab in a vertical tab list.
         vertical_tab_min_width: Pixels,
+        /// Resting foreground (text/icon) color for an unselected tab.
+        tab_foreground: ComponentColor,
+        /// Foreground (text/icon) color for a hovered unselected tab.
+        tab_hover_foreground: ComponentColor,
+        /// Foreground (text/icon) color for the selected tab.
+        selected_foreground: ComponentColor,
     }
 }
 component_style! {
@@ -933,10 +943,16 @@ component_style! {
         cell_text_size: Pixels,
         /// Header row background color.
         header_bg: ComponentColor,
+        /// Resting text/icon foreground color for body rows.
+        row_foreground: ComponentColor,
         /// Unselected body row hover wash color.
         row_hover_bg: ComponentColor,
+        /// Text/icon foreground color for hovered unselected body rows.
+        row_hover_foreground: ComponentColor,
         /// Selected row background tint color.
         selected_row_bg: ComponentColor,
+        /// Text/icon foreground color for selected body rows.
+        selected_row_foreground: ComponentColor,
         /// Header rule and cell divider color.
         separator_color: ComponentColor,
     }

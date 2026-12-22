@@ -1524,7 +1524,7 @@ impl ListBox {
                     // that draws it. v3's `ListBox.Item` render-props table
                     // lists no `isHovered`, so the hover the slot also tracks
                     // is not handed over.
-                    let (_, recorded_press) = interaction.map_or_default(|slot| *slot.read(cx));
+                    let recorded_press = interaction.is_some_and(|slot| slot.read(cx).pressed);
                     row = row.child(render(
                         key,
                         util::InteractiveState {

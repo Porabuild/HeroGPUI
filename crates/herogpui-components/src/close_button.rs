@@ -156,8 +156,10 @@ impl RenderOnce for CloseButton {
         });
         if self.is_disabled {
             if let Some(slot) = &interaction {
-                if *slot.read(cx) != (false, false) {
-                    slot.update(cx, |state, _| *state = (false, false));
+                if *slot.read(cx) != crate::util::InteractionState::default() {
+                    slot.update(cx, |state, _| {
+                        *state = crate::util::InteractionState::default();
+                    });
                 }
             }
         }
@@ -231,8 +233,10 @@ impl RenderOnce for CloseButton {
         el.style().refine(&skin_style);
         el = match (self.content.clone(), self.icon) {
             (Some(render), _) => {
-                let (is_hovered, is_pressed) =
-                    interaction.as_ref().map_or_default(|slot| *slot.read(cx));
+                let crate::util::InteractionState {
+                    hovered: is_hovered,
+                    pressed: is_pressed,
+                } = interaction.as_ref().map_or_default(|slot| *slot.read(cx));
                 let is_focused = !self.is_disabled && focus_handle.is_focused(window);
                 el.child(render(crate::util::InteractiveState {
                     is_hovered,

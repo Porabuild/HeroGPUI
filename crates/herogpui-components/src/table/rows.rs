@@ -100,7 +100,10 @@ pub(super) struct RowCtx {
     pub(super) cell_padding_x: Option<Pixels>,
     pub(super) cell_padding_y: Option<Pixels>,
     pub(super) cell_text_size: Option<Pixels>,
+    pub(super) row_foreground: Option<gpui::Hsla>,
+    pub(super) row_hover_foreground: Option<gpui::Hsla>,
     pub(super) selected_row_bg: Option<gpui::Hsla>,
+    pub(super) selected_row_foreground: Option<gpui::Hsla>,
     pub(super) separator_color: Option<gpui::Hsla>,
 }
 
@@ -160,13 +163,13 @@ impl RowCtx {
         let is_disabled = self.disabled_keys.contains(&key);
         let selected_bg = is_selected.then(|| {
             self.selected_row_bg
-                .unwrap_or_else(|| colors.surface.background.alpha(0.1))
+                .unwrap_or_else(|| colors.surface.background.opacity(0.1))
         });
         let hover_bg = (!is_selected && !is_disabled).then(|| {
             self.row_hover_bg.unwrap_or(if self.secondary {
-                colors.default.color.alpha(0.5)
+                colors.default.color.opacity(0.5)
             } else {
-                colors.surface.background.alpha(0.4)
+                colors.surface.background.opacity(0.4)
             })
         });
         let hover_group: SharedString = format!("{}-row-hover-{i}", self.hover_group_prefix).into();
@@ -234,7 +237,7 @@ impl RowCtx {
         if self.virtualized && !self.secondary && i + 1 < self.row_keys.len() && !seam_clipped {
             row = row.border_b_1().border_color(
                 self.separator_color
-                    .unwrap_or_else(|| colors.separator.alpha(0.5)),
+                    .unwrap_or_else(|| colors.separator.opacity(0.5)),
             );
         }
 
@@ -388,7 +391,7 @@ impl RowCtx {
             .when(!self.virtualized || self.secondary, |e| {
                 e.border_b_1().border_color(
                     self.separator_color
-                        .unwrap_or_else(|| cx.colors().separator_tertiary().alpha(0.5)),
+                        .unwrap_or_else(|| cx.colors().separator_tertiary().opacity(0.5)),
                 )
             })
             .when(!self.secondary, |cell| cell.bg(cx.colors().surface.background))
@@ -479,6 +482,7 @@ impl RowCtx {
             i,
             depth,
             has_children,
+            is_selected,
             is_disabled,
             selected_bg,
             hover_bg,
@@ -497,7 +501,7 @@ impl RowCtx {
             .get(c)
             .copied()
             .unwrap_or((None, None, None, 1.));
-        let mut cell_el = gpui::div()
+        let cell_el = gpui::div()
             .when(width.is_none(), |el| flex_cell(el, weight))
             .when_some(width, |e, w| e.w(w))
             .when_some(min_width, |e, w| e.min_w(w))
@@ -514,19 +518,40 @@ impl RowCtx {
             .py(px(12.))
             .when_some(self.cell_padding_x, |e, px_val| e.px(px_val))
             .when_some(self.cell_padding_y, |e, py_val| e.py(py_val))
-            .when_some(self.cell_text_size, |e, sz| e.text_size(sz))
-            // With border-separate the td edge paints even on the last
-            // ordinary row. Virtual primary rows own their edge instead.
+            .when_some(self.cell_text_size, |e, sz| e.text_size(sz));
+        let cell_fg = if is_selected {
+            self.selected_row_foreground.or(self.row_foreground)
+        } else {
+            self.row_foreground
+        };
+        let hover_fg = (!is_selected && !is_disabled)
+            .then_some(self.row_hover_foreground)
+            .flatten();
+        // With border-separate the td edge paints even on the last
+        // ordinary row. Virtual primary rows own their edge instead.
+        let mut cell_el = cell_el
             .when(!self.virtualized || self.secondary, |e| {
                 e.border_b_1().border_color(
                     self.separator_color
-                        .unwrap_or_else(|| colors.separator_tertiary().alpha(0.5)),
+                        .unwrap_or_else(|| colors.separator_tertiary().opacity(0.5)),
                 )
             })
-            .when(!self.secondary, |cell| cell.bg(cx.colors().surface.background))
+            .when(!self.secondary, |cell| {
+                cell.bg(cx.colors().surface.background)
+            })
             .when_some(selected_bg, |cell, bg| cell.bg(bg))
-            .when_some(hover_bg, |cell, bg| {
-                cell.group_hover(hover_group.clone(), move |s| s.bg(bg))
+            .when_some(cell_fg, |cell, fg| cell.text_color(fg))
+            .when(hover_bg.is_some() || hover_fg.is_some(), |cell| {
+                cell.group_hover(hover_group.clone(), move |s| {
+                    let s = match hover_bg {
+                        Some(bg) => s.bg(bg),
+                        None => s,
+                    };
+                    match hover_fg {
+                        Some(fg) => s.text_color(fg),
+                        None => s,
+                    }
+                })
             })
             .when(!self.selectable && c == 0, |cell| {
                 cell.when_some(round_top, |cell, r| cell.rounded_tl(r))

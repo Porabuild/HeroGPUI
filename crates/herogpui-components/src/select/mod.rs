@@ -251,6 +251,10 @@ pub struct Select {
     row_padding_y: Option<Pixels>,
     /// The fill a hovered option row takes, in place of `--default`.
     row_hover_bg: Option<gpui::Hsla>,
+    /// Theme-resolved resting text/icon foreground for option rows.
+    row_foreground: Option<gpui::Hsla>,
+    /// Theme-resolved hovered text/icon foreground for option rows.
+    row_hover_foreground: Option<gpui::Hsla>,
     /// The trigger's hover endpoint, in place of the variant's hover token.
     trigger_hover_bg: Option<gpui::Hsla>,
     /// The family the option rows are drawn with; unset keeps the inherited
@@ -890,6 +894,8 @@ impl Select {
             fit_panel_width: false,
             row_padding_y: None,
             row_hover_bg: None,
+            row_foreground: None,
+            row_hover_foreground: None,
             trigger_hover_bg: None,
             row_font_family: None,
             font_family: None,

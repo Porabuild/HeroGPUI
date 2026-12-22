@@ -221,6 +221,10 @@ pub struct ComboBox {
     row_padding_y: Option<Pixels>,
     /// The fill a hovered row takes, in place of `--default`.
     row_hover_bg: Option<gpui::Hsla>,
+    /// Theme-resolved resting text/icon foreground for option rows.
+    row_foreground: Option<gpui::Hsla>,
+    /// Theme-resolved hovered text/icon foreground for option rows.
+    row_hover_foreground: Option<gpui::Hsla>,
     /// The family the option rows are drawn with; unset keeps the
     /// inherited family. A detached popover does not inherit the trigger's
     /// font.
@@ -551,6 +555,8 @@ impl ComboBox {
             row_padding_x: None,
             row_padding_y: None,
             row_hover_bg: None,
+            row_foreground: None,
+            row_hover_foreground: None,
             row_font_family: None,
             font_family: None,
             radius: None,
@@ -957,6 +963,8 @@ impl RenderOnce for ComboBox {
                 row_padding_y: &mut self.row_padding_y,
                 radius: &mut self.radius,
                 row_hover_bg: &mut self.row_hover_bg,
+                row_foreground: &mut self.row_foreground,
+                row_hover_foreground: &mut self.row_hover_foreground,
             },
             cx.colors(),
         );
@@ -2276,6 +2284,8 @@ impl ComboBox {
             cursor_at,
             colors,
             row_hover_bg: self.row_hover_bg,
+            row_foreground: self.row_foreground,
+            row_hover_foreground: self.row_hover_foreground,
             rows,
             sections,
             row_disabled_keys,
@@ -2758,6 +2768,8 @@ struct ComboRows {
     cursor_at: Option<usize>,
     colors: herogpui_theme::ThemeColors,
     row_hover_bg: Option<gpui::Hsla>,
+    row_foreground: Option<gpui::Hsla>,
+    row_hover_foreground: Option<gpui::Hsla>,
     rows: Rc<[PickerItem]>,
     sections: Vec<(SharedString, SharedString)>,
     row_disabled_keys: std::collections::HashSet<SharedString>,
@@ -2891,12 +2903,21 @@ impl ComboRows {
             row = row.font_family(family);
         }
 
+        let row_fg = self.row_foreground;
+        let row_hover_fg = self.row_hover_foreground;
+        if let Some(fg) = row_fg {
+            row = row.text_color(fg);
+        }
         if item_disabled {
             row = row.opacity(row_disabled_opacity);
         } else if !row_read_only {
-            row = row
-                .cursor(util::interactive_cursor(cx))
-                .hover(move |s| s.bg(hover_bg));
+            row = row.cursor(util::interactive_cursor(cx)).hover(move |s| {
+                let s = s.bg(hover_bg);
+                match row_hover_fg {
+                    Some(fg) => s.text_color(fg),
+                    None => s,
+                }
+            });
             // `useOption.onHoverStart` with `shouldFocusOnHover`: pointer
             // hover seats the virtual cursor for the next arrow key, but a
             // keyboard-active session (`focus_visible`) keeps it. The input

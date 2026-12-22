@@ -270,7 +270,9 @@ impl ScrollShadow {
     }
 
     /// Opaque surface beneath the content. GPUI emulates the CSS alpha mask
-    /// with a gradient over the content. Defaults to the page background.
+    /// with a gradient over the content. Unset falls back to any solid `sx`
+    /// background and then the page background; translucent values are
+    /// source-over composited against the page background.
     pub fn fade_color(mut self, color: impl Into<gpui::Hsla>) -> Self {
         self.fade_color = Some(color.into());
         self
@@ -323,7 +325,11 @@ impl RenderOnce for ScrollShadow {
             element_id::keyed_state(window, cx, &self.id, "shadow-visibility", |_, _| {
                 ScrollShadowVisibility::None
             });
-        let bg = self.fade_color.unwrap_or(cx.colors().background);
+        let raw_bg = self
+            .fade_color
+            .or_else(|| crate::util::sx_background(self.sx.as_deref()))
+            .unwrap_or(cx.colors().background);
+        let bg = herogpui_core::composite_over(raw_bg, cx.colors().background);
         let horizontal = self.orientation.is_horizontal();
 
         let mut scroller = div()

@@ -233,8 +233,10 @@ impl RenderOnce for Link {
             None
         };
         if let Some(slot) = &interaction {
-            if !interactive && *slot.read(cx) != (false, false) {
-                slot.update(cx, |state, _| *state = (false, false));
+            if !interactive && *slot.read(cx) != crate::util::InteractionState::default() {
+                slot.update(cx, |state, _| {
+                    *state = crate::util::InteractionState::default();
+                });
             }
         }
 
@@ -298,9 +300,10 @@ impl RenderOnce for Link {
         let icon_focus_visible =
             interactive && focus.is_focused(window) && crate::util::focus_visible(cx);
         if let Some(render) = &self.render {
-            let (is_hovered, is_pressed) = interaction
-                .as_ref()
-                .map_or((false, false), |slot| *slot.read(cx));
+            let crate::util::InteractionState {
+                hovered: is_hovered,
+                pressed: is_pressed,
+            } = interaction.as_ref().map_or_default(|slot| *slot.read(cx));
             let focused = interactive && focus.is_focused(window);
             let state = crate::util::InteractiveState {
                 is_hovered,

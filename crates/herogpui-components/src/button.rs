@@ -507,7 +507,7 @@ pub fn button_hover_colors(variant: Variant, cx: &App) -> Option<(gpui::Hsla, gp
         Variant::Primary => Some((colors.accent.color, colors.accent.hover())),
         Variant::Secondary => Some((colors.default.color, colors.default.hover())),
         Variant::Tertiary => Some((colors.default.color, colors.default.hover())),
-        Variant::Outline => Some((gpui::transparent_black(), colors.default.color.alpha(0.6))),
+        Variant::Outline => Some((gpui::transparent_black(), colors.default.color.opacity(0.6))),
         Variant::Ghost => Some((gpui::transparent_black(), colors.default.color)),
         Variant::Danger => Some((colors.danger.color, colors.danger.hover())),
         Variant::DangerSoft => Some((colors.danger.soft(), colors.danger.soft_hover())),
@@ -593,7 +593,7 @@ fn apply_variant(
                 .text_color(base.foreground);
             if interactive {
                 el.when(hover_bg, |e| {
-                    e.hover(move |s| s.bg(base.color.alpha(0.6)))
+                    e.hover(move |s| s.bg(base.color.opacity(0.6)))
                         .active(move |s| s.bg(base.color))
                 })
             } else {
@@ -897,8 +897,8 @@ impl RenderOnce for Button {
         // the same slot the pointer does, so the fade endpoint, the press
         // ramp and the render-prop state all read one pressed bit.
         if let (Some(slot), Some(forced)) = (&interaction, self.forced_pressed) {
-            if slot.read(cx).1 != forced {
-                slot.update(cx, |state, _| state.1 = forced);
+            if slot.read(cx).pressed != forced {
+                slot.update(cx, |state, _| state.pressed = forced);
             }
         }
         let layout = cx.layout();
@@ -947,8 +947,8 @@ impl RenderOnce for Button {
         let interactive = !self.is_disabled && !self.is_pending;
         if !interactive {
             if let Some(slot) = &interaction {
-                if *slot.read(cx) != (false, false) {
-                    slot.update(cx, |state, _| *state = (false, false));
+                if *slot.read(cx) != util::InteractionState::default() {
+                    slot.update(cx, |state, _| *state = util::InteractionState::default());
                 }
             }
         }
@@ -1189,7 +1189,8 @@ impl RenderOnce for Button {
             skin_style.background = None;
         }
         el.style().refine(&skin_style);
-        let (hovered, pressed) = interaction.as_ref().map_or_default(|slot| *slot.read(cx));
+        let util::InteractionState { hovered, pressed } =
+            interaction.as_ref().map_or_default(|slot| *slot.read(cx));
         let foreground = if !interactive {
             theme_disabled_fg.or(theme_fg)
         } else if pressed {
@@ -1211,10 +1212,13 @@ impl RenderOnce for Button {
         }
 
         if let Some(render) = self.content.clone() {
-            let (is_hovered, is_pressed) = if interactive {
+            let util::InteractionState {
+                hovered: is_hovered,
+                pressed: is_pressed,
+            } = if interactive {
                 interaction.as_ref().map_or_default(|slot| *slot.read(cx))
             } else {
-                (false, false)
+                util::InteractionState::default()
             };
             let focused = focusable && focus_handle.is_focused(window);
             self.children.insert(
