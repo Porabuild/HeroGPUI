@@ -126,7 +126,7 @@ unaffected Rust, website, SemVer, or WASM jobs. Its jobs cover:
   which runs on any host with bash), unused dependencies, and each-feature
   compilation (including `--no-default-features` on every crate), worktree isolation.
 - Workspace tests through `.shots/run-tests.sh` on Linux, macOS and Windows,
-  plus the theme's optional serde feature (on standard PRs, `sweep_shard_`
+  including the theme's optional serde feature (on standard PRs, `sweep_shard_`
   runs on Linux and skips on macOS/Windows; pushes, tags, `build_config`
   changes, and `ci:opt-levels` PRs run it on all three hosts). Optimized
   (`Cargo.toml` profile) tests run on pushes and manual dispatches, and on a

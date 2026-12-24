@@ -84,6 +84,7 @@ thread_local! {
     static INDICATORS: RefCell<Vec<IndicatorCall>> = const { RefCell::new(Vec::new()) };
     static A11Y_ACTIONS: RefCell<Vec<(crate::a11y::Action, A11yListener)>> = const { RefCell::new(Vec::new()) };
     static SPINNERS: RefCell<Vec<Hsla>> = const { RefCell::new(Vec::new()) };
+    static SPINNER_TURNS: RefCell<Vec<Option<gpui::TimedTransformation>>> = const { RefCell::new(Vec::new()) };
     static MOTIONS: RefCell<Vec<MotionCall>> = const { RefCell::new(Vec::new()) };
     static HOVER_FADES: RefCell<Vec<HoverFadeCall>> = const { RefCell::new(Vec::new()) };
     static PRESSES: RefCell<Vec<PressCall>> = const { RefCell::new(Vec::new()) };
@@ -127,6 +128,10 @@ pub(crate) fn record_spinner_color(color: Hsla) {
     SPINNERS.with_borrow_mut(|colors| colors.push(color));
 }
 
+pub(crate) fn record_spinner_turn(turn: Option<gpui::TimedTransformation>) {
+    SPINNER_TURNS.with_borrow_mut(|turns| turns.push(turn));
+}
+
 pub(crate) fn record_indicator(call: IndicatorCall) {
     INDICATORS.with_borrow_mut(|calls| calls.push(call));
 }
@@ -152,6 +157,9 @@ pub(crate) struct Rendered {
     pub indicators: Vec<IndicatorCall>,
     /// The colour each rendered `Spinner` resolved, in render order.
     pub spinner_colors: Vec<Hsla>,
+    /// The scene-level turn each rendered `Spinner` asked for, in render
+    /// order: `None` when it stands still.
+    pub spinner_turns: Vec<Option<gpui::TimedTransformation>>,
     /// Recorded `(tag, TextStyle)` observations in paint order.
     pub text_styles: Vec<(String, gpui::TextStyle)>,
 }
@@ -224,6 +232,7 @@ pub(crate) fn render_in(
     PRESSES.with_borrow_mut(Vec::clear);
     MOTIONS.with_borrow_mut(Vec::clear);
     SPINNERS.with_borrow_mut(Vec::clear);
+    SPINNER_TURNS.with_borrow_mut(Vec::clear);
     INDICATORS.with_borrow_mut(Vec::clear);
     TEXT_STYLES.with_borrow_mut(Vec::clear);
     let (_view, cx) = cx.add_window_view(|_, _| Host(Box::new(content)));
@@ -239,6 +248,7 @@ pub(crate) fn take() -> Rendered {
         presses: PRESSES.with_borrow_mut(std::mem::take),
         motions: MOTIONS.with_borrow_mut(std::mem::take),
         spinner_colors: SPINNERS.with_borrow_mut(std::mem::take),
+        spinner_turns: SPINNER_TURNS.with_borrow_mut(std::mem::take),
         indicators: INDICATORS.with_borrow_mut(std::mem::take),
         text_styles: TEXT_STYLES.with_borrow_mut(std::mem::take),
     }

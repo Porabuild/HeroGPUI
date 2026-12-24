@@ -126,5 +126,8 @@ runs:
         key: ${{ inputs.profile }}
         cache-all-crates: true
         cache-workspace-crates: true
-        # A cache saved on a tag is readable only from that tag; see release.yml.
-        save-if: ${{ github.ref_type != 'tag' }}
+        # Only master saves. Every branch can read master's caches, but a cache
+        # saved by a pull request or a tag is readable only from there, and each
+        # copy pushes master's own out of the repository's 10 GB.
+        # `.shots/workflow_audit.py` checks this.
+        save-if: ${{ github.ref == 'refs/heads/master' }}

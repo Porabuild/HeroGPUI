@@ -50,6 +50,12 @@ const SETTLE_MIN_MS: u64 = 3_000;
 /// settle() gives up past this so perpetual animations cannot hang a shard;
 /// the mount's self-check then routes the example to reduced motion.
 const SETTLE_CAP_MS: u64 = 8_000;
+/// Further simulated milliseconds at which a mount's rest frame is compared
+/// with itself, the first followed by a settle of [`SETTLE_MIN_MS`]. The
+/// samples land at different phases of every endless animation in the library
+/// (1s, 1.5s, 2s and 2.8s), and far enough apart that a skeleton's sheen cannot
+/// be off its element in all three.
+const SELF_CHECK_MS: [u64; 2] = [1_370, 760];
 /// Discovery grid pitch in logical px.
 const GRID_STEP: f32 = 16.;
 /// Discovery bbox padding in logical px.
@@ -285,10 +291,10 @@ impl Driver<'_> {
 
     /// Drives frames until the scene has been quiet for [`SETTLE_MIN_MS`]
     /// simulated time, or animations prove perpetual (capped). Returns
-    /// `true` when the last simulated frames ran no callbacks — a periodic
-    /// animation never does, so this is the deterministic "still animating"
-    /// signal the mount self-check needs (frame sampling can coincide with
-    /// an animation's period).
+    /// `true` when the last simulated frames ran no callbacks. A periodic
+    /// animation that renders every frame never gets there; one that advances
+    /// in steps waits on a timer and does, so the mount self-check also
+    /// samples the scene (see [`SELF_CHECK_MS`]).
     fn settle(&mut self) -> bool {
         let start = self.sim_ms;
         loop {
@@ -408,7 +414,7 @@ impl Driver<'_> {
     }
 
     /// Mounts an example and proves its rest frame is stable: the mount
-    /// settle and a `tick(1000) + settle` self-check must both end quiet and
+    /// settle and the [`SELF_CHECK_MS`] samples must end quiet and
     /// composite identically. Full motion is tried first; an unstable rest
     /// retries under reduced motion (recorded as a fallback), and a
     /// still-unstable rest skips the example.
@@ -424,12 +430,17 @@ impl Driver<'_> {
             }
             let quiet_mount = self.settle();
             let rest = self.snapshot();
-            self.tick(1_000);
+            self.tick(SELF_CHECK_MS[0]);
             let quiet_later = self.settle();
             let later = self.snapshot();
-            let stable = quiet_mount
+            let mut stable = quiet_mount
                 && quiet_later
                 && scene::equivalent(&rest, &later, self.scale).is_equal();
+            if stable {
+                self.tick(SELF_CHECK_MS[1]);
+                let last = self.snapshot();
+                stable = scene::equivalent(&rest, &last, self.scale).is_equal();
+            }
             if stable {
                 if reduce {
                     // Each example mounts twice (hover pass, then press pass);

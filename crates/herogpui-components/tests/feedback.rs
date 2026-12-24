@@ -1259,18 +1259,149 @@ fn spinner_renders_every_documented_size_and_color(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn spinner_stops_scheduling_frames_when_motion_is_disabled(cx: &mut TestAppContext) {
-    still();
-    let cx = open_host(cx, || Spinner::new("motion-spinner").into_any_element());
-    assert_eq!(cx.update(|window, cx| window.simulate_next_frame(cx)), 0);
-    cx.update(|_, cx| herogpui_theme::set_reduce_motion(false, cx));
-    flush_frame(cx);
-    assert!(cx.update(|window, cx| window.simulate_next_frame(cx)) > 0);
-    cx.update(|_, cx| herogpui_theme::set_reduce_motion(true, cx));
-    flush_frame(cx);
-    // A previously queued frame may still run once after the preference changes.
-    cx.update(|window, cx| window.simulate_next_frame(cx));
-    assert_eq!(cx.update(|window, cx| window.simulate_next_frame(cx)), 0);
+fn spinners_turn_without_rendering_their_view(cx: &mut TestAppContext) {
+    let (renders, frames) = endless_motion_renders(cx, || {
+        gpui::div()
+            .child(Spinner::new("arc"))
+            .child(Spinner::new("svg-glyph").glyph(gpui::svg().size(px(10.))))
+            .child(Spinner::new("div-glyph").glyph(gpui::div().size(px(10.))))
+            .into_any_element()
+    });
+    assert_eq!((renders, frames), (0, 0));
+}
+
+/// Endless animations render the whole enclosing view for each frame, so an
+/// uncapped one holds an idle app at the display's refresh rate. Each may
+/// render only when its cap's timer fires.
+#[gpui::test]
+fn endless_animations_render_no_faster_than_their_cap(cx: &mut TestAppContext) {
+    type Case = (&'static str, fn() -> AnyElement, usize);
+    let cases: [Case; 5] = [
+        (
+            "shimmer",
+            || {
+                Skeleton::new()
+                    .id("s")
+                    .animation_type(SkeletonAnimation::Shimmer)
+                    .into_any_element()
+            },
+            40,
+        ),
+        (
+            "pulse",
+            || {
+                Skeleton::new()
+                    .id("p")
+                    .animation_type(SkeletonAnimation::Pulse)
+                    .into_any_element()
+            },
+            40,
+        ),
+        (
+            "progress bar",
+            || {
+                ProgressBar::new("b")
+                    .is_indeterminate(true)
+                    .into_any_element()
+            },
+            80,
+        ),
+        (
+            "progress circle",
+            || {
+                ProgressCircle::new()
+                    .id("c")
+                    .is_indeterminate(true)
+                    .into_any_element()
+            },
+            80,
+        ),
+        ("caret", || Caret.into_any_element(), 20),
+    ];
+    for (name, build, cap) in cases {
+        let (renders, frames) = endless_motion_renders(cx, build);
+        assert_eq!(
+            frames, 0,
+            "{name} must wait for its next step, not for every frame"
+        );
+        // One frame of slack: the window may open between two timer ticks.
+        assert!(
+            (cap / 4..=cap + 1).contains(&renders),
+            "{name} rendered {renders} times in a second, cap {cap}"
+        );
+    }
+}
+
+/// A blinking text caret on its own, without the field that owns it.
+#[derive(IntoElement)]
+struct Caret;
+
+impl RenderOnce for Caret {
+    fn render(self, _: &mut gpui::Window, cx: &mut gpui::App) -> impl IntoElement {
+        herogpui_components::anim::caret_blink(gpui::div().size(px(10.)), "caret", cx)
+    }
+}
+
+/// Elements that appear at different times still share their frames. With a
+/// timer each, six skeletons would render the view up to six times as often.
+#[gpui::test]
+fn staggered_endless_animations_share_their_frames(cx: &mut TestAppContext) {
+    let shown = Rc::new(std::cell::Cell::new(0_usize));
+    let count = shown.clone();
+    let (renders, frames) = motion_renders(
+        cx,
+        move || {
+            let skeletons = (0..count.get()).map(|i| {
+                Skeleton::new()
+                    .id(("s", i))
+                    .animation_type(SkeletonAnimation::Shimmer)
+            });
+            gpui::div().children(skeletons).into_any_element()
+        },
+        |cx| {
+            for _ in 0..6 {
+                shown.set(shown.get() + 1);
+                flush_frame(cx);
+                cx.executor().advance_clock(Duration::from_millis(7));
+                cx.run_until_parked();
+            }
+        },
+    );
+    assert_eq!(frames, 0);
+    assert!(renders <= 41, "six skeletons rendered {renders} times");
+}
+
+/// How often `build`'s view renders over one simulated second with motion on,
+/// and how many display-rate frame callbacks it left queued.
+fn endless_motion_renders(
+    cx: &mut TestAppContext,
+    build: impl Fn() -> AnyElement + 'static,
+) -> (usize, usize) {
+    motion_renders(cx, build, |_| {})
+}
+
+/// [`endless_motion_renders`], after `setup` has driven the window.
+fn motion_renders(
+    cx: &mut TestAppContext,
+    build: impl Fn() -> AnyElement + 'static,
+    setup: impl FnOnce(&mut VisualTestContext),
+) -> (usize, usize) {
+    let renders = Rc::new(std::cell::Cell::new(0));
+    let counted = renders.clone();
+    let cx = open_host(cx, move || {
+        counted.set(counted.get() + 1);
+        build()
+    });
+    harness::settle(cx);
+    setup(cx);
+    let before = renders.get();
+    let mut frames = 0;
+    for _ in 0..200 {
+        cx.executor().advance_clock(Duration::from_millis(5));
+        cx.run_until_parked();
+        frames += cx.update(|window, cx| window.simulate_next_frame(cx));
+    }
+    (renders.get() - before, frames)
 }
 
 #[gpui::test]
@@ -1364,11 +1495,9 @@ fn spinner_size_px_overrides_the_derived_diameter(cx: &mut TestAppContext) {
 }
 
 /// `glyph` renders the caller's element in place of the arc, laid out centered
-/// inside the spinner-owned diameter box, and the rotation machinery is
-/// unchanged: with motion on the spinner still schedules animation frames and
-/// `duration_ms` still feeds the same repeated animation.
+/// inside the spinner-owned diameter box.
 #[gpui::test]
-fn spinner_glyph_replaces_the_arc_and_keeps_spinning(cx: &mut TestAppContext) {
+fn spinner_glyph_replaces_the_arc(cx: &mut TestAppContext) {
     let cx = open_host(cx, || {
         gpui::div()
             .flex()
@@ -1409,10 +1538,6 @@ fn spinner_glyph_replaces_the_arc_and_keeps_spinning(cx: &mut TestAppContext) {
         glyph_bounds.origin.x - box_bounds.origin.x,
         px(2.),
         "the glyph is centered in the diameter box"
-    );
-    assert!(
-        cx.update(|window, cx| window.simulate_next_frame(cx)) > 0,
-        "a glyph spinner must keep scheduling rotation frames"
     );
 }
 

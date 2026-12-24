@@ -363,6 +363,10 @@ jobs:
         # exited non-zero. The script judges the harness's own
         # `test result:` lines instead.
         #
+        # This run includes herogpui-theme's `serde` tests: the feature is off
+        # by default, but the gallery turns it on, and one workspace build
+        # shares one feature set. `.shots/theme_serde_audit.py` keeps that true.
+        #
         # `shell: bash` is explicit because a `run:` step's default on a
         # Windows runner is pwsh; the script is bash (its header says why)
         # and git-bash ships on every GitHub Windows runner.
@@ -412,12 +416,6 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm run extract:test
-
-      # The workspace run above uses default features. `serde` is off by
-      # default on purpose, so its unit tests would otherwise never run.
-      - name: Theme serde feature tests
-        shell: bash
-        run: bash .shots/run-tests.sh -p herogpui-theme --features serde --locked
 
       # `cargo install --path` is the contributor's route to the gallery CLI (the
       # registry route, `cargo install herogpui-gallery`, is exercised at release
@@ -501,10 +499,6 @@ jobs:
         shell: bash
         run: bash .shots/run-tests.sh --workspace --locked
 
-      - name: Theme serde feature tests at -O1/-O3
-        shell: bash
-        run: bash .shots/run-tests.sh -p herogpui-theme --features serde --locked
-
   # The web gallery is built from this workspace now, not from a second
   # checkout: `crates/herogpui-web` is a workspace member that links the
   # `herogpui-gallery` library and compiles for wasm32. So a PR that breaks the
@@ -557,7 +551,8 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: wasm32
-          save-if: ${{ github.ref_type != 'tag' }}
+          # Only master saves; see .github/actions/rust-env/action.yml.
+          save-if: ${{ github.ref == 'refs/heads/master' }}
 
       # `wasm-bindgen` output is version-sensitive in both directions: the
       # crate compiled into the artifact and the CLI that post-processes it

@@ -145,6 +145,10 @@ impl Gallery {
         )
     }
 
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "the overlap backdrop is stepped, 40 times a second, on the shared clock"
+    )]
     pub fn page_avatar_group(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         const USERS: [&str; 5] = [
             "John Doe",
@@ -198,15 +202,14 @@ impl Gallery {
             let backdrop = if cx.reduce_motion() {
                 stripes.into_any_element()
             } else {
+                let scroll = gpui::Animation::new(std::time::Duration::from_millis(2800))
+                    .repeat_synced()
+                    .with_steps(112);
                 stripes
-                    .with_animation(
-                        (id, 5usize),
-                        gpui::Animation::new(std::time::Duration::from_millis(2800)).repeat(),
-                        |tile, progress| {
-                            let offset = px(24. * (progress - 1.));
-                            tile.left(offset).top(offset)
-                        },
-                    )
+                    .with_animation((id, 5usize), scroll, |tile, progress| {
+                        let offset = px(24. * (progress - 1.));
+                        tile.left(offset).top(offset)
+                    })
                     .into_any_element()
             };
             gpui::div()

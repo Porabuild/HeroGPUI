@@ -69,6 +69,8 @@ CI-shaped set for release-facing code changes or an explicit request.
   events, focus, overlays, layout, and behavior-test patterns.
 - [Parity and audits](docs/agents/parity.md) — pinned upstream contract,
   audit selection, omission rules, and audit-reader integrity.
+- [Performance](docs/agents/performance.md) — read before adding an animation,
+  work inside `render`, a CI cache or test step, or any optimisation.
 - [Gallery and visual verification](docs/agents/gallery.md) — rebuild, smoke,
   deep links, off-screen input, screenshots, and focus-sensitive capture.
 - [Web gallery (wasm32) build](docs/agents/wasm.md) — read only for

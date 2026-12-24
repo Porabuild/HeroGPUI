@@ -38,6 +38,7 @@ BUDGETS = {
     'docs/agents/components.md': 270,
     'docs/agents/gallery.md': 395,
     'docs/agents/parity.md': 345,
+    'docs/agents/performance.md': 55,
     'docs/agents/wasm.md': 65,
     'docs/agents/workflow.md': 155,
     'docs/agents/worktrees.md': 45,

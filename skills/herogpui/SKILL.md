@@ -269,6 +269,24 @@ Button::new("save")
 
 ---
 
+## Performance
+
+Components have no view of their own, so any frame they ask for renders the whole
+enclosing view.
+
+- Prefer `Spinner`, `Skeleton` and `ProgressBar` to a hand-written `.repeat()`
+  animation: they already limit how often your view renders.
+- Write your own endless animations as `.repeat_synced().with_steps(n)`, about 40
+  steps a second for a fade and 80 for a moving edge. Spin an svg with
+  `Svg::with_timed_transformation`, which renders nothing.
+- Do not build formatters, parse or highlight inside `render`. Build once and
+  cache the result.
+
+The `herogpui-performance` skill next to this one has the details and the
+measuring method.
+
+---
+
 ## License
 
 Apache-2.0. See `LICENSE.txt` in this skill directory.

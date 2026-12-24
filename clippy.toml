@@ -19,4 +19,6 @@ doc-valid-idents = ["HeroUI", "HeroGPUI", "GPUI", "gpui", "OKLCH", "..", "OpenTy
 # `herogpui_core::element_id`, whose signatures cannot express one.
 disallowed-methods = [
     { path = "gpui::Window::use_keyed_state", reason = "use `herogpui_core::element_id::keyed_state` (owner id + part) or `own_state` (an already-derived id); `window_global_state` only for a declared window singleton" },
+    { path = "gpui::Animation::repeat", reason = "renders the whole enclosing view on every display frame; use `anim::endless` (see docs/agents/performance.md)" },
+    { path = "gpui::Animation::repeat_synced", reason = "renders the whole enclosing view on every display frame unless stepped; use `anim::endless` (see docs/agents/performance.md)" },
 ]

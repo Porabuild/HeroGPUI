@@ -319,6 +319,10 @@ pub(crate) fn date_heading_with_options(
 pub(crate) struct CellDates {
     formatter: Option<icu_datetime::DateTimeFormatter<icu_datetime::fieldsets::YMDE>>,
     hindi: bool,
+    /// The last month heading a cell used. Each heading builds an ICU
+    /// formatter, and a grid asks for its months in order, so remembering one
+    /// builds a heading per month shown instead of one per day.
+    heading: std::cell::RefCell<Option<((i32, u32), String)>>,
 }
 
 impl CellDates {
@@ -338,6 +342,7 @@ impl CellDates {
         Self {
             formatter,
             hindi: system.locale().split('-').next() == Some("hi"),
+            heading: std::cell::RefCell::default(),
         }
     }
 
@@ -357,8 +362,22 @@ impl CellDates {
                 return text;
             }
         }
-        format!("{} {}", date.day, month_year_heading(date.year, date.month))
+        let month = (date.year, date.month);
+        let mut heading = self.heading.borrow_mut();
+        if heading.as_ref().is_none_or(|(shown, _)| *shown != month) {
+            #[cfg(test)]
+            HEADINGS_BUILT.set(HEADINGS_BUILT.get() + 1);
+            *heading = Some((month, month_year_heading(date.year, date.month)));
+        }
+        let heading = heading.as_ref().map_or("", |(_, text)| text.as_str());
+        format!("{} {heading}", date.day)
     }
+}
+
+#[cfg(test)]
+thread_local! {
+    /// How many month headings [`CellDates::label`] has built on this thread.
+    static HEADINGS_BUILT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// Align the bundled Devanagari fallback with adjacent Inter text at 2x.
@@ -2625,6 +2644,28 @@ mod tests {
         let dates = CellDates::new(&system);
         assert_eq!(dates.label(date, false), "शक सोमवार, 23 अग्रहायण 1948");
         assert_eq!(dates.label(date, true), "Today, शक सोमवार, 23 अग्रहायण 1948");
+    }
+
+    #[test]
+    fn gregorian_cells_build_one_heading_per_month_shown() {
+        let system = crate::calendar_system::CalendarSystem::for_locale("en-US").unwrap();
+        assert!(system.is_gregorian());
+        let dates = CellDates::new(&system);
+        // A six-week grid across a year boundary: November, December, January.
+        let first = Date::new(2026, 11, 29);
+        let before = HEADINGS_BUILT.get();
+        for offset in 0..42 {
+            let date = add_days(&first, offset);
+            let expected = format!("{} {}", date.day, month_year_heading(date.year, date.month));
+            assert_eq!(dates.label(date, offset == 0), expected);
+        }
+        assert_eq!(HEADINGS_BUILT.get() - before, 3);
+        // Going back to an earlier month, or to the same month of another
+        // year, must not reuse the remembered heading.
+        for date in [first, Date::new(2027, 11, 29), first] {
+            let expected = format!("{} {}", date.day, month_year_heading(date.year, date.month));
+            assert_eq!(dates.label(date, false), expected);
+        }
     }
 
     #[test]
