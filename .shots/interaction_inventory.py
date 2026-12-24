@@ -151,7 +151,10 @@ def source_snapshot(root):
              and p.relative_to(root).as_posix() not in generated}
     if not any(p.suffix == '.rs' for p in files):
         raise ValueError('no Rust sources found')
-    hashes = {p.relative_to(root).as_posix(): digest(p.read_bytes()) for p in sorted(files)}
+    # By name, not by Path: Windows compares paths without case, so the two hosts
+    # would write the same inventory in different orders.
+    hashes = {p.relative_to(root).as_posix(): digest(p.read_bytes())
+              for p in sorted(files, key=lambda p: p.relative_to(root).as_posix())}
     return {'sha256': json_digest(hashes), 'files': hashes}
 
 

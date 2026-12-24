@@ -3,9 +3,9 @@
 # Every driver launches `<repo>\target\gallery\herogpui-gallery.exe`, a COPY of
 # the image cargo wrote for THIS checkout, with a stamp beside it
 # (`herogpui-gallery.stamp.json`: repo root, git HEAD, a hash of the working
-# tree, build time). A copy, not a link: with a shared CARGO_TARGET_DIR another
-# checkout's build overwrites the cargo image, and a link would then silently
-# serve that other checkout's code. The drivers refuse a launcher whose
+# tree, build time). A copy, not a link: a later `cargo build` overwrites the
+# cargo image, and a link would then silently serve code the stamp does not
+# describe. The drivers refuse a launcher whose
 # `--build-info` names a different source tree or whose stamp no longer matches
 # the tree (see `Assert-GalleryLauncher` in control.ps1).
 #
@@ -27,14 +27,11 @@ $stamp = Get-GalleryStampPath -Repo $repo
 
 Push-Location $repo
 try {
-    # `target_directory` honors CARGO_TARGET_DIR and `.cargo/config.toml`.
-    $metadata = cargo metadata --format-version 1 --no-deps | ConvertFrom-Json
-    if ($LASTEXITCODE -ne 0 -or -not $metadata.target_directory) {
-        Write-Host "cargo metadata failed; cannot find the target directory" -ForegroundColor Red
-        exit 1
-    }
-    $exe = Join-Path $metadata.target_directory "debug\herogpui-gallery.exe"
-    $moved = Join-Path $metadata.target_directory "debug\herogpui-gallery.locked.exe"
+    # This checkout's own folder, whatever CARGO_TARGET_DIR says: in a shared one,
+    # two rebuilds would move and overwrite each other's image.
+    $targetDir = Join-Path $repo "target"
+    $exe = Join-Path $targetDir "debug\herogpui-gallery.exe"
+    $moved = Join-Path $targetDir "debug\herogpui-gallery.locked.exe"
 
     Stop-GalleryLauncher -Repo $repo
 
@@ -53,10 +50,16 @@ try {
         }
     }
 
+    # A new worktree starts with an empty target folder; copy the third-party
+    # crates another checkout already compiled.
+    if (-not (Test-Path (Join-Path $repo "target\debug\build")) -and (Get-Command python -ErrorAction SilentlyContinue)) {
+        python (Join-Path $PSScriptRoot "seed_target.py")
+    }
+
     # Stamp the tree as it was when the build started: an edit made while cargo
     # runs then reads as stale instead of being blessed.
     $tree = Get-GalleryTreeState -Repo $repo
-    cargo build --workspace
+    cargo build --workspace --target-dir $targetDir
     $code = $LASTEXITCODE
     Remove-Item $moved -Force -ErrorAction SilentlyContinue
     if ($code -ne 0) {
@@ -86,8 +89,7 @@ try {
         exit 1
     }
 
-    # The copy must come from this checkout: with a shared target another
-    # checkout may have written the image between cargo and the copy.
+    # Proof that the copy came from this checkout's sources.
     $infoText = (& $launcher --build-info 2>$null | Select-Object -First 1)
     $problem = Test-GalleryBuildInfo -InfoText "$infoText" -Repo $repo
     if ($problem) {

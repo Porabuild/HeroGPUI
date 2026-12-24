@@ -80,15 +80,40 @@ class BundleTests(unittest.TestCase):
         pinned = ('## Latest Release\n\n### %s\n' % module.PINNED_RELEASE).encode('utf-8')
         archive_path = self.root / 'heroui-bundle.txt.gz'
         archive_path.write_bytes(gzip.compress(pinned))
-        cache_path = self.root / 'cache' / ('heroui-%s-full.txt' % module.PINNED_RELEASE)
+        cache_path = Path(module.cache_dir_for('heroui-bundle', str(archive_path)) + '.txt')
         cache_path.parent.mkdir(parents=True, exist_ok=True)
         cache_path.write_text('corrupted truncated cache', encoding='utf-8')
-        future = archive_path.stat().st_mtime + 100
-        os.utime(cache_path, (future, future))
 
         resolved = Path(module.resolve())
         self.assertEqual(resolved, cache_path)
         self.assertEqual(resolved.read_bytes(), pinned)
+
+    def test_checkouts_with_different_archives_do_not_share_a_bundle(self):
+        module = self.load()
+        head = '## Latest Release\n\n### %s\n' % module.PINNED_RELEASE
+        archive_path = self.root / 'heroui-bundle.txt.gz'
+        resolved = []
+        for body in ('first', 'second'):
+            archive_path.write_bytes(gzip.compress((head + body).encode('utf-8')))
+            # Same release, and no newer than the cache the first one left.
+            os.utime(archive_path, (1_600_000_000, 1_600_000_000))
+            resolved.append(Path(module.resolve()))
+            self.assertTrue(resolved[-1].read_text(encoding='utf-8').endswith(body))
+        self.assertNotEqual(*resolved)
+
+    def test_cache_another_reader_holds_open_is_kept(self):
+        module = self.load()
+        archive_path = self.root / 'heroui-bundle.txt.gz'
+        archive_path.write_bytes(gzip.compress(b'archive'))
+        cache = self.root / 'cache' / 'held.txt'
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        with patch.object(module.os, 'replace', side_effect=PermissionError('in use')):
+            with self.assertRaises(PermissionError):
+                module._decompress_bundle(str(archive_path), str(cache))
+            cache.write_bytes(b'complete')
+            module._decompress_bundle(str(archive_path), str(cache))
+        self.assertEqual(cache.read_bytes(), b'complete')
+        self.assertEqual([p.name for p in cache.parent.iterdir()], ['held.txt'])
 
     def test_removeprefix_preserves_dot_prefixed_filenames(self):
         with tarfile.open(self.root / 'heroui-css-v3.2.7.tar.gz', 'w:gz') as archive:

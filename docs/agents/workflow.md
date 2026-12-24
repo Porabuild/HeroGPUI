@@ -105,7 +105,8 @@ actually reads.
 | Audit parser or mapping | Run the changed audit against known-positive and known-negative input | Run every `*audit.py` as CI does |
 | Documentation only | Check links, commands, and current file names | No Rust build unless the documentation changes code generation |
 
-Normal tests are one-shot. `bacon` is the opt-in persistent check loop; do not
+Before pushing, `python .shots/check_changed.py` runs what the change can break;
+see [worktrees and local checks](worktrees.md). Normal tests are one-shot. `bacon` is the opt-in persistent check loop; do not
 replace ordinary test commands with watch mode.
 
 ## CI-shaped verification
@@ -123,7 +124,7 @@ unaffected Rust, website, SemVer, or WASM jobs. Its jobs cover:
   checks reported gaps as well as exit codes; see [parity](parity.md).
 - Workspace lint inheritance, Clippy and cargo-deny (`bash .shots/lint.sh`,
   which runs on any host with bash), unused dependencies, and each-feature
-  compilation (including `--no-default-features` on every crate).
+  compilation (including `--no-default-features` on every crate), worktree isolation.
 - Workspace tests through `.shots/run-tests.sh` on Linux, macOS and Windows,
   plus the theme's optional serde feature (on standard PRs, `sweep_shard_`
   runs on Linux and skips on macOS/Windows; pushes, tags, `build_config`

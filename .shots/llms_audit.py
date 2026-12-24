@@ -94,21 +94,28 @@ class Index:
         for text in files.values():
             for name in set(re.findall(r'\bfn\s+([A-Za-z_]\w*)', text)):
                 self.fn_files[name] += 1
+        # One pass per file: scope_fns runs once per documented chain.
+        self.declared_in = {}
+        for path, text in files.items():
+            for name in set(re.findall(
+                    r'\b(?:struct|enum)\s+(?=([A-Za-z_]\w*))', text)):
+                self.declared_in.setdefault(name, []).append(path)
+        self._scopes = {}
 
     def scope_fns(self, type_name):
         """Fn names in the module (file or directory) declaring `type_name`."""
-        declaring = [p for p, t in self.files.items()
-                     if re.search(r'\b(?:struct|enum)\s+%s\b' % re.escape(type_name), t)]
+        declaring = self.declared_in.get(type_name)
         if not declaring:
             return None
-        names = set()
-        for path in declaring:
-            stem = path[:-3]
-            group = [t for p, t in self.files.items()
-                     if p == path or p.startswith(stem + '/')]
-            for text in group:
-                names |= set(re.findall(r'\bfn\s+([A-Za-z_]\w*)', text))
-        return names
+        if type_name not in self._scopes:
+            names = set()
+            for path in declaring:
+                stem = path[:-3]
+                for other, text in self.files.items():
+                    if other == path or other.startswith(stem + '/'):
+                        names |= set(re.findall(r'\bfn\s+([A-Za-z_]\w*)', text))
+            self._scopes[type_name] = names
+        return self._scopes[type_name]
 
 
 def prose_spans(text):

@@ -103,7 +103,9 @@ jobs:
             libfreetype-dev
       # No setup step before cargo: the workspace builds on the published
       # `gpui` / `gpui_platform` family with no `[patch.crates-io]` overrides.
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      # No dependency cache: GitHub scopes a cache saved on a tag to that tag, so
+      # no later release could read it, and about 3 GB per release would push
+      # `master`'s caches out of the repository's 10 GB.
       - run: cargo build --locked --release -p herogpui-gallery
       - name: Stage release binary
         shell: bash
@@ -196,7 +198,6 @@ jobs:
             libxcb-xfixes0-dev \
             libfontconfig-dev \
             libfreetype-dev
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - id: auth
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
       - name: Publish in dependency order

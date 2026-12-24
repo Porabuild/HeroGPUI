@@ -22,10 +22,9 @@ denied` after a capture and leave the next screenshot using the old binary.
 
 Every driver launches `<repo>\target\gallery\herogpui-gallery.exe`, where
 `<repo>` is the checkout that holds the script. `rebuild.ps1` runs
-`cargo build --workspace` there, finds the image Cargo wrote through
-`cargo metadata` (`target_directory`, so a shared `CARGO_TARGET_DIR` works) and
-**copies** it to the launcher. A copy cannot change when another checkout later
-builds into the same target directory. `herogpui-gallery.stamp.json` beside it
+`cargo build --workspace` there into that checkout's own `target/`, even when
+`CARGO_TARGET_DIR` names a shared folder, and **copies** the image to the
+launcher. A copy cannot change when a later build replaces the image. `herogpui-gallery.stamp.json` beside it
 records the repo root, git `HEAD`, a hash of the working-tree diff and untracked
 files under `crates/ gallery/ examples/ Cargo.toml Cargo.lock`, and the build
 time. `rebuild.ps1` stops only processes running this checkout's launcher.

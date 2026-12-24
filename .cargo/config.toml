@@ -1,3 +1,18 @@
+# Every checkout keeps its own compiled intermediates. Cargo identifies a
+# workspace crate by its path relative to the workspace root plus file times, so
+# two worktrees that share a build folder (an inherited `CARGO_TARGET_DIR`, or a
+# parent folder's config) can silently link and test each other's code.
+#
+# `{workspace-root}` is required: a plain "target" is resolved against the folder
+# holding this file, and agent worktrees live inside the main checkout, where
+# Cargo would merge that value into theirs.
+#
+# This is not `--target-dir`. A script that builds into a clean temporary folder
+# must also set CARGO_BUILD_BUILD_DIR to it, or it reuses these intermediates.
+# Guarded by .shots/isolation/test_worktree_isolation.py.
+[build]
+build-dir = "{workspace-root}/target"
+
 [target.x86_64-pc-windows-msvc]
 linker = "rust-lld"
 

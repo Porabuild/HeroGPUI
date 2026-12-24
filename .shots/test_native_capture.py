@@ -31,6 +31,23 @@ def write_png(path, width, height, rows, color_type=6):
         + png_chunk(b"IDAT", zlib.compress(raw)) + png_chunk(b"IEND", b""))
 
 
+class BinaryLocationTests(unittest.TestCase):
+    def test_inherited_target_dir_cannot_supply_another_checkouts_binary(self):
+        with tempfile.TemporaryDirectory() as folder:
+            repo, shared = Path(folder) / "repo", Path(folder) / "shared"
+            name = driver.gallery_bin_name(driver.GALLERY_MANIFEST)
+            for root in (repo / "target", shared):
+                (root / "debug").mkdir(parents=True)
+                (root / "debug" / name).write_bytes(b"")
+            with patch.dict(driver.os.environ, CARGO_TARGET_DIR=str(shared)), \
+                    patch.object(driver.subprocess, "run") as run:
+                run.return_value.returncode = 0
+                binary = driver.build_gallery(repo)
+            self.assertEqual(binary, repo / "target" / "debug" / name)
+            command = run.call_args.args[0]
+            self.assertEqual(command[command.index("--target-dir") + 1], str(repo / "target"))
+
+
 class ForegroundTests(unittest.TestCase):
     def test_focus_requires_explicit_visible_window_opt_in(self):
         self.assertFalse(driver.parse_args(["--method", "window"]).foreground)
