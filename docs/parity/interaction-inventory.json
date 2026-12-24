@@ -30546,10 +30546,10 @@
   },
   "catalog_source": {
     "path": "web/src/data/catalog.json",
-    "sha256": "0f96ed711a486ae4f6c6c04a44b3a2a0bd545fb59293e7a228a43f9e0d477f58"
+    "sha256": "4762e5695ba795c8b176b068484698e0af56ee757e36ab8f64b9384f5972fa2f"
   },
   "source_snapshot": {
-    "sha256": "f090b23ab95a940aa88ab8a97e99c3c61378260c7b294597771fd9b28326b80d",
+    "sha256": "9de913f010b2b41accb0652d49590c650d0674f4232025c9ed1e79496eb6b198",
     "files": {
       ".cargo/config.toml": "0fc976ef0d9114317b5bdc6462a7e761fec51009f00ce61c182816f852811d28",
       ".gitattributes": "9f655a62e0481ce2ce6b4cb7d1232cdd7c3780b684c456dbf1a7e6e35eff2fc3",
@@ -30786,8 +30786,8 @@
       ".shots/reference/supplemental/tooltip/without-animation.tsx": "e8d84a5b560dba79596d7b354e33e6009f14d1281a03c2e923679e50299bf892",
       ".shots/reference/supplemental/typography/alignment-truncation.tsx": "3cbe11489013bae57ffba79cb03a2239d9a5bb0546f1ab615f356109ce91ccfb",
       ".shots/reference/supplemental/typography/colors-weights.tsx": "e49e48e285557fa9a01271accaea1fd5d6864543d667576d886890bbc9ef169e",
-      "Cargo.lock": "35634b2c4dfdd9e1b35cbd07d02eadb8d6d875afa41112d6b16349db43261f2f",
-      "Cargo.toml": "c0789f783de0ba85e38f7cebd478f9a16ec47af1c12a3a0eebd0a0856ed585bb",
+      "Cargo.lock": "29d16de55def633a6c886e90a559b8a05f00054924f2ecd6c545a27351d40d2c",
+      "Cargo.toml": "feb09157780c63dd9ae0d5a35d03a70578e6a394120a8ba35d0ba865109dff2b",
       "crates/herogpui-components/Cargo.toml": "b66f5e38c1631d6350655fbb6a9fc42fd843f42caee170b60d4f42911b332399",
       "crates/herogpui-components/src/a11y.rs": "310a76ffd3d0dd00fd0d4eb651cf344e28e5eb227bcacc602d714b8cdabbdbbb",
       "crates/herogpui-components/src/a11y/observer.rs": "c8361b2cdae59b3ebffa87681bf403673e8a696ea06a46816d26a86f682c7ca6",
@@ -31234,7 +31234,7 @@
       "gallery/src/pages/components/sheet.rs": "a272813a134540bc830c7bcc3f583ca518119a1939553c81de65cb7988c62d4e",
       "gallery/src/pages/components/typography.rs": "1de978976bd3907e9913ea4103b3b5840a052fb16869607a33be9fe5fb7fede7",
       "gallery/src/pages/components/utilities.rs": "51ff38fa3ba27704b61d2bcb1e4638a023181cb8d766100b1519bb6870155ab9",
-      "gallery/src/pages/docs.rs": "4657bbe4425ffc13ff3546ea4a751c872b2268679011fd05232c2be82fb1508e",
+      "gallery/src/pages/docs.rs": "7f0b7eb7b7cb23c26dde9ed623acf9c516c1150b7f8e63ae5d34de5283b64eb2",
       "gallery/src/pages/docs_guides.rs": "32c52a26eb62046b507a9bfb2981dfa3c119c9f20ccdec8098a09c9fbec47a9f",
       "gallery/src/pages/mod.rs": "2ad87b9bbb404652344f2df9b8eb5ebedac0ea13c0d735af8835add563d3edc9",
       "gallery/src/pages/overview.rs": "90afe7a8a7b82f1da6d15a805b71612491170982679770cc829dc6efb31d9cd5",
@@ -31260,7 +31260,7 @@
       "gallery/src/snippet_check.rs": "dd04c9c1902776ab53ef184a4c91a950918fc1de7705936d9a6c5f36a1046456",
       "rust-toolchain.toml": "ab084f70a3cdfc1e833682e7abfb34d5abd5c33e5ba3bdc23feda9a8af8207e1",
       "web/next.config.ts": "555b1d6729cb0d37a18f56150e4e4dac03f6a38f71921711c643269df6336d49",
-      "web/package.json": "4db1fd6905ba413bcf9327594c7e5eb90c33117a75b8224dc2295d16749a12e9",
+      "web/package.json": "73b744323c7c99578824034a26daabcc00dc1e444f6b0739e3028c629afabc6e",
       "web/pnpm-lock.yaml": "c8e9653d91d1eb39eb7abaf9bee8bfb2cbf09b2a1ecd8d96010973e0a64093c8",
       "web/public/gallery/index.html": "4afe4d6f210c406e599b35c26ac4b9164df6f2fffbf3a4f6cfd22e5adacfe890",
       "web/src/app/docs/ai/_components/docs.tsx": "029870e863056487c02e698917ba6a97c99a9123edd569c19be727bb4e2061b0",
@@ -253878,7 +253878,7 @@
       ]
     }
   ],
-  "verification_sha256": "517532187cfb5aa0735dc6e7238603d093b0d555db4c3739df6dda28d00b0523",
+  "verification_sha256": "173c908343b97282fe0f1f20b9a7f41870da73814be6360d23743e9ff8691498",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -258735,8 +258735,8 @@
       "file:.shots/heroui-bundle.txt.gz": "6ece5dab09caf4ea660c8533fac54fce2934aab708d66826e9ebd978731312ae",
       "file:.shots/heroui-css-v3.2.7.tar.gz": "24754a0754c9256ca3503d686191a98c5f88de2a3d1663472751e38037cd443d",
       "file:.shots/heroui-demos-v3.2.7.tar.gz": "8a61490d2aee40f1433216003a2f5cedba1e975f2534675a4cd6f5973826931c",
-      "file:Cargo.lock": "35634b2c4dfdd9e1b35cbd07d02eadb8d6d875afa41112d6b16349db43261f2f",
-      "file:Cargo.toml": "c0789f783de0ba85e38f7cebd478f9a16ec47af1c12a3a0eebd0a0856ed585bb",
+      "file:Cargo.lock": "29d16de55def633a6c886e90a559b8a05f00054924f2ecd6c545a27351d40d2c",
+      "file:Cargo.toml": "feb09157780c63dd9ae0d5a35d03a70578e6a394120a8ba35d0ba865109dff2b",
       "file:crates/herogpui-components/Cargo.toml": "b66f5e38c1631d6350655fbb6a9fc42fd843f42caee170b60d4f42911b332399",
       "file:crates/herogpui-components/src/a11y.rs": "310a76ffd3d0dd00fd0d4eb651cf344e28e5eb227bcacc602d714b8cdabbdbbb",
       "file:crates/herogpui-components/src/a11y/observer.rs": "c8361b2cdae59b3ebffa87681bf403673e8a696ea06a46816d26a86f682c7ca6",
