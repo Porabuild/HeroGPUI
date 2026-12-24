@@ -3,6 +3,14 @@
   "repository": "Porabuild/HeroGPUI",
   "releases": [
     {
+      "tag": "v0.17.1",
+      "name": "v0.17.1",
+      "publishedAt": "2026-12-24",
+      "prerelease": false,
+      "url": "https://github.com/Porabuild/HeroGPUI/releases/tag/v0.17.1",
+      "body": "### Changed\n\n- Endless animations no longer render the whole enclosing view on every display frame. `Spinner` turns through GPUI's scene-level `Svg::with_timed_transformation` and renders nothing to do so; spinners with the same duration now turn in step. `Skeleton` advances 40 times a second and indeterminate `ProgressBar` / `ProgressCircle` 80 times, on a shared clock so that many cost no more than one, and the text caret blinks in 50ms steps.\n- Gregorian `Calendar` and `RangeCalendar` grids build one localized month heading per month shown instead of one per day cell."
+    },
+    {
       "tag": "v0.17.0",
       "name": "v0.17.0",
       "publishedAt": "2026-12-22",

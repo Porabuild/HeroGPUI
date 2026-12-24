@@ -4,7 +4,7 @@ description: "HeroGPUI — native Rust/GPUI port of HeroUI v3.2.7. Use when buil
 metadata:
   author: herogpui
   source: https://github.com/Porabuild/HeroGPUI/blob/master/skills/herogpui/SKILL.md
-  version: "0.17.0"
+  version: "0.17.1"
 ---
 
 # HeroGPUI Development Guide
@@ -165,6 +165,13 @@ Menu::new("tray", items).recipe("compact").recipe("accent");
 Slider::new("vol", 0.5).recipe("pill");
 Input::new(&state).recipe("search");
 ```
+
+### Changes in 0.17.1
+
+Existing 0.17 code remains compatible.
+
+- `Spinner`, `Skeleton`, indeterminate `ProgressBar` / `ProgressCircle` and the text caret no longer render the enclosing view on every display frame. Spinners with the same duration, and skeletons, now move in step.
+- `Calendar` and `RangeCalendar` redraw faster: one month heading is built per month shown, not per day cell.
 
 ### Changes in 0.17.0
 
