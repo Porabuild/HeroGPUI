@@ -314,6 +314,96 @@ fn long_unit(unit: &str, singular: bool) -> String {
     }
 }
 
+/// `Intl.DateTimeFormatOptions["month"]` subset used by [`DateFormatOptions`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum DateMonthStyle {
+    /// Full month name (`"January"`).
+    #[default]
+    Long,
+    /// Abbreviated month name (`"Jan"`).
+    Short,
+    /// Narrow month symbol (`"J"`).
+    Narrow,
+    /// Numeric month without zero padding (`"1"`).
+    Numeric,
+    /// Two-digit zero-padded month (`"01"`).
+    TwoDigit,
+}
+
+/// `Intl.DateTimeFormatOptions["year"]` subset used by [`DateFormatOptions`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum DateYearStyle {
+    /// Full numeric year (`"2026"`).
+    #[default]
+    Numeric,
+    /// Two-digit year (`"26"`).
+    TwoDigit,
+}
+
+/// `Intl.DateTimeFormatOptions["era"]` subset used by [`DateFormatOptions`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum DateEraStyle {
+    /// Full era name (`"Anno Domini"`, `"Buddhist Era"`).
+    Long,
+    /// Abbreviated era (`"AD"`, `"BE"`).
+    Short,
+    /// Narrow era designator (`"A"`).
+    Narrow,
+}
+
+/// Heading and year-cell formatting options (`DateFormatterOptions` / `Intl.DateTimeFormatOptions`).
+#[must_use = "builder methods return a new value; the original is unchanged"]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct DateFormatOptions {
+    /// Month formatting style (`month`).
+    pub month: Option<DateMonthStyle>,
+    /// Year formatting style (`year`).
+    pub year: Option<DateYearStyle>,
+    /// Era formatting style (`era`).
+    pub era: Option<DateEraStyle>,
+    /// Calendar identifier override (`calendar`, e.g. `"gregory"`, `"buddhist"`, `"japanese"`).
+    pub calendar: Option<crate::SharedString>,
+}
+
+impl DateFormatOptions {
+    /// Creates empty formatting options that preserve component defaults.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Sets `month`.
+    pub fn month(mut self, month: DateMonthStyle) -> Self {
+        self.month = Some(month);
+        self
+    }
+
+    /// Sets `year`.
+    pub fn year(mut self, year: DateYearStyle) -> Self {
+        self.year = Some(year);
+        self
+    }
+
+    /// Sets `era`.
+    pub fn era(mut self, era: DateEraStyle) -> Self {
+        self.era = Some(era);
+        self
+    }
+
+    /// Sets `calendar` (`Intl.DateTimeFormatOptions.calendar` identifier).
+    pub fn calendar(mut self, calendar: impl Into<crate::SharedString>) -> Self {
+        self.calendar = Some(calendar.into());
+        self
+    }
+
+    /// Returns `true` when no formatting fields are set.
+    pub fn is_empty(&self) -> bool {
+        self.month.is_none()
+            && self.year.is_none()
+            && self.era.is_none()
+            && self.calendar.as_ref().is_none_or(|c| c.is_empty())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -410,95 +500,5 @@ mod tests {
         // Intl throws when max < min; raising max is the sane resolution.
         let f = NumberFormat::decimal().minimum_fraction_digits(4);
         assert_eq!(f.format(1.5), "1.5000");
-    }
-}
-
-/// `Intl.DateTimeFormatOptions["month"]` subset used by [`DateFormatOptions`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum DateMonthStyle {
-    /// Full month name (`"January"`).
-    #[default]
-    Long,
-    /// Abbreviated month name (`"Jan"`).
-    Short,
-    /// Narrow month symbol (`"J"`).
-    Narrow,
-    /// Numeric month without zero padding (`"1"`).
-    Numeric,
-    /// Two-digit zero-padded month (`"01"`).
-    TwoDigit,
-}
-
-/// `Intl.DateTimeFormatOptions["year"]` subset used by [`DateFormatOptions`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum DateYearStyle {
-    /// Full numeric year (`"2026"`).
-    #[default]
-    Numeric,
-    /// Two-digit year (`"26"`).
-    TwoDigit,
-}
-
-/// `Intl.DateTimeFormatOptions["era"]` subset used by [`DateFormatOptions`].
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum DateEraStyle {
-    /// Full era name (`"Anno Domini"`, `"Buddhist Era"`).
-    Long,
-    /// Abbreviated era (`"AD"`, `"BE"`).
-    Short,
-    /// Narrow era designator (`"A"`).
-    Narrow,
-}
-
-/// Heading and year-cell formatting options (`DateFormatterOptions` / `Intl.DateTimeFormatOptions`).
-#[must_use = "builder methods return a new value; the original is unchanged"]
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct DateFormatOptions {
-    /// Month formatting style (`month`).
-    pub month: Option<DateMonthStyle>,
-    /// Year formatting style (`year`).
-    pub year: Option<DateYearStyle>,
-    /// Era formatting style (`era`).
-    pub era: Option<DateEraStyle>,
-    /// Calendar identifier override (`calendar`, e.g. `"gregory"`, `"buddhist"`, `"japanese"`).
-    pub calendar: Option<crate::SharedString>,
-}
-
-impl DateFormatOptions {
-    /// Creates empty formatting options that preserve component defaults.
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    /// Sets `month`.
-    pub fn month(mut self, month: DateMonthStyle) -> Self {
-        self.month = Some(month);
-        self
-    }
-
-    /// Sets `year`.
-    pub fn year(mut self, year: DateYearStyle) -> Self {
-        self.year = Some(year);
-        self
-    }
-
-    /// Sets `era`.
-    pub fn era(mut self, era: DateEraStyle) -> Self {
-        self.era = Some(era);
-        self
-    }
-
-    /// Sets `calendar` (`Intl.DateTimeFormatOptions.calendar` identifier).
-    pub fn calendar(mut self, calendar: impl Into<crate::SharedString>) -> Self {
-        self.calendar = Some(calendar.into());
-        self
-    }
-
-    /// Returns `true` when no formatting fields are set.
-    pub fn is_empty(&self) -> bool {
-        self.month.is_none()
-            && self.year.is_none()
-            && self.era.is_none()
-            && self.calendar.as_ref().is_none_or(|c| c.is_empty())
     }
 }

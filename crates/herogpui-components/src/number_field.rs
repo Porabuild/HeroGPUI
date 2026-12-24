@@ -961,12 +961,24 @@ impl RenderOnce for NumberField {
         let mut show_outline = false;
         let mut group = gpui::div()
             .id(element_id::scoped(&base_id, "group"))
-            .map(|el| crate::a11y::observe(el, cx, None, |el| el.a11y_named(crate::a11y::Role::Group, &a11y_name)
-            .a11y_state(ControlState {disabled: self.is_disabled, invalid: display.is_invalid, required: self.is_required, read_only: self.is_read_only, ..ControlState::default()})))
+            .map(|el| {
+                crate::a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(crate::a11y::Role::Group, &a11y_name)
+                        .a11y_state(ControlState {
+                            disabled: self.is_disabled,
+                            invalid: display.is_invalid,
+                            required: self.is_required,
+                            read_only: self.is_read_only,
+                            ..ControlState::default()
+                        })
+                })
+            })
             // The family also reaches caller stepper content (`increment_icon`
             // / `decrement_icon`); the inner field takes it explicitly above
             // for its caret measurement.
-            .when_some(self.font_family.clone(), |group, family| group.font_family(family))
+            .when_some(self.font_family.clone(), |group, family| {
+                group.font_family(family)
+            })
             .flex()
             .items_center()
             .h(h)
@@ -1496,8 +1508,12 @@ fn stepper_btn(
     ));
     let mut b = gpui::div()
         .id(id)
-        .map(|el| crate::a11y::observe(el, cx, None, |el| el.a11y_named(crate::a11y::Role::Button, &stepper_name)
-            .a11y_state(ControlState::disabled(is_disabled))))
+        .map(|el| {
+            crate::a11y::observe(el, cx, None, |el| {
+                el.a11y_named(crate::a11y::Role::Button, &stepper_name)
+                    .a11y_state(ControlState::disabled(is_disabled))
+            })
+        })
         .flex()
         .items_center()
         .justify_center()

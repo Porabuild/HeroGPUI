@@ -1014,7 +1014,8 @@ impl RangeCalendar {
         {
             row = row.child(
                 div()
-                    .when(columns == 7, |el| el.flex_1()).when(columns < 7, |el| el.w(px(36.)))
+                    .when(columns == 7, |el| el.flex_1())
+                    .when(columns < 7, |el| el.w(px(36.)))
                     .debug_selector({
                         let key = element_id::indexed(&self.id, "weekday", column).to_string();
                         move || key
@@ -1764,7 +1765,9 @@ impl RenderOnce for RangeCalendar {
                     let trigger = div()
                         .id(ElementId::Name(key.into()))
                         .debug_selector(move || selector)
-                        .when(!self.is_disabled && !self.inert, |trigger| trigger.track_focus(focus))
+                        .when(!self.is_disabled && !self.inert, |trigger| {
+                            trigger.track_focus(focus)
+                        })
                         .flex()
                         .items_center()
                         // `.calendar-year-picker__trigger` is `gap-1 rounded-lg`
@@ -1774,9 +1777,8 @@ impl RenderOnce for RangeCalendar {
                         .when(columns == 1, |trigger| trigger.flex_1().min_w_0())
                         .rounded(util::key_radius(cx))
                         .when(!self.is_disabled && !self.inert, |trigger| {
-                            trigger
-                                .cursor(util::interactive_cursor(cx))
-                                .on_click(move |_, _, cx| {
+                            trigger.cursor(util::interactive_cursor(cx)).on_click(
+                                move |_, _, cx| {
                                     opener.update(cx, |value, _| *value = index);
                                     if let Some(held) = &own {
                                         held.update(cx, |value, cx| {
@@ -1784,7 +1786,8 @@ impl RenderOnce for RangeCalendar {
                                             cx.notify();
                                         });
                                     }
-                                })
+                                },
+                            )
                         })
                         .when(self.is_disabled, |trigger| {
                             trigger.opacity(layout.disabled_opacity)
@@ -1846,7 +1849,9 @@ impl RenderOnce for RangeCalendar {
                     let trigger = div()
                         .id(ElementId::Name(key.into()))
                         .debug_selector(move || selector)
-                        .when(!self.is_disabled && !self.inert, |trigger| trigger.track_focus(focus))
+                        .when(!self.is_disabled && !self.inert, |trigger| {
+                            trigger.track_focus(focus)
+                        })
                         .flex()
                         .items_center()
                         // `.calendar-year-picker__trigger` is `gap-1 rounded-lg`
@@ -1856,9 +1861,8 @@ impl RenderOnce for RangeCalendar {
                         .when(columns == 1, |trigger| trigger.flex_1().min_w_0())
                         .rounded(util::key_radius(cx))
                         .when(!self.is_disabled && !self.inert, |trigger| {
-                            trigger
-                                .cursor(util::interactive_cursor(cx))
-                                .on_click(move |_, window, cx| {
+                            trigger.cursor(util::interactive_cursor(cx)).on_click(
+                                move |_, window, cx| {
                                     opener.update(cx, |value, _| *value = index);
                                     // Uncontrolled: flip our own copy too, or
                                     // the callback would be the only opener.
@@ -1869,7 +1873,8 @@ impl RenderOnce for RangeCalendar {
                                         });
                                     }
                                     cb(&!open, window, cx);
-                                })
+                                },
+                            )
                         })
                         .when(self.is_disabled, |trigger| {
                             trigger.opacity(layout.disabled_opacity)
@@ -1931,9 +1936,10 @@ impl RenderOnce for RangeCalendar {
             .flex_col()
             .text_color(colors.surface.foreground)
             // readOnly blocks selection, not focus or navigation.
-            .when(!self.is_disabled && !self.inert && !year_picker_open, |el| {
-                el.track_focus(&grid_focus)
-            });
+            .when(
+                !self.is_disabled && !self.inert && !year_picker_open,
+                |el| el.track_focus(&grid_focus),
+            );
 
         // The same keys the Calendar answers, and Enter picks: the first press
         // sets the range's start, the second its end, which is what `pick` does

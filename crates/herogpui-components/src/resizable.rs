@@ -768,12 +768,16 @@ impl RenderOnce for ResizablePanelGroup {
                 // value is the size of the pane before it. AccessKit spells
                 // that role `Splitter` (its `Separator` would be the rule a
                 // `Separator` component draws, which 0.24 does not define).
-                .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Splitter)
-                .a11y_orientation(separator_orientation)
-                .a11y_range(
-                    &a11y::Range::new(lower as f64, upper as f64, size as f64)
-                        .step(self.keyboard_step as f64),
-                )))
+                .map(|el| {
+                    a11y::observe(el, cx, None, |el| {
+                        el.a11y(a11y::Role::Splitter)
+                            .a11y_orientation(separator_orientation)
+                            .a11y_range(
+                                &a11y::Range::new(lower as f64, upper as f64, size as f64)
+                                    .step(self.keyboard_step as f64),
+                            )
+                    })
+                })
                 .group(group_name.clone())
                 .relative()
                 .flex()

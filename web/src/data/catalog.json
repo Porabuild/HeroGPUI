@@ -1,6 +1,6 @@
 {
   "version": "0.17.1",
-  "rustVersion": "1.100",
+  "rustVersion": "1.101",
   "gpuiVersion": "0.3.0",
   "categories": [
     {

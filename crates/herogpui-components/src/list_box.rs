@@ -1553,11 +1553,16 @@ impl ListBox {
                             // `[data-slot="description"]` is `text-wrap`, which
                             // needs a column that can shrink below its content.
                             .min_w_0()
-                            .child(div().font_weight(gpui::FontWeight::MEDIUM).child(label.to_string()))
+                            .child(
+                                div()
+                                    .font_weight(gpui::FontWeight::MEDIUM)
+                                    .child(label.to_string()),
+                            )
                             .when_some(description.clone(), |el, d| {
                                 el.child(
                                     div()
-                                        .text_size(px(12.)).line_height(px(16.))
+                                        .text_size(px(12.))
+                                        .line_height(px(16.))
                                         .text_color(colors.muted)
                                         .child(d.to_string()),
                                 )
@@ -1594,14 +1599,16 @@ impl ListBox {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .child(gpui::svg()
+                            .child(
+                                gpui::svg()
                                     // `.list-box-item__indicator` is `size-4`.
                                     .size(px(16.))
                                     .path(icons::CHECK)
                                     .text_color(match variant {
                                         ListBoxItemVariant::Default => colors.default.foreground,
                                         ListBoxItemVariant::Danger => colors.danger.color,
-                                    })),
+                                    }),
+                            ),
                     );
                 } else if let Some(sc) = shortcut {
                     row = row.child(
@@ -1649,16 +1656,18 @@ impl ListBox {
                     .then(|| window.focused(cx))
                     .flatten();
                 row = row
-                    .map(|el| a11y::observe(el, cx, row_focus.as_ref(), |el| {
-                        el.a11y_named(a11y::Role::ListBoxOption, &row_name)
-                            .a11y_state(ControlState::disabled(disabled))
-                            .when(self.selection_mode != SelectionMode::None, |row| {
-                                row.a11y_selected(selected)
-                            })
-                            .when(virtualized, |row| {
-                                row.a11y_set_position(option_index, option_count)
-                            })
-                    }))
+                    .map(|el| {
+                        a11y::observe(el, cx, row_focus.as_ref(), |el| {
+                            el.a11y_named(a11y::Role::ListBoxOption, &row_name)
+                                .a11y_state(ControlState::disabled(disabled))
+                                .when(self.selection_mode != SelectionMode::None, |row| {
+                                    row.a11y_selected(selected)
+                                })
+                                .when(virtualized, |row| {
+                                    row.a11y_set_position(option_index, option_count)
+                                })
+                        })
+                    })
                     // The list holds one focus handle and moves a cursor
                     // through the rows, which is `shouldUseVirtualFocus` in
                     // upstream's terms. gpui states that relation on the

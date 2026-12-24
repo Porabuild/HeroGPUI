@@ -770,8 +770,8 @@ jobs:
           fi
           cargo semver-checks "${args[@]}"
 
-  # No MSRV job, deliberately: `rust-version` (1.100) is the same release as
-  # `rust-toolchain.toml`'s pin (1.100.0), so every job above already builds
+  # No MSRV job, deliberately: `rust-version` (1.101) is the same release as
+  # `rust-toolchain.toml`'s pin (1.101.0), so every job above already builds
   # on the MSRV and a separate job would repeat `test`. `package_audit.py`
   # (in `parity`) fails if the two -- or clippy.toml's `msrv` -- ever differ,
   # which is the point at which a real MSRV job is needed.

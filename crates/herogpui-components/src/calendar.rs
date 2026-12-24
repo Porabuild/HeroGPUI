@@ -1343,24 +1343,25 @@ impl Calendar {
                 .enumerate()
                 .map(|(column, d)| {
                     gpui::div()
-                    .when(columns == 7, |el| el.flex_1()).when(columns < 7, |el| el.w(px(36.)))
-                    .min_w(px(0.))
-                    .overflow_hidden()
-                    .text_ellipsis()
-                    .debug_selector({
-                        let key = element_id::indexed(&self.id, "weekday", column).to_string();
-                        move || key
-                    })
-                    .relative()
-                    .top(calendar_text_offset(window, &d, true))
-                    .pb(px(8.))
-                    .text_center()
-                    // `.calendar__header-cell` is `text-xs`.
-                    .text_size(px(12.))
-                    .line_height(px(16.))
-                    .font_weight(gpui::FontWeight::MEDIUM)
-                    .text_color(muted)
-                    .child(d)
+                        .when(columns == 7, |el| el.flex_1())
+                        .when(columns < 7, |el| el.w(px(36.)))
+                        .min_w(px(0.))
+                        .overflow_hidden()
+                        .text_ellipsis()
+                        .debug_selector({
+                            let key = element_id::indexed(&self.id, "weekday", column).to_string();
+                            move || key
+                        })
+                        .relative()
+                        .top(calendar_text_offset(window, &d, true))
+                        .pb(px(8.))
+                        .text_center()
+                        // `.calendar__header-cell` is `text-xs`.
+                        .text_size(px(12.))
+                        .line_height(px(16.))
+                        .font_weight(gpui::FontWeight::MEDIUM)
+                        .text_color(muted)
+                        .child(d)
                 }),
         )
     }
@@ -2114,7 +2115,9 @@ impl RenderOnce for Calendar {
                     let trigger = gpui::div()
                         .id(gpui::ElementId::Name(key.into()))
                         .debug_selector(move || selector)
-                        .when(!self.is_disabled && !self.inert, |trigger| trigger.track_focus(focus))
+                        .when(!self.is_disabled && !self.inert, |trigger| {
+                            trigger.track_focus(focus)
+                        })
                         .flex()
                         .items_center()
                         // `.calendar-year-picker__trigger` is `gap-1 rounded-lg`
@@ -2196,7 +2199,9 @@ impl RenderOnce for Calendar {
                     let trigger = gpui::div()
                         .id(gpui::ElementId::Name(key.into()))
                         .debug_selector(move || selector)
-                        .when(!self.is_disabled && !self.inert, |trigger| trigger.track_focus(focus))
+                        .when(!self.is_disabled && !self.inert, |trigger| {
+                            trigger.track_focus(focus)
+                        })
                         .flex()
                         .items_center()
                         // `.calendar-year-picker__trigger` is `gap-1 rounded-lg`
@@ -2281,9 +2286,10 @@ impl RenderOnce for Calendar {
             .flex_col()
             .text_color(colors.surface.foreground)
             // readOnly blocks selection, not focus or navigation.
-            .when(!self.is_disabled && !self.inert && !year_picker_open, |el| {
-                el.track_focus(&grid_focus)
-            });
+            .when(
+                !self.is_disabled && !self.inert && !year_picker_open,
+                |el| el.track_focus(&grid_focus),
+            );
 
         // v3 drives a calendar from the keyboard: arrows step a day and a
         // week, Page Up/Down move the visible section, and Enter takes the

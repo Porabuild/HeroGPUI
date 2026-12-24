@@ -527,8 +527,16 @@ impl RenderOnce for Drawer {
             // `Modal`/`ModalOverlay` around a `Dialog`, so
             // `react-aria/.../dialog/useDialog.js` gives it the same
             // `role="dialog"` named by the composed `Heading`.
-            .id(element_id::scoped(&self.id, "dialog")).track_focus(&focus_handle)
-            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(a11y::dialog_role(self.role), &a11y::Name::maybe(self.title.clone()))))
+            .id(element_id::scoped(&self.id, "dialog"))
+            .track_focus(&focus_handle)
+            .map(|el| {
+                a11y::observe(el, cx, Some(&focus_handle), |el| {
+                    el.a11y_named(
+                        a11y::dialog_role(self.role),
+                        &a11y::Name::maybe(self.title.clone()),
+                    )
+                })
+            })
             .relative()
             .flex()
             .flex_col()
@@ -540,7 +548,9 @@ impl RenderOnce for Drawer {
             .text_color(colors.foreground)
             // Dark mode's `shadow-overlay` is the inset hairline alone.
             .when_some(cx.layout().overlay_hairline, |panel, hairline| {
-                panel.border(cx.layout().border_width).border_color(hairline)
+                panel
+                    .border(cx.layout().border_width)
+                    .border_color(hairline)
             })
             .shadow(cx.layout().overlay_shadow.clone())
             .when(self.placement == DrawerPlacement::Bottom, |panel| {

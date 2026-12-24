@@ -135,11 +135,7 @@ fn icons_lay_out_at_their_size(cx: &mut TestAppContext) {
                         gpui::div()
                             .flex()
                             .debug_selector(|| "sized".into())
-                            .child(
-                                Icon::new(IconName::Heart)
-                                    .size(px(24.))
-                                    .color(gpui::red()),
-                            ),
+                            .child(Icon::new(IconName::Heart).size(px(24.)).color(gpui::red())),
                     )
                     .child(
                         gpui::div()

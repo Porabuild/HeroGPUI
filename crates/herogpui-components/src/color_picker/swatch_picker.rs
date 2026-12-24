@@ -19,37 +19,6 @@ fn swatch_visual_scale(selected: bool, hovered: bool) -> f32 {
 // ColorSwatchPicker
 // ---------------------------------------------------------------------------
 
-#[cfg(test)]
-mod tests {
-    use super::swatch_visual_scale;
-
-    #[test]
-    fn selected_scale_wins_over_hover_and_rest() {
-        assert_eq!(swatch_visual_scale(false, false), 1.0);
-        assert_eq!(swatch_visual_scale(false, true), 1.1);
-        assert_eq!(swatch_visual_scale(true, false), 0.77);
-        assert_eq!(swatch_visual_scale(true, true), 0.77);
-    }
-
-    #[test]
-    fn the_selection_border_overlay_follows_the_item_radius() {
-        let source = include_str!("swatch_picker.rs");
-        // v3's selected ring is round on a round swatch: the overlay is the
-        // only thing that draws it, so a square overlay squares off the
-        // corners the item radius just rounded. `rsplit` anchors on the real
-        // builder -- this test's own pattern literals precede it in the file.
-        let overlay = source
-            .rsplit("let border_visual = div()")
-            .next()
-            .and_then(|rest| rest.split("let border_visual = if").next())
-            .expect("the selection border overlay");
-        assert!(
-            overlay.contains(".rounded(item_radius)"),
-            "the selection border overlay must carry the item's radius"
-        );
-    }
-}
-
 /// Layout of a [`ColorSwatchPicker`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SwatchLayout {
@@ -444,7 +413,12 @@ impl RenderOnce for ColorSwatchPicker {
                     // Vanilla GPUI clips `overflow_hidden()` to the
                     // rectangle, so the color fill carries the visual
                     // radius itself or it squares off the corners.
-                    .child(div().size_full().rounded(px(base_radius * scale.target())).bg(color));
+                    .child(
+                        div()
+                            .size_full()
+                            .rounded(px(base_radius * scale.target()))
+                            .bg(color),
+                    );
                 let visual = if scale.animates(reduced_motion) {
                     let from = scale.from();
                     let value = scale.value();
@@ -761,3 +735,34 @@ impl RenderOnce for ColorSwatchPicker {
 }
 
 // ---------------------------------------------------------------------------
+
+#[cfg(test)]
+mod tests {
+    use super::swatch_visual_scale;
+
+    #[test]
+    fn selected_scale_wins_over_hover_and_rest() {
+        assert_eq!(swatch_visual_scale(false, false), 1.0);
+        assert_eq!(swatch_visual_scale(false, true), 1.1);
+        assert_eq!(swatch_visual_scale(true, false), 0.77);
+        assert_eq!(swatch_visual_scale(true, true), 0.77);
+    }
+
+    #[test]
+    fn the_selection_border_overlay_follows_the_item_radius() {
+        let source = include_str!("swatch_picker.rs");
+        // v3's selected ring is round on a round swatch: the overlay is the
+        // only thing that draws it, so a square overlay squares off the
+        // corners the item radius just rounded. `nth(1)` anchors on the real
+        // builder -- this test's own pattern literals follow it in the file.
+        let overlay = source
+            .split("let border_visual = div()")
+            .nth(1)
+            .and_then(|rest| rest.split("let border_visual = if").next())
+            .expect("the selection border overlay");
+        assert!(
+            overlay.contains(".rounded(item_radius)"),
+            "the selection border overlay must carry the item's radius"
+        );
+    }
+}

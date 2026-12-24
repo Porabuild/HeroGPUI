@@ -372,8 +372,18 @@ impl RenderOnce for Pagination {
                         // `Button` — a native `<button>` — carrying
                         // `"aria-current": isActive ? "page" : undefined`.
                         // Current and disabled can apply to the same page.
-                        .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(n.to_string()))
-                        .a11y_state(ControlState { current: active.then_some(a11y::AriaCurrent::Page), ..ControlState::disabled(link_disabled) })))
+                        .map(|el| {
+                            a11y::observe(el, cx, None, |el| {
+                                el.a11y_named(
+                                    a11y::Role::Button,
+                                    &a11y::Name::labelled(n.to_string()),
+                                )
+                                .a11y_state(ControlState {
+                                    current: active.then_some(a11y::AriaCurrent::Page),
+                                    ..ControlState::disabled(link_disabled)
+                                })
+                            })
+                        })
                         .flex()
                         .items_center()
                         .justify_center()
@@ -384,7 +394,9 @@ impl RenderOnce for Pagination {
                         .text_size(cell_text)
                         .line_height(cell_leading)
                         .rounded(crate::util::control_radius(cx))
-                        .when(!link_disabled, |b| b.cursor(crate::util::interactive_cursor(cx)));
+                        .when(!link_disabled, |b| {
+                            b.cursor(crate::util::interactive_cursor(cx))
+                        });
 
                     if active {
                         // `[data-active=true]` is v3's tertiary-button state:
@@ -712,8 +724,12 @@ fn nav_button(
         // HeroGPUI names them from the same i18n strings the Calendar arrows
         // use, since a control a screen reader cannot name is worse than a
         // name upstream does not ship.
-        .map(|el| a11y::observe(el, cx, Some(focus), |el| el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(name))
-            .a11y_state(ControlState::disabled(!enabled))))
+        .map(|el| {
+            a11y::observe(el, cx, Some(focus), |el| {
+                el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(name))
+                    .a11y_state(ControlState::disabled(!enabled))
+            })
+        })
         .flex()
         .items_center()
         .justify_center()

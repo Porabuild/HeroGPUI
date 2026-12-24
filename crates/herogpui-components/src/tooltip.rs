@@ -2346,7 +2346,11 @@ impl RenderOnce for Tooltip {
                     start_tooltip_cooldown(&current, close_delay, cx);
                 }
                 let wait = if over {
-                    if warmed_up { 0 } else { delay }
+                    if warmed_up {
+                        0
+                    } else {
+                        delay
+                    }
                 } else {
                     close_delay
                 };
@@ -2447,7 +2451,11 @@ impl RenderOnce for Tooltip {
             // *trigger*'s `aria-describedby` at it; with no id graph the port names
             // the tip with its own content instead, which is the text that
             // describedby would have resolved to.
-            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Tooltip, &a11y::Name::labelled(self.content))));
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(a11y::Role::Tooltip, &a11y::Name::labelled(self.content))
+                })
+            });
 
             // `absolute` does not lift the tip above later siblings in the page,
             // so it has to paint last.

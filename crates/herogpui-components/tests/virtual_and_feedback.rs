@@ -790,11 +790,9 @@ fn virtual_table_rows_click_and_sort(cx: &mut TestAppContext) {
         let held = held_for_view.clone();
         let mut table = Table::new(vec![])
             .id("vt-sort")
-            .columns(vec![
-                TableColumn::new("Name")
-                    .allows_sorting(true)
-                    .default_width(px(160.)),
-            ])
+            .columns(vec![TableColumn::new("Name")
+                .allows_sorting(true)
+                .default_width(px(160.))])
             // 1000 rows built on demand: the factory must be re-invokable on
             // every scroll, which is exactly what `virtual_rows` is for.
             .virtual_rows(
@@ -870,36 +868,36 @@ fn virtual_table_projection_skips_key_calls_on_unchanged_frames(cx: &mut TestApp
         move || {
             let key_calls = key_calls.clone();
             Table::new(vec![])
-                    .id("vt-projection-cache")
-                    .column(TableColumn::new("Name").default_width(px(240.)))
-                    .tree_column(0)
-                    .expanded_keys(expanded.borrow().clone())
-                    .virtual_rows(
-                        count.get(),
-                        identity.borrow().clone(),
-                        move |i| {
-                            key_calls.set(key_calls.get() + 1);
-                            SharedString::from(format!("row-{i}"))
-                        },
-                        |i| {
-                            TableRow::new(vec![gpui::div()
-                                .child(format!("Row {i}"))
-                                .into_any_element()])
-                        },
-                    )
-                    // Ten-item groups: a group head is visible collapsed, and
-                    // expanding it brings its nine children into the
-                    // projection, so the expansion invalidation below is a
-                    // real change of the visible set, not just the fingerprint.
-                    .virtual_tree_metadata(|i| VirtualTreeMetadata {
-                        depth: usize::from(i % 10 != 0),
-                        parent_key: (i % 10 != 0)
-                            .then(|| SharedString::from(format!("row-{}", i - i % 10))),
-                        has_children: i % 10 == 0,
-                    })
-                    .row_height(px(40.))
-                    .max_h(px(400.))
-                    .into_any_element()
+                .id("vt-projection-cache")
+                .column(TableColumn::new("Name").default_width(px(240.)))
+                .tree_column(0)
+                .expanded_keys(expanded.borrow().clone())
+                .virtual_rows(
+                    count.get(),
+                    identity.borrow().clone(),
+                    move |i| {
+                        key_calls.set(key_calls.get() + 1);
+                        SharedString::from(format!("row-{i}"))
+                    },
+                    |i| {
+                        TableRow::new(vec![gpui::div()
+                            .child(format!("Row {i}"))
+                            .into_any_element()])
+                    },
+                )
+                // Ten-item groups: a group head is visible collapsed, and
+                // expanding it brings its nine children into the
+                // projection, so the expansion invalidation below is a
+                // real change of the visible set, not just the fingerprint.
+                .virtual_tree_metadata(|i| VirtualTreeMetadata {
+                    depth: usize::from(i % 10 != 0),
+                    parent_key: (i % 10 != 0)
+                        .then(|| SharedString::from(format!("row-{}", i - i % 10))),
+                    has_children: i % 10 == 0,
+                })
+                .row_height(px(40.))
+                .max_h(px(400.))
+                .into_any_element()
         }
     });
 

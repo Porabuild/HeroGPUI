@@ -8,6 +8,10 @@ version covers `herogpui`, `herogpui-core`, `herogpui-theme`,
 
 ## [Unreleased]
 
+### Changed
+
+- The minimum supported Rust version is now 1.101 (`rust-toolchain.toml` pins 1.101.0). Nothing in the public API changes.
+
 ## [0.17.1] - 2026-12-24
 
 ### Changed

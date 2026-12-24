@@ -747,7 +747,11 @@ impl RenderOnce for RadioGroup {
                 } else {
                     unselected_border
                 })
-                .bg(if is_selected { active_accent } else { control_bg })
+                .bg(if is_selected {
+                    active_accent
+                } else {
+                    control_bg
+                })
                 .when(is_hovered && !row_disabled, |el| {
                     el.border_color(colors.field.border_hover())
                         .when(!is_selected, |el| el.bg(hover_bg))

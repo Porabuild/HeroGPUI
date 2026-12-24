@@ -498,20 +498,25 @@ impl RenderOnce for AlertDialog {
             // description upstream — `useDialog` points `aria-describedby` at
             // the content id only `when role === 'alertdialog'` — so the
             // description text joins the name here rather than being a node.
-            .id(element_id::scoped(&self.id, "dialog")).track_focus(&focus_handle)
-            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| {
-                let name = a11y::Name::labelled(self.title.clone()).described(
-                    (self.role == DialogRole::AlertDialog)
-                        .then(|| self.description.clone())
-                        .flatten(),
-                );
-                el.a11y_named(a11y::dialog_role(self.role), &name)
-            }))
+            .id(element_id::scoped(&self.id, "dialog"))
+            .track_focus(&focus_handle)
+            .map(|el| {
+                a11y::observe(el, cx, Some(&focus_handle), |el| {
+                    let name = a11y::Name::labelled(self.title.clone()).described(
+                        (self.role == DialogRole::AlertDialog)
+                            .then(|| self.description.clone())
+                            .flatten(),
+                    );
+                    el.a11y_named(a11y::dialog_role(self.role), &name)
+                })
+            })
             .relative()
             .flex()
             .flex_col()
             .w_full()
-            .when_some(self.panel_width.or(self.size.max_width()), |e, w| e.max_w(w))
+            .when_some(self.panel_width.or(self.size.max_width()), |e, w| {
+                e.max_w(w)
+            })
             .max_h(panel_max_h)
             // `.alert-dialog__dialog` is `overflow-clip`: a long body scrolls
             // inside the body slot below instead of pushing the footer out of
@@ -560,13 +565,15 @@ impl RenderOnce for AlertDialog {
                             ),
                     );
                 }
-                header.child(
-                    div()
-                        .text_size(px(16.))
-                        .line_height(px(24.))
-                        .font_weight(gpui::FontWeight::MEDIUM)
-                        .child(self.title.to_string()),
-                ).into_any_element()
+                header
+                    .child(
+                        div()
+                            .text_size(px(16.))
+                            .line_height(px(24.))
+                            .font_weight(gpui::FontWeight::MEDIUM)
+                            .child(self.title.to_string()),
+                    )
+                    .into_any_element()
             }));
 
         // `.alert-dialog__body` is one scrolling slot that holds the

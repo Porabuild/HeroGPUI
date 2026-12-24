@@ -290,15 +290,30 @@ impl RenderOnce for PromptGroup {
         // h-full slots split the remaining space around a 38px editor.
         let minimum = 38.;
         let toolbar = px((5. * line + small + medium - minimum) / 2.);
-        gpui::div().w(px(width)).max_w_full().debug_selector(|| "prompt-editor".into())
-            .child(h::InputGroup::new().full_width(true).stacked(true).radius(px(24.)).padding_x(px(14.))
-                .prefix(gpui::div().min_h(toolbar).child(
-                    h::Button::new("ig-context").aria_label("Add context")
-                        .size(Size::Sm).variant(Variant::Outline)
-                        .child(gpui::svg().path("herogpui/icons/prompt-at.svg")).child("Add Context")))
-                // The editor's two 8px insets supply the gaps between slots.
-                .text_area(self.editor.height(px(minimum + 16.)))
-                .suffix(self.actions.min_h(toolbar)))
+        gpui::div()
+            .w(px(width))
+            .max_w_full()
+            .debug_selector(|| "prompt-editor".into())
+            .child(
+                h::InputGroup::new()
+                    .full_width(true)
+                    .stacked(true)
+                    .radius(px(24.))
+                    .padding_x(px(14.))
+                    .prefix(
+                        gpui::div().min_h(toolbar).child(
+                            h::Button::new("ig-context")
+                                .aria_label("Add context")
+                                .size(Size::Sm)
+                                .variant(Variant::Outline)
+                                .child(gpui::svg().path("herogpui/icons/prompt-at.svg"))
+                                .child("Add Context"),
+                        ),
+                    )
+                    // The editor's two 8px insets supply the gaps between slots.
+                    .text_area(self.editor.height(px(minimum + 16.)))
+                    .suffix(self.actions.min_h(toolbar)),
+            )
     }
 }
 
@@ -1041,37 +1056,49 @@ impl Gallery {
             let email = self.demo_text(if surface { "fset-email" } else { "fs-email" }, "", cx);
             let bio = self.demo_text(if surface { "fset-bio" } else { "fs-bio" }, "", cx);
             let form = h::Form::new()
-                .field(h::FormField::text(name.clone()).default_text(name.clone(), "").is_required(true))
-                .field(h::FormField::text(email.clone()).default_text(email.clone(), "").is_required(true))
-                .field(h::FormField::text_area(bio.clone()).default_text(bio.clone(), "").is_required(true))
+                .field(
+                    h::FormField::text(name.clone())
+                        .default_text(name.clone(), "")
+                        .is_required(true),
+                )
+                .field(
+                    h::FormField::text(email.clone())
+                        .default_text(email.clone(), "")
+                        .is_required(true),
+                )
+                .field(
+                    h::FormField::text_area(bio.clone())
+                        .default_text(bio.clone(), "")
+                        .is_required(true),
+                )
                 // v3's `onSubmit` alerts; the toast is the
                 // gallery's transient stand-in for it.
                 .on_submit(cx.listener(|_, _: &h::FormData, _, cx| {
                     h::Toast::new("Form submitted successfully!")
-                        .push(
-                            Some(std::time::Duration::from_secs(4)),
-                            cx,
-                        );
+                        .push(Some(std::time::Duration::from_secs(4)), cx);
                 }))
                 .on_invalid(cx.listener(|_, _: &h::FormData, _, cx| {
-                    h::Toast::new(
-                        "Validation failed — see the field messages",
-                    )
-                    .push(
-                        Some(std::time::Duration::from_secs(4)),
-                        cx,
-                    );
+                    h::Toast::new("Validation failed — see the field messages")
+                        .push(Some(std::time::Duration::from_secs(4)), cx);
                 }));
             let submit = form.submit_handler();
             let reset = form.reset_handler();
             form.child(
                 h::Fieldset::new()
-                    .id(if surface { "fset-profile" } else { "fs-profile" })
+                    .id(if surface {
+                        "fset-profile"
+                    } else {
+                        "fs-profile"
+                    })
                     // A native HTML legend precedes the flex container. Keep
                     // it adjacent to the description inside the GPUI stack.
-                    .child(gpui::div().flex().flex_col()
-                        .child(h::FieldsetLegend::new("Profile Settings"))
-                        .child(h::Description::new("Update your profile information.")))
+                    .child(
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .child(h::FieldsetLegend::new("Profile Settings"))
+                            .child(h::Description::new("Update your profile information.")),
+                    )
                     .child(
                         h::FieldGroup::new()
                             .child(
@@ -1125,7 +1152,12 @@ impl Gallery {
                             .child(
                                 h::Button::new(if surface { "fset-submit" } else { "fs-submit" })
                                     .aria_label("Save changes")
-                                    .child(gpui::svg().size(px(16.)).path(h::IconName::Save.path()).text_color(cx.colors().accent.foreground))
+                                    .child(
+                                        gpui::svg()
+                                            .size(px(16.))
+                                            .path(h::IconName::Save.path())
+                                            .text_color(cx.colors().accent.foreground),
+                                    )
                                     .child("Save changes")
                                     .on_press(move |_, w, cx| submit(w, cx)),
                             )

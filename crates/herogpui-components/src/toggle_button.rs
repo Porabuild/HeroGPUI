@@ -435,7 +435,9 @@ impl RenderOnce for ToggleButton {
             .when(is_selected, |e| {
                 let e = if fade.is_none() { e.bg(sem.soft()) } else { e };
                 e.text_color(sem.soft_foreground(colors.foreground))
-                    .when(fade.is_none(), |e| e.when_some(theme_selected_bg, |e, bg| e.bg(bg)))
+                    .when(fade.is_none(), |e| {
+                        e.when_some(theme_selected_bg, |e, bg| e.bg(bg))
+                    })
                     .when_some(
                         if resting_hovered && !self.is_disabled {
                             theme_hover_fg.or(theme_selected_fg)

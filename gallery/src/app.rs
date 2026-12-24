@@ -1102,7 +1102,14 @@ impl Render for Gallery {
             .capture_key_down(cx.listener(Self::search_shortcut))
             .on_key_down(cx.listener(Self::toggle_command_palette))
             .child(navbar)
-            .child(gpui::div().flex().flex_1().min_h_0().child(sidebar).child(content))
+            .child(
+                gpui::div()
+                    .flex()
+                    .flex_1()
+                    .min_h_0()
+                    .child(sidebar)
+                    .child(content),
+            )
             .child(self.command_palette(cx))
             // Toasts last so they paint above the shell. Modal and Drawer
             // demos live on their own pages.

@@ -941,9 +941,17 @@ impl RenderOnce for InputOTP {
         );
         let mut row = gpui::div()
             .id(base_id.clone())
-            .map(|el| crate::a11y::observe(el, cx, None, |el| el.a11y_named(crate::a11y::Role::TextInput, &name)
-            .a11y_text(&code_now, self.placeholder.as_ref())
-            .a11y_state(ControlState { disabled, invalid, ..ControlState::default() })))
+            .map(|el| {
+                crate::a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(crate::a11y::Role::TextInput, &name)
+                        .a11y_text(&code_now, self.placeholder.as_ref())
+                        .a11y_state(ControlState {
+                            disabled,
+                            invalid,
+                            ..ControlState::default()
+                        })
+                })
+            })
             .flex()
             .items_center()
             .gap(slot_gap)
@@ -976,7 +984,7 @@ impl RenderOnce for InputOTP {
                     }
                     // Use actual painted slots so the separator, shrinking and
                     // themed text alignment do not change the click target.
-                    let cell=editor.nearest(ev.position.x);
+                    let cell = editor.nearest(ev.position.x);
                     st.update(cx, |s, cx| {
                         s.cursor = cell;
                         cx.notify();

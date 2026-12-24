@@ -463,9 +463,19 @@ impl RenderOnce for Input {
         let radius = self.radius.unwrap_or_else(|| crate::util::field_radius(cx));
         let mut field = gpui::div()
             .id(base_id.clone())
-            .map(|el| crate::a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(a11y_role, &a11y_name)
-            .a11y_state(ControlState {disabled: self.is_disabled, invalid: is_invalid, required: self.is_required, read_only: self.is_read_only, ..ControlState::default()})
-            .a11y_text(&value, self.placeholder.as_ref())))
+            .map(|el| {
+                crate::a11y::observe(el, cx, Some(&focus_handle), |el| {
+                    el.a11y_named(a11y_role, &a11y_name)
+                        .a11y_state(ControlState {
+                            disabled: self.is_disabled,
+                            invalid: is_invalid,
+                            required: self.is_required,
+                            read_only: self.is_read_only,
+                            ..ControlState::default()
+                        })
+                        .a11y_text(&value, self.placeholder.as_ref())
+                })
+            })
             .flex()
             // Multi-line: the text starts at the top, the box grows downward
             // with the content, and the width is fixed so lines can wrap.
@@ -504,7 +514,9 @@ impl RenderOnce for Input {
             )
             .text_size(text)
             .line_height(line_height)
-            .when(self.tabular_numbers, |f| f.font_features(crate::util::tabular_font_features()))
+            .when(self.tabular_numbers, |f| {
+                f.font_features(crate::util::tabular_font_features())
+            })
             .when_some(family, |f, family| f.font_family(family))
             // A grouped input is the transparent middle of the shared
             // `.input-group` shell. HeroUI's `.input-group__input` is
@@ -624,7 +636,9 @@ impl RenderOnce for Input {
             // Inside a group that dims its own box the field skips the second
             // coat; on its own (or a field disabled beside an enabled group)
             // it still dims itself.
-            .when(self.is_disabled && !self.group_dim, |e| e.opacity(disabled_opacity));
+            .when(self.is_disabled && !self.group_dim, |e| {
+                e.opacity(disabled_opacity)
+            });
 
         // The multi-line field's ring, parked until its content is in place;
         // see the chrome call below.

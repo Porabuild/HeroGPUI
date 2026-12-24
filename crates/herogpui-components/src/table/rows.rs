@@ -213,7 +213,9 @@ impl RowCtx {
                         .when(self.selection_mode != SelectionMode::None, |row| {
                             row.a11y_selected(is_selected)
                         })
-                        .when(self.virtualized && !self.is_tree, |row| row.a11y_row_index(i + 1))
+                        .when(self.virtualized && !self.is_tree, |row| {
+                            row.a11y_row_index(i + 1)
+                        })
                         .when_some(self.sibling_positions.as_ref(), |row, positions| {
                             let (index, count) = positions[i];
                             row.a11y_set_position(index, count)
@@ -379,8 +381,11 @@ impl RowCtx {
             // The selection column's body cell. `useTableCell.mjs` gives
             // every data cell `.../grid/useGridCell.mjs`'s
             // `role: 'gridcell'` and `'aria-colindex': colIndex + 1`.
-            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::GridCell)
-            .a11y_column_index(0)))
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y(a11y::Role::GridCell).a11y_column_index(0)
+                })
+            })
             .flex()
             .items_center()
             .pl(px(16.))
@@ -394,7 +399,9 @@ impl RowCtx {
                         .unwrap_or_else(|| cx.colors().separator_tertiary().opacity(0.5)),
                 )
             })
-            .when(!self.secondary, |cell| cell.bg(cx.colors().surface.background))
+            .when(!self.secondary, |cell| {
+                cell.bg(cx.colors().surface.background)
+            })
             .when_some(selected_bg, |cell, bg| cell.bg(bg))
             .when_some(hover_bg, |cell, bg| {
                 cell.group_hover(hover_group.clone(), move |s| s.bg(bg))

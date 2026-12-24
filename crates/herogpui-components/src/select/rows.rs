@@ -127,39 +127,39 @@ impl SelectRows {
         let opt_disabled = opt_disabled_keys.contains(&row_key);
         let row_selector = format!("{base}-opt-{i}");
         let mut item = gpui::div()
-                        .id(element_id::indexed(base_id, "opt", i))
-                        // `useOption.mjs`: `role: 'option'` with
-                        // `'aria-selected': selectionMode !== 'none' ?
-                        // isSelected : undefined`. A Select's list always
-                        // selects, so the flag is unconditional here. Its
-                        // `aria-posinset`/`aria-setsize` pair is set only
-                        // `if (isVirtualized)`, which is exactly this port's
-                        // `row_height` path.
-                        .debug_selector(move || row_selector)
-                        .flex()
-                        .items_center()
-                        .justify_between()
-                        // Every menu row in v3 is a `.list-box-item`: `min-h-9
-                        // rounded-2xl px-2 py-1.5 gap-3` at `text-sm`. A
-                        // `row_height` list is virtualized, and its rows are
-                        // exactly that tall -- the 36px floor would otherwise
-                        // overflow any shorter row it was asked for.
-                        .map(|item| match fixed_h {
-                            Some(row_h) => item.h(row_h),
-                            None => item.min_h(util::FIELD_HEIGHT),
-                        })
-                        .rounded(util::soft_radius(cx))
-                        .px(row_padding_x)
-                        .py(row_padding_y)
-                        .gap(SELECT_ROW_GAP)
-                        .text_size(row_text_size)
-                        .line_height(px(20.))
-                        // HeroUI's list-box item reserves `pe-7` whenever its
-                        // indicator slot is present; the indicator itself is
-                        // absolute at the inline end. Keeping it out of flex
-                        // flow prevents long labels from pushing the checkmark.
-                        .relative()
-                        .when(has_indicator_slot, |row| row.pr(indicator_pr));
+            .id(element_id::indexed(base_id, "opt", i))
+            // `useOption.mjs`: `role: 'option'` with
+            // `'aria-selected': selectionMode !== 'none' ?
+            // isSelected : undefined`. A Select's list always
+            // selects, so the flag is unconditional here. Its
+            // `aria-posinset`/`aria-setsize` pair is set only
+            // `if (isVirtualized)`, which is exactly this port's
+            // `row_height` path.
+            .debug_selector(move || row_selector)
+            .flex()
+            .items_center()
+            .justify_between()
+            // Every menu row in v3 is a `.list-box-item`: `min-h-9
+            // rounded-2xl px-2 py-1.5 gap-3` at `text-sm`. A
+            // `row_height` list is virtualized, and its rows are
+            // exactly that tall -- the 36px floor would otherwise
+            // overflow any shorter row it was asked for.
+            .map(|item| match fixed_h {
+                Some(row_h) => item.h(row_h),
+                None => item.min_h(util::FIELD_HEIGHT),
+            })
+            .rounded(util::soft_radius(cx))
+            .px(row_padding_x)
+            .py(row_padding_y)
+            .gap(SELECT_ROW_GAP)
+            .text_size(row_text_size)
+            .line_height(px(20.))
+            // HeroUI's list-box item reserves `pe-7` whenever its
+            // indicator slot is present; the indicator itself is
+            // absolute at the inline end. Keeping it out of flex
+            // flow prevents long labels from pushing the checkmark.
+            .relative()
+            .when(has_indicator_slot, |row| row.pr(indicator_pr));
         if let Some(family) = row_font_family.clone() {
             item = item.font_family(family);
         }
@@ -258,12 +258,12 @@ impl SelectRows {
                         .justify_center()
                         .child(
                             gpui::svg()
-                                        .size(px(13.))
-                                        .path(icons::CHECK)
-                                        // HeroUI's default list-item indicator is
-                                        // `text-default-foreground`, independent of
-                                        // the accent selection role.
-                                        .text_color(row_fg),
+                                .size(px(13.))
+                                .path(icons::CHECK)
+                                // HeroUI's default list-item indicator is
+                                // `text-default-foreground`, independent of
+                                // the accent selection role.
+                                .text_color(row_fg),
                         ),
                 );
             }
@@ -299,20 +299,24 @@ impl SelectRows {
         }
 
         item = item
-                        .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
-                            a11y::Role::ListBoxOption,
-                            &a11y::Name::labelled(opt.label().clone()),
-                        )
-                        .a11y_selected(is_sel)
-            .a11y_state(ControlState::disabled(opt_disabled))
-                        .when(row_virtualized, |item| {
-                            item.a11y_set_position(i, options_len)
-                        })))
-                        // The trigger keeps the real focus while the list is
-                        // open, and a cursor walks the rows -- upstream's
-                        // `shouldUseVirtualFocus`. gpui states that relation
-                        // on the descendant rather than on the container.
-                        .when(cursor_at == Some(i), |item| item.a11y_active_descendant());
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        a11y::Role::ListBoxOption,
+                        &a11y::Name::labelled(opt.label().clone()),
+                    )
+                    .a11y_selected(is_sel)
+                    .a11y_state(ControlState::disabled(opt_disabled))
+                    .when(row_virtualized, |item| {
+                        item.a11y_set_position(i, options_len)
+                    })
+                })
+            })
+            // The trigger keeps the real focus while the list is
+            // open, and a cursor walks the rows -- upstream's
+            // `shouldUseVirtualFocus`. gpui states that relation
+            // on the descendant rather than on the container.
+            .when(cursor_at == Some(i), |item| item.a11y_active_descendant());
 
         if panel_interactive && !opt_disabled {
             item = self.attach_pick(item, row_key, focus_click);
@@ -320,17 +324,17 @@ impl SelectRows {
 
         rows.push(item.into_any_element());
         gpui::div()
-                    .flex()
-                    .flex_col()
-                    // Keep the row wrapper at the panel's inline extent in
-                    // both the natural and virtual paths. The stable press
-                    // slot below uses `w_full`; without the same constraint
-                    // on natural rows, a long label expands the wrapper to
-                    // its min-content width and the option stops wrapping.
-                    .w_full()
-                    .when_some(fixed_h, |el, h| el.h(h))
-                    .children(rows)
-                    .into_any_element()
+            .flex()
+            .flex_col()
+            // Keep the row wrapper at the panel's inline extent in
+            // both the natural and virtual paths. The stable press
+            // slot below uses `w_full`; without the same constraint
+            // on natural rows, a long label expands the wrapper to
+            // its min-content width and the option stops wrapping.
+            .w_full()
+            .when_some(fixed_h, |el, h| el.h(h))
+            .children(rows)
+            .into_any_element()
     }
 
     /// The row's pointer pick: a toggle or Shift extension in multiple mode,

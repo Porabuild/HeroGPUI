@@ -668,11 +668,15 @@ impl Select {
             .justify_between()
             // The pinned clear button sits directly beside the value.
             // Only the absolute indicator reserves trailing padding.
-            .when_some(self.font_family.clone(), |field, family| field.font_family(family))
+            .when_some(self.font_family.clone(), |field, family| {
+                field.font_family(family)
+            })
             .min_h(h)
             .when_some(field_box.height, |el, h| el.h(h))
             .px(field_box.resolved_padding_x())
-            .when_some(field_box.picker_padding_y(self.is_invalid, cx), |el, p| el.py(p))
+            .when_some(field_box.picker_padding_y(self.is_invalid, cx), |el, p| {
+                el.py(p)
+            })
             // HeroUI's trigger reserves `pe-7` for its always-present
             // `.select__indicator`, whether or not a clear button is composed.
             // The indicator is taken out of flex flow below, so the value and
@@ -881,8 +885,13 @@ impl Select {
             .trigger_text_size
             .unwrap_or_else(|| util::field_value_metrics(window).1);
         let default_children = gpui::div()
-            .when(self.font_family.is_none(), |value| value.relative().top(util::field_text_offset(window, size)))
-            .when_some(util::field_value_family(window,size,&self.font_family), |value,family| value.font_family(family))
+            .when(self.font_family.is_none(), |value| {
+                value.relative().top(util::field_text_offset(window, size))
+            })
+            .when_some(
+                util::field_value_family(window, size, &self.font_family),
+                |value, family| value.font_family(family),
+            )
             // HeroUI's `.select__value` uses `wrap-break-word`: a long
             // selected label grows the trigger instead of disappearing into
             // an ellipsis. `min_w_0` keeps the value slot from forcing the
@@ -1312,43 +1321,47 @@ impl Select {
         // `<Label>` the trigger points at.
         let list_name = self.aria_label.clone().or(self.label.clone());
         gpui::div()
-                .w_full()
-                .when_some(self.panel_min_width, |panel, width| panel.min_w(width))
-                .flex()
-                .flex_col()
-                .p(self.panel_padding.unwrap_or(px(6.)))
-                .bg(colors.overlay.background)
-                .rounded(radius)
-                // v3 gives a floating panel no border: `.popover` and friends are
-                // `bg-overlay shadow-overlay` and a radius, and dark mode's
-                // inset hairline is what separates the panel from the page.
-                .when_some(layout.overlay_hairline, |el, hairline| {
+            .w_full()
+            .when_some(self.panel_min_width, |panel, width| panel.min_w(width))
+            .flex()
+            .flex_col()
+            .p(self.panel_padding.unwrap_or(px(6.)))
+            .bg(colors.overlay.background)
+            .rounded(radius)
+            // v3 gives a floating panel no border: `.popover` and friends are
+            // `bg-overlay shadow-overlay` and a radius, and dark mode's
+            // inset hairline is what separates the panel from the page.
+            .when_some(layout.overlay_hairline, |el, hairline| {
                 el.border(layout.border_width).border_color(hairline)
+            })
+            .shadow(layout.overlay_shadow.clone())
+            // `.select__popover` is `overflow-y-auto`: a long list scrolls
+            // rather than being clipped. gpui needs an id for that.
+            .id(element_id::scoped(base_id, "scroll"))
+            // RAC's `Select` puts a `ListBox` inside the popover, and
+            // `react-aria/dist/private/listbox/useListBox.mjs` is one
+            // literal `role: 'listbox'` with `'aria-orientation'`
+            // defaulting to vertical. The scroller *is* that list here:
+            // the rows are its children.
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(a11y::Role::ListBox, &a11y::Name::maybe(list_name))
+                        .a11y_multiselectable(self.selection_mode == SelectionMode::Multiple)
+                        .a11y_orientation(herogpui_core::Orientation::Vertical)
                 })
-                .shadow(layout.overlay_shadow.clone())
-                // `.select__popover` is `overflow-y-auto`: a long list scrolls
-                // rather than being clipped. gpui needs an id for that.
-                .id(element_id::scoped(base_id, "scroll"))
-                // RAC's `Select` puts a `ListBox` inside the popover, and
-                // `react-aria/dist/private/listbox/useListBox.mjs` is one
-                // literal `role: 'listbox'` with `'aria-orientation'`
-                // defaulting to vertical. The scroller *is* that list here:
-                // the rows are its children.
-                .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::ListBox, &a11y::Name::maybe(list_name))
-                .a11y_multiselectable(self.selection_mode == SelectionMode::Multiple)
-                    .a11y_orientation(herogpui_core::Orientation::Vertical)))
-                .debug_selector({
-                    let base = base.to_owned();
-                    move || format!("{base}-panel")
-                })
-                // `overscroll-contain` upstream: a wheel over the popup must
-                // not scroll the page behind it (ColorPicker pattern).
-                .occlude()
-                // RAC caps the popover at the available viewport height
-                // (`calculatePosition`'s `getMaxHeight`); the positioner
-                // below re-lays the panel out with that cap, so the panel
-                // carries a viewport-relative bound rather than a fixed one.
-                .max_h_full()
+            })
+            .debug_selector({
+                let base = base.to_owned();
+                move || format!("{base}-panel")
+            })
+            // `overscroll-contain` upstream: a wheel over the popup must
+            // not scroll the page behind it (ColorPicker pattern).
+            .occlude()
+            // RAC caps the popover at the available viewport height
+            // (`calculatePosition`'s `getMaxHeight`); the positioner
+            // below re-lays the panel out with that cap, so the panel
+            // carries a viewport-relative bound rather than a fixed one.
+            .max_h_full()
     }
 
     /// The listbox popover: panel surface, dismissal, rows and motion.

@@ -1693,10 +1693,15 @@ impl RenderOnce for ToastCardEl {
         }
         let mut card = card
             .id(base_id.clone())
-            .when(!self.hidden, |el| a11y::observe(el, cx, None, |el| el.a11y_named(
-                a11y::Role::AlertDialog,
-                &a11y::Name::labelled(self.t.title.clone()).described(self.t.description.clone()),
-            )))
+            .when(!self.hidden, |el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        a11y::Role::AlertDialog,
+                        &a11y::Name::labelled(self.t.title.clone())
+                            .described(self.t.description.clone()),
+                    )
+                })
+            })
             .w(width)
             .flex()
             .items_start()
@@ -1711,7 +1716,8 @@ impl RenderOnce for ToastCardEl {
             // card has no permanent border.
             .map(|c| {
                 if let Some(border_color) = theme_border_color {
-                    c.border(cx.layout().border_width).border_color(border_color)
+                    c.border(cx.layout().border_width)
+                        .border_color(border_color)
                 } else {
                     c.when_some(cx.layout().overlay_hairline, |c, hairline| {
                         c.border(cx.layout().border_width).border_color(hairline)

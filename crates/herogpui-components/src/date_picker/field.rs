@@ -1636,7 +1636,12 @@ impl RenderOnce for DateField {
                 // closure is handed which segment it is drawing.
                 .child(match &self.segment {
                     Some(render) => render(segment, segment_text(segment).into()),
-                    _ => crate::util::date_segment_text(window, &self.font_family, segment_text(segment)).into_any_element(),
+                    _ => crate::util::date_segment_text(
+                        window,
+                        &self.font_family,
+                        segment_text(segment),
+                    )
+                    .into_any_element(),
                 });
 
             seg = crate::util::date_segment_chrome(
