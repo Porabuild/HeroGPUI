@@ -223,7 +223,7 @@ jobs:
       # guards a failure the compiler cannot see -- the embedded font files are
       # subsets keyed to the glyphs the sources actually use, and adding a new
       # string literal silently leaves a glyph with no outline to draw.
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Web font subsets
         run: bash .shots/regen.sh --check --only fonts
@@ -247,17 +247,17 @@ jobs:
       - uses: ./.github/actions/rust-env
 
       - name: Install cargo-deny
-        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
+        uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2
         with:
           tool: cargo-deny
 
       - name: Install cargo-hack
-        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
+        uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2
         with:
           tool: cargo-hack
 
       - name: Install cargo-machete
-        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
+        uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2
         with:
           tool: cargo-machete
 
@@ -576,7 +576,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Install wasm-bindgen-cli pinned to Cargo.lock
-        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
+        uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2
         with:
           tool: wasm-bindgen-cli@${{ steps.bindgen.outputs.version }}
 
@@ -660,7 +660,7 @@ jobs:
           --record "$RUNNER_TEMP/visual-smoke.json"
           --shots "$RUNNER_TEMP/visual-shots"
 
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Exercise reference source and image readers
         run: uv run --no-project --with pillow==13.0.0 python -B -m unittest discover -s .shots/reference
@@ -758,7 +758,7 @@ jobs:
       # whose format changes with rustc, so a floating version can break the
       # job on a toolchain it does not support. Bump it with the toolchain.
       - name: Install cargo-semver-checks
-        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
+        uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2
         with:
           tool: cargo-semver-checks@0.51.0
 
