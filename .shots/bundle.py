@@ -79,7 +79,13 @@ def _decompress_bundle(archive_path, cache_path):
         with gzip.open(archive_path, 'rb') as source:
             with io.open(tmp_path, 'wb') as target:
                 shutil.copyfileobj(source, target)
-        os.replace(tmp_path, cache_path)
+        try:
+            os.replace(tmp_path, cache_path)
+        except PermissionError:
+            # Windows refuses to replace a file another audit has open. That
+            # reader got a complete file, and `_verify` still judges it.
+            if not os.path.exists(cache_path):
+                raise
     finally:
         if os.path.exists(tmp_path):
             try:
@@ -99,10 +105,10 @@ def resolve():
     if not os.path.exists(ARCHIVE):
         _fail('%s is missing; the pinned bundle is part of the parity contract' % ARCHIVE)
 
-    cache = os.path.join(
-        os.environ.get('TEMP', '/tmp'), 'heroui-%s-full.txt' % PINNED_RELEASE
-    )
-    if not os.path.exists(cache) or os.path.getmtime(cache) < os.path.getmtime(ARCHIVE):
+    # Keyed by the archive's digest, not by file time: worktrees share TEMP, and
+    # two of them can pin the same release with different archives.
+    cache = cache_dir_for('heroui-bundle', ARCHIVE) + '.txt'
+    if not os.path.exists(cache):
         _decompress_bundle(ARCHIVE, cache)
     try:
         return _verify(cache)
@@ -117,7 +123,7 @@ def read():
 
 
 def cache_dir_for(prefix, archive_path):
-    """Digest-versioned cache directory under TEMP/tmp for `archive_path`."""
+    """Digest-versioned cache path under TEMP/tmp for `archive_path`."""
     if os.path.isfile(archive_path):
         with open(archive_path, 'rb') as archive:
             digest = hashlib.sha256(archive.read()).hexdigest()[:16]

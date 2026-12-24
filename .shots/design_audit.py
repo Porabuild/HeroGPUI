@@ -24,6 +24,7 @@ Two things this got wrong before they were fixed, both worth keeping in mind:
   breakpoint, so the `md` value is the one to match. Taking the base value makes
   every control a step too big.
 """
+import functools
 import io
 import os
 import re
@@ -2586,6 +2587,7 @@ def _literal_end(source, index):
         else _char_literal_end(source, index)
 
 
+@functools.lru_cache(maxsize=None)
 def mask_literals(source):
     """Return same-length source with normal and raw literals blanked."""
     out = list(source)
@@ -2613,6 +2615,7 @@ def mask_literals(source):
     return ''.join(out)
 
 
+@functools.lru_cache(maxsize=None)
 def mask_comments(source):
     """Return same-length source with Rust/CSS comments structurally blanked.
 
@@ -3584,6 +3587,7 @@ def checkbox_checkmark_canvas(path):
     return checkbox_checkmark_canvas_from(source)
 
 
+@functools.lru_cache(maxsize=None)
 def strip_cfg_test(source):
     """Remove balanced `#[cfg(test)]` modules without truncating production."""
     source = mask_comments(source)

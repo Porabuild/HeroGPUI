@@ -1,0 +1,33 @@
+name: Dependency advisories
+
+# `ci.yml` runs cargo-deny only when a change touches the workspace, so an
+# advisory published against an unchanged Cargo.lock would wait for the next
+# pull request. This reads the same deny.toml every Monday. It gates nothing: a
+# failure means an advisory needs an upgrade, or a reasoned `ignore` entry.
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: advisories-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: RustSec advisories
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
+        with:
+          tool: cargo-deny
+
+      - name: Audit Cargo.lock
+        run: cargo deny --locked check advisories

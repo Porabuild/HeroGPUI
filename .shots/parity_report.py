@@ -9,6 +9,7 @@ visual/interaction parity. Omissions and pending coverage remain in the output.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import os
 from pathlib import Path
@@ -173,9 +174,38 @@ def require_pinned_environment():
             raise ValueError(f'{key} overrides are not allowed in a pinned parity report')
 
 
+def run_audit(name):
+    """One audit in its own process, judged against its output contract."""
+    try:
+        process = subprocess.run([sys.executable, str(ROOT / '.shots' / name)],
+                                 cwd=ROOT, capture_output=True, text=True, timeout=180, encoding='utf-8')
+        return analyze(name, process.stdout + process.stderr, process.returncode)
+    except subprocess.TimeoutExpired as error:
+        def decoded(value):
+            return value.decode(errors='replace') if isinstance(value, bytes) else value or ''
+        row = analyze(name, decoded(error.stdout) + decoded(error.stderr), 124)
+        row['reported_gaps'].append('audit timed out after 180 seconds')
+        return row
+
+
+def run_audits(names, jobs, run=run_audit):
+    """Yield each audit's row in `names` order, whatever order they finish in."""
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        yield from pool.map(run, names)
+
+
+def job_count(value):
+    count = int(value)
+    if count < 1:
+        raise argparse.ArgumentTypeError('must be at least 1')
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, help='write the fresh report; failure still exits nonzero')
+    parser.add_argument('--jobs', type=job_count, default=min(4, os.cpu_count() or 1),
+                        help='audits to run at once (default: up to 4)')
     args = parser.parse_args()
     try:
         require_pinned_environment()
@@ -183,19 +213,11 @@ def main():
         demo_paths = prepare_demo_inputs()
         initial = run_fingerprint(ROOT, demo_paths)
         rows = []
-        for name in names:
-            try:
-                process = subprocess.run([sys.executable, str(ROOT / '.shots' / name)],
-                                         cwd=ROOT, capture_output=True, text=True, timeout=180, encoding='utf-8')
-                output = process.stdout + process.stderr
-                row = analyze(name, output, process.returncode)
-            except subprocess.TimeoutExpired as error:
-                def decoded(value):
-                    return value.decode(errors='replace') if isinstance(value, bytes) else value or ''
-                row = analyze(name, decoded(error.stdout) + decoded(error.stderr), 124)
-                row['reported_gaps'].append('audit timed out after 180 seconds')
+        # Safe side by side: the shared caches are filled by the steps above and
+        # the audits only read.
+        for row in run_audits(names, args.jobs):
             rows.append(row)
-            print(f'{name}: {row["status"]}', flush=True)
+            print(f'{row["audit"]}: {row["status"]}', flush=True)
             for gap in row['reported_gaps']:
                 print('  ' + gap, flush=True)
         final = run_fingerprint(ROOT, demo_paths)

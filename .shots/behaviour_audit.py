@@ -748,7 +748,7 @@ EVIDENCE = {
     ('TextArea', 'text-keys'): ('input.rs', r'fn vertical_target'),
     ('TextField', 'text-keys'): (
         'input.rs',
-        r'(?s)(?=.*impl gpui::InputHandler for PlatformTextInput)'
+        r'(?s)\A(?=.*impl gpui::InputHandler for PlatformTextInput)'
         r'(?=.*fn replace_text_in_range\([^}]*?self\.replace\()'
         r'(?=.*window\.handle_input\(\s*&platform_focus,\s*PlatformTextInput)',
     ),
@@ -845,7 +845,7 @@ EVIDENCE = {
     # slot — and refresh the same mirror — through their own modules.)
     ('Form', 'server-errors-suppress'): (
         'input.rs',
-        r'(?s)(?=.*let edit_callback: TextCallback = crate::util::shared\('
+        r'(?s)\A(?=.*let edit_callback: TextCallback = crate::util::shared\('
         r'.{0,200}?clear_routed_errors\(\).{0,100}?refresh_stored_validity\()'
         r'(?=.*if changed \{\s*let value = self\.state.{0,100}?\(self\.on_edit\))'
         r'(?=.*if changed \{(?:(?!if cleared).){0,500}?edit_callback\(&value, window, cx\))',

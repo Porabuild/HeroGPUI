@@ -40,6 +40,7 @@ BUDGETS = {
     'docs/agents/parity.md': 345,
     'docs/agents/wasm.md': 65,
     'docs/agents/workflow.md': 155,
+    'docs/agents/worktrees.md': 45,
 }
 
 # Miss ledger: every agent or contributor miss and the mechanical guard that

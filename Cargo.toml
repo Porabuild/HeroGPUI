@@ -160,13 +160,11 @@ opt-level = 1
 # "no space left". Linking goes through `rust-lld` (see .cargo/config.toml),
 # which also sidesteps the old MSVC linker's PDB quirks.
 debug = "line-tables-only"
-# Something on this machine still locks the incremental session directory
-# ("error finalizing incremental compilation session directory ... os error 5"),
-# leaving partial artifacts that both break the next link and replay phantom
-# diagnostics (an in-use variable reported unused). Re-verified with Defender
-# path exclusions present; still reproduces every run, so incremental stays
-# off: a slower rebuild beats a build that spuriously breaks.
-incremental = false
+# Rebuilds after a one-file edit take a fraction of the time. This was off while
+# finalizing a session directory failed with "os error 5" on every run; repeated
+# builds in a private folder (.cargo/config.toml) no longer show it. If it comes
+# back, set CARGO_INCREMENTAL=0. CI keeps this off (.github/actions/rust-env).
+incremental = true
 
 [profile.dev.package."*"]
 opt-level = 3

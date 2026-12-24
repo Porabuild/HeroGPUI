@@ -181,13 +181,12 @@ def gallery_bin_name(manifest=GALLERY_MANIFEST):
 
 
 def cargo_target_dir(repo=ROOT):
-    result = subprocess.run(
-        ["cargo", "metadata", "--no-deps", "--format-version", "1"],
-        cwd=repo, capture_output=True, text=True, encoding='utf-8',
-    )
-    if result.returncode != 0:
-        raise DriverError(f"cargo metadata failed: {result.stderr.strip()}")
-    return Path(json.loads(result.stdout)["target_directory"])
+    """This checkout's own output folder, whatever CARGO_TARGET_DIR says.
+
+    A shared folder holds one gallery image for every worktree, so the image
+    captured could belong to another checkout.
+    """
+    return Path(repo) / "target"
 
 
 def resolve_binary(repo=ROOT, release=False, manifest=GALLERY_MANIFEST):
@@ -197,13 +196,14 @@ def resolve_binary(repo=ROOT, release=False, manifest=GALLERY_MANIFEST):
     if not binary.is_file():
         raise DriverError(
             f"gallery binary missing at {binary} -- build it first: "
-            "cargo build -p herogpui-gallery")
+            "cargo build -p herogpui-gallery --target-dir target")
     return binary
 
 
 def build_gallery(repo=ROOT, release=False, metal=True):
     """Build the gallery package; Cargo decides what is stale."""
-    command = ["cargo", "build", "-p", "herogpui-gallery"]
+    command = ["cargo", "build", "-p", "herogpui-gallery",
+               "--target-dir", str(cargo_target_dir(repo))]
     if metal:
         command.extend(["--features", "native-capture"])
     if release:

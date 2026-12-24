@@ -7,6 +7,7 @@ import os
 import re
 import tarfile
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -38,6 +39,33 @@ class ReportTests(unittest.TestCase):
                 with self.subTest(name=name, label=label):
                     output = self.passing_output(name).replace(f'{label}: 0', f'{label}: 2')
                     self.assertEqual(report.analyze(name, output, 0)['status'], 'failed')
+
+    def test_rows_keep_name_order_and_failures_whatever_finishes_first(self):
+        names = ['a', 'b', 'c']
+        later = {name: threading.Event() for name in names}
+        later['c'].set()
+        finished = []
+
+        def run(name):
+            # Each audit waits for the next one, so they finish in reverse.
+            self.assertTrue(later[name].wait(10))
+            finished.append(name)
+            if name != 'a':
+                later[names[names.index(name) - 1]].set()
+            return {'audit': name, 'status': 'failed' if name == 'b' else 'passed'}
+
+        rows = list(report.run_audits(names, 3, run))
+        self.assertEqual(finished, ['c', 'b', 'a'])
+        self.assertEqual([row['audit'] for row in rows], names)
+        self.assertEqual([row['status'] for row in rows], ['passed', 'failed', 'passed'])
+
+    def test_timed_out_audit_fails(self):
+        error = report.subprocess.TimeoutExpired('audit', 180, output=b'partial')
+        with patch.object(report.subprocess, 'run', side_effect=error) as run:
+            row = report.run_audit('api_audit.py')
+        self.assertEqual(run.call_args.kwargs['timeout'], 180)
+        self.assertEqual(row['status'], 'failed')
+        self.assertIn('audit timed out after 180 seconds', row['reported_gaps'])
 
     def test_missing_duplicate_and_zero_input_counters_fail(self):
         for name, (counters, _) in report.CONTRACTS.items():

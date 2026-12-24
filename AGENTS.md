@@ -47,8 +47,11 @@ cargo check --workspace
 cargo test -p herogpui-components
 cargo fmt --all -- --check
 bash .shots/lint.sh
+python .shots/check_changed.py   # before pushing: only what the change can break
 ```
 
+Each checkout builds into its own `target/`, so worktrees are safe side by side;
+see [worktrees and local checks](docs/agents/worktrees.md).
 `.shots/lint.sh` is the lint gate CI runs: workspace-lint inheritance, clippy
 with warnings denied, and cargo-deny when installed.
 For Windows shells, `.shots/lint.ps1` only forwards to `.shots/lint.sh`.

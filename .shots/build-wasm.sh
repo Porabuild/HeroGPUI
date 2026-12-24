@@ -93,7 +93,9 @@ if [ "$opt" -eq 1 ]; then
     esac
 fi
 
-cargo build --locked --target wasm32-unknown-unknown --profile wasm-release -p herogpui-web
+# `--target-dir target`: with CARGO_TARGET_DIR set, Cargo would write the module
+# elsewhere and the wasm-bindgen step below would package an older one from here.
+cargo build --locked --target wasm32-unknown-unknown --profile wasm-release -p herogpui-web --target-dir target
 
 staging=$(mktemp -d "${TMPDIR:-/tmp}/herogpui-wasm.XXXXXX")
 trap 'rm -rf "$staging"' EXIT

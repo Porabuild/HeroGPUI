@@ -89,6 +89,9 @@ runs:
     # generation completely without affecting test assertion behavior.
     # Codegen-units = 16 reduces object file disk thrashing on 2-vCPU runners.
     #
+    # `incremental = false`: a runner builds each tree once, so the extra state
+    # would only slow the build and grow the cache.
+    #
     # The override goes in $CARGO_HOME rather than as a `--config` flag because
     # `.shots/lint.sh` owns its own cargo invocation. One config file reaches
     # every call in a job, and calls within a job that disagree about the
@@ -103,9 +106,9 @@ runs:
           echo "::warning::$cargo_home/config.toml already defines [profile.dev]; not overriding it."
         else
           if [ "${{ inputs.profile }}" = "fast" ]; then
-            printf '\n[profile.dev]\nopt-level = 0\ndebug = 0\nstrip = "debuginfo"\ncodegen-units = 16\n' >> "$cargo_home/config.toml"
+            printf '\n[profile.dev]\nopt-level = 0\ndebug = 0\nstrip = "debuginfo"\ncodegen-units = 16\nincremental = false\n' >> "$cargo_home/config.toml"
           else
-            printf '\n[profile.dev]\ndebug = 0\nstrip = "debuginfo"\ncodegen-units = 16\n' >> "$cargo_home/config.toml"
+            printf '\n[profile.dev]\ndebug = 0\nstrip = "debuginfo"\ncodegen-units = 16\nincremental = false\n' >> "$cargo_home/config.toml"
           fi
         fi
         # Echo it. A silent no-op here surfaces as an unexplained slow gate in
@@ -123,3 +126,5 @@ runs:
         key: ${{ inputs.profile }}
         cache-all-crates: true
         cache-workspace-crates: true
+        # A cache saved on a tag is readable only from that tag; see release.yml.
+        save-if: ${{ github.ref_type != 'tag' }}
