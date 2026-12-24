@@ -6,7 +6,6 @@
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
-    time::Duration,
 };
 
 use gpui::{
@@ -245,7 +244,7 @@ fn sheen_peak(delta: f32) -> f32 {
 }
 
 fn cycle() -> Animation {
-    Animation::new(Duration::from_millis(2000)).repeat()
+    crate::anim::endless(2000, crate::anim::SOFT_FPS)
 }
 
 type Clock = Rc<Cell<(Option<gpui::Bounds<Pixels>>, f32)>>;
@@ -499,7 +498,7 @@ mod tests {
         assert_eq!(transparent.a, 0.);
         assert_eq!(sheen_peak(0.), -0.5);
         assert_eq!(sheen_peak(1.), 1.5);
-        assert_eq!(cycle().duration, Duration::from_millis(2000));
+        assert_eq!(cycle().duration.as_millis(), 2000);
         assert!(!cycle().oneshot, "the sheen repeats");
     }
 
@@ -554,7 +553,7 @@ mod tests {
         assert!((pulse_opacity(0.25) - pulse_opacity(0.75)).abs() < 1e-3);
         // Eased, not linear: an ease-in-out is slower than linear near the ends.
         assert!(pulse_opacity(0.1) > 1.0 - 0.5 * 0.2);
-        assert_eq!(cycle().duration, Duration::from_millis(2000));
+        assert_eq!(cycle().duration.as_millis(), 2000);
     }
 }
 

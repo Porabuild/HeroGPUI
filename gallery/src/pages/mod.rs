@@ -10,6 +10,8 @@ mod overview;
 mod reference;
 mod releases;
 
+use std::{cell::RefCell, collections::HashMap, rc::Rc};
+
 use gpui::{px, App};
 use herogpui_theme::ActiveTheme;
 
@@ -1017,7 +1019,7 @@ pub fn component_doc_page(
         if !crate::control::include_section(heading, cx) {
             continue;
         }
-        let code = example_code(import_line, checked_code(code));
+        let code = example_code(import_line, code);
         el = el.mt(px(4.)).child(section_heading(heading));
         if let Some(description) = description {
             el = el.child(para(description, cx));
@@ -1130,18 +1132,58 @@ const CODE_RADIUS: f32 = 12.;
 /// are reflowed into rustfmt-shaped lines before being tokenized, so the
 /// highlight spans land on the readable form the user sees.
 fn highlighted_code(code: &str) -> gpui::StyledText {
-    let shown = crate::highlight::format_rust_snippet(code);
-    let highlights = crate::highlight::rust_highlights(&shown);
-    gpui::StyledText::new(shown).with_highlights(highlights)
+    let shown = shown_code(code);
+    gpui::StyledText::new(shown.text.clone()).with_highlights(shown.highlights.iter().cloned())
 }
 
-fn example_code(import_line: &str, code: &str) -> String {
-    let code = crate::highlight::format_rust_expression(code);
-    if import_line.is_empty() {
-        code
-    } else {
-        format!("{import_line}\n\n{code}")
+/// A snippet's display text and its highlight spans.
+struct ShownCode {
+    text: gpui::SharedString,
+    highlights: Vec<(std::ops::Range<usize>, gpui::HighlightStyle)>,
+}
+
+/// Example texts by import line, then by source expression.
+type ExampleTexts = HashMap<String, HashMap<String, gpui::SharedString>>;
+
+// A page renders all its snippets on every redraw, and parsing them costs more
+// than laying them out. The snippets are the gallery's own source, so both
+// maps stop growing once every page has been seen.
+thread_local! {
+    static SHOWN_CODE: RefCell<HashMap<String, Rc<ShownCode>>> = RefCell::default();
+    static EXAMPLE_TEXTS: RefCell<ExampleTexts> = RefCell::default();
+}
+
+fn shown_code(code: &str) -> Rc<ShownCode> {
+    if let Some(shown) = SHOWN_CODE.with_borrow(|cache| cache.get(code).cloned()) {
+        return shown;
     }
+    let text = crate::highlight::format_rust_snippet(code);
+    let shown = Rc::new(ShownCode {
+        highlights: crate::highlight::rust_highlights(&text),
+        text: text.into(),
+    });
+    SHOWN_CODE.with_borrow_mut(|cache| cache.insert(code.to_owned(), shown.clone()));
+    shown
+}
+
+fn example_code(import_line: &str, code: &str) -> gpui::SharedString {
+    let cached = EXAMPLE_TEXTS.with_borrow(|cache| cache.get(import_line)?.get(code).cloned());
+    if let Some(text) = cached {
+        return text;
+    }
+    let formatted = crate::highlight::format_rust_expression(checked_code(code));
+    let text = gpui::SharedString::from(if import_line.is_empty() {
+        formatted
+    } else {
+        format!("{import_line}\n\n{formatted}")
+    });
+    EXAMPLE_TEXTS.with_borrow_mut(|cache| {
+        cache
+            .entry(import_line.to_owned())
+            .or_default()
+            .insert(code.to_owned(), text.clone())
+    });
+    text
 }
 
 #[derive(IntoElement)]
@@ -1348,6 +1390,32 @@ pub fn para(text: &str, cx: &App) -> gpui::AnyElement {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_redraw_reuses_each_formatted_snippet() {
+        const IMPORT: &str = "use herogpui::prelude::*;";
+        const CODE: &str = "h::Button::new(\"cached\").label(\"Save\").on_press(|_, _, _| {})";
+        let expression = crate::highlight::format_rust_expression(CODE);
+
+        let bare = example_code("", CODE);
+        let imported = example_code(IMPORT, CODE);
+        assert_eq!(bare, expression, "the import line must be part of the key");
+        assert_eq!(imported, format!("{IMPORT}\n\n{expression}"));
+        assert_eq!(
+            example_code(IMPORT, CODE).as_ptr(),
+            imported.as_ptr(),
+            "a second redraw must not format the example again"
+        );
+
+        let shown = shown_code(&imported);
+        let text = crate::highlight::format_rust_snippet(&imported);
+        assert_eq!(shown.highlights, crate::highlight::rust_highlights(&text));
+        assert_eq!(shown.text, text);
+        assert!(
+            Rc::ptr_eq(&shown, &shown_code(&imported)),
+            "a second redraw must not tokenize the snippet again"
+        );
+    }
 
     /// Every string the gallery renders inside a code block. A hand-written
     /// snippet is registered here to be checked. Component sections are

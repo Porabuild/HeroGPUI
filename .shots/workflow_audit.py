@@ -24,6 +24,7 @@ reports:
     pattern) or by naming the file in a `run:` line;
   * third-party `uses:` not pinned to a 40-hex commit SHA, or pinned without
     a trailing `# version` comment;
+  * a `Swatinem/rust-cache` step that may save from anywhere but `master`;
   * path-filter regexes (`grep -E` and `emit key 'pattern'`) that do not
     compile.
 
@@ -276,6 +277,31 @@ def regexes_in(runs):
     return found
 
 
+MASTER_ONLY = "save-if: ${{ github.ref == 'refs/heads/master' }}"
+
+
+def saves_off_master(unit):
+    """Line numbers of rust-cache steps without the master-only `save-if`.
+
+    A cache saved by a pull request or tag is readable only from there, and
+    the copies evict master's caches from the repository's 10 GB.
+    """
+    found = []
+    for idx, (number, line) in enumerate(unit.lines):
+        m = re.match(r'^(\s*)(- )?uses:\s*Swatinem/rust-cache@', line)
+        if not m:
+            continue
+        step_indent = len(m.group(1)) - (0 if m.group(2) else 2)
+        body = []
+        for _, later in unit.lines[idx + 1:]:
+            if later.strip() and indent_of(later) <= step_indent:
+                break
+            body.append(later.strip())
+        if MASTER_ONLY not in body:
+            found.append(number)
+    return found
+
+
 def check_unit(rel, unit, root, files, regen, workflow_jobs=None, is_action=False):
     problems = []
 
@@ -322,6 +348,8 @@ def check_unit(rel, unit, root, files, regen, workflow_jobs=None, is_action=Fals
             re.compile(pattern)
         except re.error as exc:
             bad(number, 'path-filter regex does not compile (%s): %s' % (exc, pattern[:60]))
+    for number in saves_off_master(unit):
+        bad(number, 'rust-cache must save only from master: %s' % MASTER_ONLY)
     for number, value in unit.uses:
         if value.startswith('./'):
             target = root / value[2:]
@@ -388,6 +416,11 @@ jobs:
     if: needs.changes.outputs.rust == 'true'
     steps:
       - uses: ./.github/actions/env
+      - name: Cache
+        uses: Swatinem/rust-cache@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # v2
+        with:
+          key: x
+          save-if: ${{ github.ref == 'refs/heads/master' }}
       - run: bash .shots/real.sh && bash .shots/regen.sh --check --only gen-a,gen-b
       # needs.ghost.result in a comment is ignored
       - run: |
@@ -415,6 +448,7 @@ jobs:
         if got or jobs != 3:
             failures.append('a consistent workflow was flagged: %r (%d jobs)' % (got, jobs))
         pinned = 'actions/checkout@' + 'a' * 40
+        cache_save = "github.ref == 'refs/heads/master'"
 
         mutations = {
             'job missing from the aggregate needs': (
@@ -445,6 +479,10 @@ jobs:
                 good.replace('actions/env', 'actions/none'), 'local action does not exist'),
             'path filter naming a missing file': (
                 good.replace("'^(a|b)/'", "'^(a|b)/|\\.shots/ghost\\.py$'"), 'path filter names a file'),
+            'rust-cache saving from pull requests': (
+                good.replace(cache_save, "github.ref_type != 'tag'"), 'save only from master'),
+            'rust-cache with no save-if': (
+                good.replace("          save-if: ${{ %s }}\n" % cache_save, ''), 'save only from master'),
             'bad path-filter regex': (
                 good.replace("'^(a|b)/'", "'^(a|b/'"), 'does not compile'),
         }
@@ -498,7 +536,7 @@ jobs:
         print('self-test FAIL')
         return 1
     print('self-test PASS: aggregate needs, needs/step outputs, missing scripts, '
-          'regen names, local actions, unrun tests, unpinned actions and path-filter regexes are reported; '
+          'regen names, local actions, unrun tests, unpinned actions, off-master cache saves and path-filter regexes are reported; '
           'consistent workflows and composite actions are not')
     return 0
 

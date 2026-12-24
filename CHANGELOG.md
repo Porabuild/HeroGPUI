@@ -8,6 +8,11 @@ version covers `herogpui`, `herogpui-core`, `herogpui-theme`,
 
 ## [Unreleased]
 
+### Changed
+
+- Endless animations no longer render the whole enclosing view on every display frame. `Spinner` turns through GPUI's scene-level `Svg::with_timed_transformation` and renders nothing to do so; spinners with the same duration now turn in step. `Skeleton` advances 40 times a second and indeterminate `ProgressBar` / `ProgressCircle` 80 times, on a shared clock so that many cost no more than one, and the text caret blinks in 50ms steps.
+- Gregorian `Calendar` and `RangeCalendar` grids build one localized month heading per month shown instead of one per day cell.
+
 ## [0.17.0] - 2026-12-22
 
 Upgrading from 0.16: see the

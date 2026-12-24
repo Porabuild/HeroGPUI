@@ -13,6 +13,9 @@ Both sides are read mechanically:
 - document: struct fields of `ThemeDocument` in
   `crates/herogpui-theme/src/theme_document.rs`
 
+CI has no separate run for the `serde` tests: the workspace test run covers
+them because the gallery turns the feature on. The audit fails if it stops.
+
 `role` on the builder is the map `roles` in JSON. `build` is not a key.
 `base` is not a builder method.
 """
@@ -28,6 +31,7 @@ DOCUMENT = os.path.join(ROOT, 'crates/herogpui-theme/src/theme_document.rs')
 COMPONENTS = os.path.join(ROOT, 'crates/herogpui-theme/src/components.rs')
 THEME_TOML = os.path.join(ROOT, 'crates/herogpui-theme/Cargo.toml')
 FACADE_TOML = os.path.join(ROOT, 'crates/herogpui/Cargo.toml')
+GALLERY_TOML = os.path.join(ROOT, 'gallery/Cargo.toml')
 
 # Builder method -> JSON key, where the names differ.
 RENAME = {
@@ -121,6 +125,7 @@ def audit(
     theme_toml=None,
     facade_toml=None,
     components_src=None,
+    gallery_toml=None,
 ):
     failures = []
     builder_src = builder_src if builder_src is not None else open(BUILDER, encoding='utf-8').read()
@@ -128,6 +133,8 @@ def audit(
     components_src = components_src if components_src is not None else open(COMPONENTS, encoding='utf-8').read()
     theme_toml = theme_toml if theme_toml is not None else open(THEME_TOML, encoding='utf-8').read()
     facade_toml = facade_toml if facade_toml is not None else open(FACADE_TOML, encoding='utf-8').read()
+
+    gallery_toml = gallery_toml if gallery_toml is not None else open(GALLERY_TOML, encoding='utf-8').read()
 
     methods = builder_methods(builder_src)
     fields = document_fields(document_src)
@@ -186,6 +193,10 @@ def audit(
         failures.append(('NO FORWARD', 'herogpui must forward its serde feature to herogpui-theme/serde'))
     if re.search(r'^default\s*=\s*\[[^\]]*serde', facade_toml, re.M):
         failures.append(('DEFAULT FEATURE', 'serde must not be a default feature of herogpui'))
+
+    if not re.search(r'^herogpui-theme\s*=\s*\{[^}\n]*features\s*=\s*\[[^\]]*"serde"', gallery_toml, re.M):
+        failures.append(('SERDE UNTESTED', 'the gallery must enable herogpui-theme/serde, or the CI workspace '
+                         'test run skips the serde tests'))
 
     return failures, methods, fields
 
@@ -251,6 +262,11 @@ def self_test():
     expect('DEFAULT FEATURE' in verdicts,
            'serde as a default feature of herogpui-theme must fail: %r' % verdicts)
 
+    gallery_toml = open(GALLERY_TOML, encoding='utf-8').read()
+    verdicts = [f[0] for f in audit(gallery_toml=gallery_toml.replace('"serde"', '"other"'))[0]]
+    expect('SERDE UNTESTED' in verdicts,
+           'a gallery without herogpui-theme/serde must fail: %r' % verdicts)
+
     empty_comp = [f[0] for f in audit(builder, document, theme_toml, facade_toml, '')[0]]
     expect('NO COMP FIELDS' in empty_comp and 'NO RT STYLES' in empty_comp,
            'empty components source must fail closed: %r' % empty_comp)
@@ -261,7 +277,8 @@ def self_test():
 
     print('self-test PASS: the scanner fails a ThemeBuilder method with no '
           'ThemeDocument field, a document key with no builder, missing '
-          'ComponentThemes/*Style fields, and serde turned on by default.')
+          'ComponentThemes/*Style fields, serde turned on by default, and a '
+          'workspace test run that would skip serde.')
 
 
 def main():

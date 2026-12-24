@@ -98,5 +98,50 @@
     "guard_kind": "test",
     "guard_path": ".shots/test_bundle.py",
     "guard_marker": "test_empty_or_incomplete_cache_dir_is_reextracted"
+  },
+  {
+    "id": "uncapped-endless-animation",
+    "date": "2026-12-24",
+    "what": "Spinner, Skeleton, indeterminate progress and the text caret rendered the whole enclosing view on every display frame, so an untouched window kept a CPU core busy.",
+    "root_cause": "`.repeat()` looks local, but components have no view of their own; nothing counted renders.",
+    "guard_kind": "clippy",
+    "guard_path": "clippy.toml",
+    "guard_marker": "gpui::Animation::repeat"
+  },
+  {
+    "id": "formatter-per-calendar-cell",
+    "date": "2026-12-24",
+    "what": "Gregorian calendars built an ICU date formatter for every day cell on every render.",
+    "root_cause": "A convenience function that hides an expensive constructor was called in a loop.",
+    "guard_kind": "test",
+    "guard_path": "crates/herogpui-components/src/calendar.rs",
+    "guard_marker": "gregorian_cells_build_one_heading_per_month_shown"
+  },
+  {
+    "id": "snippets-reformatted-per-redraw",
+    "date": "2026-12-24",
+    "what": "The gallery parsed, formatted and highlighted every code example on every redraw.",
+    "root_cause": "Pure work on constant input sat inside render with no cache.",
+    "guard_kind": "test",
+    "guard_path": "gallery/src/pages/mod.rs",
+    "guard_marker": "a_redraw_reuses_each_formatted_snippet"
+  },
+  {
+    "id": "rust-cache-saved-from-pull-requests",
+    "date": "2026-12-24",
+    "what": "Pull requests saved their own copies of the Rust caches and evicted the ones on master.",
+    "root_cause": "`save-if` excluded only tags, and GitHub scopes a cache to the ref that saved it.",
+    "guard_kind": "audit",
+    "guard_path": ".shots/workflow_audit.py",
+    "guard_marker": "def saves_off_master"
+  },
+  {
+    "id": "serde-tests-run-twice",
+    "date": "2026-12-24",
+    "what": "CI ran the theme serde tests a second time in up to six jobs, under a comment saying they would otherwise never run.",
+    "root_cause": "Feature unification in the workspace build was not checked against the test logs.",
+    "guard_kind": "audit",
+    "guard_path": ".shots/theme_serde_audit.py",
+    "guard_marker": "SERDE UNTESTED"
   }
 ]

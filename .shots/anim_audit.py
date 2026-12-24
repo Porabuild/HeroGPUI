@@ -84,7 +84,7 @@ _RM_TAIL = {
     '--tooltip-close-delay': 'tooltip_close_delay',
     '--skeleton-animation': 'skeleton_animation',
     'transition-colors': 'pub const TRANSITION_MS',
-    'spinner': 'with_transformation',
+    'spinner': 'with_timed_transformation',
 }
 
 # Animations that cannot be reproduced here, with the reason.
@@ -888,13 +888,13 @@ def check_progress_circle_motion():
     want_ms = int(want.group(1)) * 1000 if want else None
     got_ms = int(got.group(1)) if got else None
     # The animation id is a structured ElementId (`spin` under the circle's
-    # id) so two circles in one window do not share a timeline. The first
+    # id) so two circles in one window do not share animation state. The first
     # argument is therefore `spin_id`, not the v3 keyframe name as a string.
     wired = bool(re.search(
         r'element_id::scoped\(id, "spin"\)[\s\S]{0,1000}?'
-        r'with_animation\(\s*spin_id,[\s\S]{0,200}?'
-        r'PROGRESS_CIRCLE_SPIN_MS[\s\S]{0,200}?\.repeat\(\)'
-        r'[\s\S]{0,160}?progress_circle_spin_turn',
+        r'with_animation\(\s*spin_id,\s*crate::anim::endless\(\s*'
+        r'crate::anim::PROGRESS_CIRCLE_SPIN_MS\b'
+        r'[\s\S]{0,240}?progress_circle_spin_turn',
         progress,
     ))
     reduced = (
@@ -946,13 +946,12 @@ def check_progress_bar_motion():
     ))
     # The animation key is scoped below each ProgressBar root.  Keep the
     # audit tied to that ownership boundary so two indeterminate bars cannot
-    # accidentally share the old global timeline.
+    # accidentally share one animation's state.
     wired = bool(re.search(
         r'(?:indeterminate_id\s*=\s*element_id::scoped\(&self\.id,\s*"indeterminate"\)[\s\S]{0,80}?)?'
         r'with_animation\(\s*(?:indeterminate_id|element_id::scoped\(&self\.id,\s*"indeterminate"\))[\s\S]{0,360}?'
-        r'PROGRESS_BAR_INDETERMINATE_MS[\s\S]{0,180}?'
-        r'with_easing\(crate::anim::progress_bar_indeterminate_ease\(\)\)'
-        r'[\s\S]{0,80}?\.repeat\(\)',
+        r'anim::endless\(\s*crate::anim::PROGRESS_BAR_INDETERMINATE_MS[\s\S]{0,180}?'
+        r'with_easing\(crate::anim::progress_bar_indeterminate_ease\(\)\)',
         progress,
     ))
     want_width_match = re.search(

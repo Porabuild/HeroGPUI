@@ -85,6 +85,34 @@ pub const ACCORDION_TRIGGER_HOVER_MS: u64 = 150;
 /// this pinned duration on the components whose stylesheets declare it.
 pub const PRESS_MS: u64 = 250;
 
+/// Frames per second for endless animations that move a hard edge.
+///
+/// A drawn frame waits for the display's next refresh after it is due, so the
+/// rate sits above 60: a 60 Hz display still gets every frame.
+pub(crate) const MOVING_FPS: u16 = 80;
+/// Frames per second for endless fades and soft gradients, where fewer frames
+/// are hard to see. A 60 Hz display shows every second frame.
+pub(crate) const SOFT_FPS: u16 = 40;
+
+/// An endless animation that advances `fps` times a second.
+///
+/// A `gpui::Animation` renders the whole enclosing view for each of its
+/// frames, so a plain repeating one keeps an active window rendering at the
+/// display's rate for as long as it is on screen. Steps on the app's shared
+/// clock fall at the same instants for every instance, so any number of them
+/// cost one render per step. `with_max_fps` alone does not do that: each
+/// instance then runs its own timer, and the timers drift apart.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the blessed wrapper: every animation it returns advances in steps"
+)]
+pub(crate) fn endless(duration_ms: u64, fps: u16) -> gpui::Animation {
+    let steps = usize::try_from(duration_ms * u64::from(fps) / 1000).unwrap_or(usize::MAX);
+    gpui::Animation::new(Duration::from_millis(duration_ms))
+        .repeat_synced()
+        .with_steps(steps.max(1))
+}
+
 /// `progress-bar-indeterminate`: one sweep every 1.5 seconds.
 pub const PROGRESS_BAR_INDETERMINATE_MS: u64 = 1500;
 /// `.progress-bar__fill` width transition duration.
@@ -2452,10 +2480,19 @@ where
     (el, ring_painted, escaped_ring)
 }
 
+/// Frames in one caret blink: 50ms each, so every keyframe stop (0, 20, 50 and
+/// 70%) falls exactly on one. A focused field blinks for as long as it is
+/// focused, and each frame renders the enclosing view.
+const CARET_BLINK_STEPS: usize = 20;
+
 /// v3's `@keyframes caret-blink`: opaque at 0/70/100%, transparent at 20/50%.
 ///
 /// Reproduced as a repeating 1s animation over the same stops, so a text caret
 /// blinks the way it does on the web instead of sitting solid.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "stepped, and unsynced so that the caret starts opaque"
+)]
 pub fn caret_blink<E>(el: E, id: impl Into<ElementId>, cx: &App) -> AnyElement
 where
     E: IntoElement + Styled + 'static,
@@ -2466,7 +2503,9 @@ where
 
     el.with_animation(
         id.into(),
-        gpui::Animation::new(Duration::from_millis(1000)).repeat(),
+        gpui::Animation::new(Duration::from_millis(1000))
+            .repeat()
+            .with_steps(CARET_BLINK_STEPS),
         |el, delta| el.opacity(caret_opacity(delta)),
     )
     .into_any_element()

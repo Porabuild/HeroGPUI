@@ -425,11 +425,11 @@ impl RenderOnce for ProgressBar {
                         .bg(progress_fill_color)
                         .with_animation(
                             indeterminate_id,
-                            gpui::Animation::new(std::time::Duration::from_millis(
+                            crate::anim::endless(
                                 crate::anim::PROGRESS_BAR_INDETERMINATE_MS,
-                            ))
-                            .with_easing(crate::anim::progress_bar_indeterminate_ease())
-                            .repeat(),
+                                crate::anim::MOVING_FPS,
+                            )
+                            .with_easing(crate::anim::progress_bar_indeterminate_ease()),
                             |el, delta| el.left(gpui::relative(delta * 1.8 - 0.4)),
                         ),
                 )
@@ -919,10 +919,10 @@ impl RenderOnce for ProgressCircle {
             progress_visual
                 .with_animation(
                     spin_id,
-                    gpui::Animation::new(std::time::Duration::from_millis(
+                    crate::anim::endless(
                         crate::anim::PROGRESS_CIRCLE_SPIN_MS,
-                    ))
-                    .repeat(),
+                        crate::anim::MOVING_FPS,
+                    ),
                     move |visual, delta| {
                         rotation.set(crate::anim::progress_circle_spin_turn(delta));
                         visual

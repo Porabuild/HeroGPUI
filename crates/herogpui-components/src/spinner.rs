@@ -10,8 +10,8 @@
 use std::time::Duration;
 
 use gpui::{
-    prelude::*, px, svg, Animation, AnimationExt, AnyElement, App, IntoElement, RenderOnce, Svg,
-    Window,
+    prelude::*, px, svg, AnyElement, App, IntoElement, RenderOnce, Svg, TimedTransformation,
+    Transformation, Window,
 };
 use herogpui_core::Color;
 use herogpui_theme::ActiveTheme;
@@ -73,7 +73,12 @@ impl From<herogpui_core::Size> for SpinnerSize {
     }
 }
 
-/// A rotating arc spinner, animated on the GPU.
+/// A rotating arc spinner.
+///
+/// The turn is a scene-level transformation: GPUI moves the painted glyph
+/// before each present without rendering the view again, so a spinner costs
+/// the same on a large page as on an empty one. It runs on the app's shared
+/// animation clock, so spinners with the same duration turn in step.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Spinner {
@@ -176,21 +181,10 @@ impl Spinner {
     }
 }
 
-/// The rotation's normalized turn fraction, clamped against the easing's
-/// non-finite edge.
-fn spin_fraction(delta: f32) -> f32 {
-    if delta.is_finite() {
-        delta.clamp(0.0, 1.0)
-    } else {
-        0.0
-    }
-}
-
-/// Rotates the caller's svg glyph to `t` of a full turn. gpui can transform
-/// only svgs (`Svg::with_transformation` is an inherent method), so any other
-/// glyph is returned unchanged and the animation keeps scheduling its frames
-/// on the executor clock exactly as for the arc.
-fn rotate_glyph(glyph: AnyElement, t: f32) -> AnyElement {
+/// Spins the caller's svg glyph. gpui can transform only svgs
+/// (`Svg::with_timed_transformation` is an inherent method), so any other
+/// glyph is returned unchanged and schedules nothing.
+fn spin_glyph(glyph: AnyElement, turn: TimedTransformation) -> AnyElement {
     let mut glyph = glyph;
     let Some(shell) = glyph.downcast_mut::<Svg>() else {
         return glyph;
@@ -198,9 +192,7 @@ fn rotate_glyph(glyph: AnyElement, t: f32) -> AnyElement {
     // No API hands the svg back out by value and the transformation field is
     // private, so swap a fresh svg into the shell and keep the caller's.
     let caller = std::mem::replace(shell, svg());
-    caller
-        .with_transformation(gpui::Transformation::rotate(gpui::percentage(t)))
-        .into_any_element()
+    caller.with_timed_transformation(turn).into_any_element()
 }
 
 impl RenderOnce for Spinner {
@@ -212,6 +204,15 @@ impl RenderOnce for Spinner {
         #[cfg(test)]
         crate::test_probe::record_spinner_color(color);
         let diameter = self.diameter();
+        let turn = (!ActiveTheme::reduce_motion(cx)).then(|| {
+            TimedTransformation::rotation(
+                Duration::from_millis(self.duration_ms),
+                Transformation::default(),
+            )
+            .with_max_fps(f32::from(crate::anim::MOVING_FPS))
+        });
+        #[cfg(test)]
+        crate::test_probe::record_spinner_turn(turn);
 
         let glyph = match self.glyph {
             None => {
@@ -219,25 +220,9 @@ impl RenderOnce for Spinner {
                     .size(diameter)
                     .flex_shrink_0()
                     .path(icons::SPINNER)
-                    .text_color(color);
-                if ActiveTheme::reduce_motion(cx) {
-                    crate::util::apply_sx(spinner, self.sx.as_deref()).into_any_element()
-                } else {
-                    // `with_animation` hands back an `AnimationElement`, which has no
-                    // style of its own to refine, so the slot lands on the svg the
-                    // rotation wraps.
-                    crate::util::apply_sx(spinner, self.sx.as_deref())
-                        .with_animation(
-                            self.id.clone(),
-                            Animation::new(Duration::from_millis(self.duration_ms)).repeat(),
-                            |svg, delta| {
-                                svg.with_transformation(gpui::Transformation::rotate(
-                                    gpui::percentage(spin_fraction(delta)),
-                                ))
-                            },
-                        )
-                        .into_any_element()
-                }
+                    .text_color(color)
+                    .when_some(turn, Svg::with_timed_transformation);
+                crate::util::apply_sx(spinner, self.sx.as_deref()).into_any_element()
             }
             Some(mut custom) => {
                 // gpui svgs do not inherit the container's `text_color`, so
@@ -247,16 +232,9 @@ impl RenderOnce for Spinner {
                 if let Some(svg) = custom.downcast_mut::<Svg>() {
                     svg.style().text.color = Some(color);
                 }
-                let spinning = if ActiveTheme::reduce_motion(cx) {
-                    custom
-                } else {
-                    custom
-                        .with_animation(
-                            self.id.clone(),
-                            Animation::new(Duration::from_millis(self.duration_ms)).repeat(),
-                            |glyph, delta| rotate_glyph(glyph, spin_fraction(delta)),
-                        )
-                        .into_any_element()
+                let spinning = match turn {
+                    Some(turn) => spin_glyph(custom, turn),
+                    None => custom,
                 };
                 let container = gpui::div()
                     .flex()
@@ -282,9 +260,9 @@ impl RenderOnce for Spinner {
         // through `useProgressBar`; the two are not the same component.)
         //
         // It also has to be a separate element here: the rotation is applied
-        // by `Svg::with_transformation`, an inherent method on `Svg` that a
-        // `Stateful<Svg>` no longer exposes, so an id on the glyph and the
-        // animation cannot both survive. The `aria-hidden` half needs no
+        // by `Svg::with_timed_transformation`, an inherent method on `Svg` that
+        // a `Stateful<Svg>` no longer exposes, so an id on the glyph and the
+        // rotation cannot both survive. The `aria-hidden` half needs no
         // builder — the glyph has no id, and an element with no id and no role
         // produces no AccessKit node at all (`gpui-pre`'s
         // `window/a11y.rs`), which is the stronger form of the same thing.
@@ -309,7 +287,36 @@ impl RenderOnce for Spinner {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
+    use gpui::{prelude::*, App, TestAppContext, TimedTransformation, Transformation, Window};
+
     use super::Spinner;
+
+    /// The turn itself is private to GPUI's scene, so this pins what the
+    /// spinner asks for; `tests/feedback.rs` pins that nothing is rendered to
+    /// advance it.
+    #[gpui::test]
+    fn spinner_turns_once_per_duration_unless_motion_is_reduced(cx: &mut TestAppContext) {
+        let spinners = |_: &mut Window, _: &mut App| {
+            gpui::div()
+                .child(Spinner::new("arc").duration_ms(1500))
+                .child(Spinner::new("glyph").glyph(gpui::svg()))
+                .into_any_element()
+        };
+        let turn = |ms| {
+            Some(
+                TimedTransformation::rotation(Duration::from_millis(ms), Transformation::default())
+                    .with_max_fps(80.),
+            )
+        };
+        let rendered = crate::test_probe::render(cx, spinners);
+        assert!(rendered.spinner_turns.ends_with(&[turn(1500), turn(750)]));
+        cx.update(|cx| herogpui_theme::set_reduce_motion(true, cx));
+        let still = crate::test_probe::render(cx, spinners);
+        assert!(still.spinner_turns.ends_with(&[None, None]));
+        assert!(still.spinner_turns.iter().all(Option::is_none));
+    }
 
     #[test]
     fn default_speed_matches_heroui_spin_fast_token() {
