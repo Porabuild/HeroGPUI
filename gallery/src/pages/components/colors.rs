@@ -1299,28 +1299,26 @@ impl Gallery {
                             .iter()
                             .map(|ch| {
                                 h::ColorSlider::new(el_id(format!("cs-{ch:?}")), value, *ch)
-                                .on_change(cx.listener(
-                                    |this, c: &h::PickerColor, _, cx| {
+                                    .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
                                         this.picker_color = *c;
                                         cx.notify();
-                                    },
-                                ))
-                                // `ColorSlider.Output`'s render function is
-                                // handed the colour: a swatch beside the value.
-                                .output(|color, text| {
-                                    gpui::div()
-                                        .flex()
-                                        .items_center()
-                                        .gap(px(6.))
-                                        .child(
-                                            gpui::div()
-                                                .size(px(10.))
-                                                .rounded_full()
-                                                .bg(color.to_hsla()),
-                                        )
-                                        .child(text.to_owned())
-                                        .into_any_element()
-                                })
+                                    }))
+                                    // `ColorSlider.Output`'s render function is
+                                    // handed the colour: a swatch beside the value.
+                                    .output(|color, text| {
+                                        gpui::div()
+                                            .flex()
+                                            .items_center()
+                                            .gap(px(6.))
+                                            .child(
+                                                gpui::div()
+                                                    .size(px(10.))
+                                                    .rounded_full()
+                                                    .bg(color.to_hsla()),
+                                            )
+                                            .child(text.to_owned())
+                                            .into_any_element()
+                                    })
                             })
                             .els()),
                         cx

@@ -1390,7 +1390,9 @@ impl Autocomplete {
         // `pe-7` because the indicator sits inside it.
         let mut field = gpui::div()
             .id(element_id::scoped(base_id, "trigger"))
-            .when_some(self.font_family.clone(), |field, family| field.font_family(family))
+            .when_some(self.font_family.clone(), |field, family| {
+                field.font_family(family)
+            })
             // Headless probe: the decision that gates the hover refinement
             // above, so a test can drive real hover coordinates and read the
             // rendered state without painted-color access.
@@ -1528,7 +1530,9 @@ impl Autocomplete {
             .placeholder
             .clone()
             // v3's own default for this prop.
-            .unwrap_or_else(|| crate::i18n::ui_string(crate::i18n::UiString::SelectPlaceholder, cx));
+            .unwrap_or_else(|| {
+                crate::i18n::ui_string(crate::i18n::UiString::SelectPlaceholder, cx)
+            });
         // `.autocomplete__value` is `flex-1 text-start text-base sm:text-sm
         // wrap-break-word`, and `text-field-placeholder` while nothing is
         // chosen. Keep the value slot's min-content floor released so a
@@ -1655,13 +1659,17 @@ impl Autocomplete {
             // it while the selection is empty — and gpui has no
             // `aria-hidden`, so the port leaves the empty button in the tree
             // where upstream removes it from it.
-            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
-                a11y::Role::Button,
-                &a11y::Name::labelled(crate::i18n::ui_string(
-                    crate::i18n::UiString::ClearSelection,
-                    cx,
-                )),
-            )))
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        a11y::Role::Button,
+                        &a11y::Name::labelled(crate::i18n::ui_string(
+                            crate::i18n::UiString::ClearSelection,
+                            cx,
+                        )),
+                    )
+                })
+            })
             // `.autocomplete__clear-button` is `h-6 w-6`
             // and then `size-5`, so 20px, `rounded-xl` and `p-1`
             // -- with the pinned `size-3.5` (14px) glyph inside.
@@ -1950,32 +1958,32 @@ impl Autocomplete {
         } = *frame;
         let panel_selector = format!("{base}-panel");
         gpui::div()
-                .w_full()
-                .flex()
-                .flex_col()
-                // `.autocomplete__popover` is `p-0 pt-2`: the search field and
-                // the list bring their own padding.
-                .pt(px(8.))
-                .bg(colors.overlay.background)
-                .rounded(radius)
-                // v3 gives a floating panel no border: `.popover` and friends are
-                // `bg-overlay shadow-overlay` and a radius, and dark mode's
-                // inset hairline is what separates the panel from the page.
-                .when_some(layout.overlay_hairline, |el, hairline| {
-                    el.border(layout.border_width).border_color(hairline)
-                })
-                .shadow(layout.overlay_shadow.clone())
-                .debug_selector(move || panel_selector)
-                // `.autocomplete__popover` is `overflow-hidden
-                // overscroll-contain`: the panel clips while the inner list
-                // owns the scrolling, and a wheel over it never reaches the
-                // page behind. RAC caps the popover at the available viewport
-                // height past a 12px inset; the positioner below re-lays the
-                // panel out with that cap, so the panel carries a
-                // viewport-relative bound rather than a fixed one.
-                .max_h_full()
-                .overflow_hidden()
-                .occlude()
+            .w_full()
+            .flex()
+            .flex_col()
+            // `.autocomplete__popover` is `p-0 pt-2`: the search field and
+            // the list bring their own padding.
+            .pt(px(8.))
+            .bg(colors.overlay.background)
+            .rounded(radius)
+            // v3 gives a floating panel no border: `.popover` and friends are
+            // `bg-overlay shadow-overlay` and a radius, and dark mode's
+            // inset hairline is what separates the panel from the page.
+            .when_some(layout.overlay_hairline, |el, hairline| {
+                el.border(layout.border_width).border_color(hairline)
+            })
+            .shadow(layout.overlay_shadow.clone())
+            .debug_selector(move || panel_selector)
+            // `.autocomplete__popover` is `overflow-hidden
+            // overscroll-contain`: the panel clips while the inner list
+            // owns the scrolling, and a wheel over it never reaches the
+            // page behind. RAC caps the popover at the available viewport
+            // height past a 12px inset; the positioner below re-lays the
+            // panel out with that cap, so the panel carries a
+            // viewport-relative bound rather than a fixed one.
+            .max_h_full()
+            .overflow_hidden()
+            .occlude()
     }
 
     /// The popover's search header: v3's `[data-slot="search-field"]`.
@@ -2162,15 +2170,15 @@ impl Autocomplete {
         if matches.is_empty() {
             panel = panel.child(
                 gpui::div()
-                        .w_full()
-                        .px(px(12.))
-                        .py(px(12.))
-                        .text_center()
-                        .text_size(util::FIELD_TEXT)
-                        .line_height(px(20.))
-                        .text_color(empty_fg)
-                        // "No results found" in en-US.
-                        .child(crate::i18n::ui_string(crate::i18n::UiString::NoResults, cx)),
+                    .w_full()
+                    .px(px(12.))
+                    .py(px(12.))
+                    .text_center()
+                    .text_size(util::FIELD_TEXT)
+                    .line_height(px(20.))
+                    .text_color(empty_fg)
+                    // "No results found" in en-US.
+                    .child(crate::i18n::ui_string(crate::i18n::UiString::NoResults, cx)),
             );
         }
 
@@ -2585,17 +2593,19 @@ impl AutoRows {
         let has_indicator_slot = indicator.is_some() || row_selected;
         let row_selector = format!("{base}-{}", item.key());
         let mut row = gpui::div()
-                    .id(element_id::scoped(
-                        &element_id::scoped(base_id, "opt"),
-                        item.key().clone(),
-                    ))
-                    // `useOption.mjs`: `role: 'option'` plus `'aria-selected'`
-                    // whenever the list selects at all. The search field keeps
-                    // the real focus while a cursor walks the rows, which is
-                    // upstream's virtual focus; gpui states that relation on
-                    // the descendant, so the row can carry it even though this
-                    // component does not own the field.
-                    .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
+            .id(element_id::scoped(
+                &element_id::scoped(base_id, "opt"),
+                item.key().clone(),
+            ))
+            // `useOption.mjs`: `role: 'option'` plus `'aria-selected'`
+            // whenever the list selects at all. The search field keeps
+            // the real focus while a cursor walks the rows, which is
+            // upstream's virtual focus; gpui states that relation on
+            // the descendant, so the row can carry it even though this
+            // component does not own the field.
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
                         a11y::Role::ListBoxOption,
                         &a11y::Name::labelled(item.label().clone()),
                     )
@@ -2603,29 +2613,31 @@ impl AutoRows {
                     .a11y_state(ControlState::disabled(item_disabled))
                     .when(row_virtualized, |row| {
                         row.a11y_set_position(index, matches_len)
-                    })))
-                    .when(cursor_at == Some(index), |row| row.a11y_active_descendant())
-                    .debug_selector(move || row_selector)
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .w_full()
-                    // Every menu row in v3 is a `.list-box-item`: `min-h-9
-                    // rounded-2xl py-1.5 gap-3` at `text-sm`, and the
-                    // Autocomplete's popover restates the padding as `px-2.5`.
-                    .min_h(util::FIELD_HEIGHT)
-                    .rounded(util::soft_radius(cx))
-                    .px(row_padding_x)
-                    .py(row_padding_y)
-                    .gap(px(12.))
-                    .text_size(util::FIELD_TEXT)
-                    .line_height(px(20.))
-                    // HeroUI's list-box item reserves `pe-7` whenever its
-                    // indicator slot is present; the indicator itself is
-                    // absolute at the inline end. Keeping it out of flex
-                    // flow prevents long labels from pushing the checkmark.
-                    .relative()
-                    .when(has_indicator_slot, |row| row.pr(px(28.)));
+                    })
+                })
+            })
+            .when(cursor_at == Some(index), |row| row.a11y_active_descendant())
+            .debug_selector(move || row_selector)
+            .flex()
+            .items_center()
+            .justify_between()
+            .w_full()
+            // Every menu row in v3 is a `.list-box-item`: `min-h-9
+            // rounded-2xl py-1.5 gap-3` at `text-sm`, and the
+            // Autocomplete's popover restates the padding as `px-2.5`.
+            .min_h(util::FIELD_HEIGHT)
+            .rounded(util::soft_radius(cx))
+            .px(row_padding_x)
+            .py(row_padding_y)
+            .gap(px(12.))
+            .text_size(util::FIELD_TEXT)
+            .line_height(px(20.))
+            // HeroUI's list-box item reserves `pe-7` whenever its
+            // indicator slot is present; the indicator itself is
+            // absolute at the inline end. Keeping it out of flex
+            // flow prevents long labels from pushing the checkmark.
+            .relative()
+            .when(has_indicator_slot, |row| row.pr(px(28.)));
         if let Some(family) = row_font_family.clone() {
             row = row.font_family(family);
         }

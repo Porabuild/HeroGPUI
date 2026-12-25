@@ -950,13 +950,18 @@ impl RenderOnce for Menu {
             // `gap-1` with half a step.
             .min_w(self.panel_min_width.unwrap_or(if dropdown_composition {
                 px(220.).min(viewport_width)
-            } else { px(220.) }))
+            } else {
+                px(220.)
+            }))
             // v3.2.7 keeps 16px on each viewport edge; narrow windows must
             // preserve the normal minimum instead of collapsing to 48svw.
             .max_w(if dropdown_composition {
-                self.panel_max_width.unwrap_or(viewport_width).min(viewport_width)
+                self.panel_max_width
+                    .unwrap_or(viewport_width)
+                    .min(viewport_width)
             } else {
-                self.panel_max_width.unwrap_or(window.viewport_size().width * 0.48)
+                self.panel_max_width
+                    .unwrap_or(window.viewport_size().width * 0.48)
             })
             .gap(self.panel_gap.unwrap_or(px(2.)))
             .p(panel_padding)
@@ -1464,17 +1469,19 @@ impl RenderOnce for Menu {
                                         )
                                         .child(
                                             gpui::div()
-                                            // A described row composes a
-                                            // `Description`, which is `text-xs`.
-                                            .text_size(px(12.))
-                                            .line_height(px(16.))
-                                            .text_color(highlight_foreground.unwrap_or(colors.muted))
-                                            // `[data-slot="description"]` is
-                                            // `text-wrap`, so its box is the
-                                            // column's width, not its own
-                                            // content's.
-                                            .w_full()
-                                            .child(text.to_string()),
+                                                // A described row composes a
+                                                // `Description`, which is `text-xs`.
+                                                .text_size(px(12.))
+                                                .line_height(px(16.))
+                                                .text_color(
+                                                    highlight_foreground.unwrap_or(colors.muted),
+                                                )
+                                                // `[data-slot="description"]` is
+                                                // `text-wrap`, so its box is the
+                                                // column's width, not its own
+                                                // content's.
+                                                .w_full()
+                                                .child(text.to_string()),
                                         )
                                         .into_any_element(),
                                     None => gpui::div()

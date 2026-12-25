@@ -248,8 +248,18 @@ impl RenderOnce for Breadcrumbs {
                     // not a bare span. `react-aria/.../link/useLink.js` adds
                     // the explicit role only for a non-anchor element; the
                     // node is a link either way.
-                    .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Link, &a11y::Name::labelled(crumb.label.clone()))
-                    .a11y_state(ControlState { current: is_last.then_some(a11y::AriaCurrent::Page), ..ControlState::disabled(!is_link) })))
+                    .map(|el| {
+                        a11y::observe(el, cx, None, |el| {
+                            el.a11y_named(
+                                a11y::Role::Link,
+                                &a11y::Name::labelled(crumb.label.clone()),
+                            )
+                            .a11y_state(ControlState {
+                                current: is_last.then_some(a11y::AriaCurrent::Page),
+                                ..ControlState::disabled(!is_link)
+                            })
+                        })
+                    })
                     .when_some(focus.as_ref(), |el, handle| el.track_focus(handle))
                     .text_size(text_size)
                     // `.breadcrumbs__link` is `text-sm leading-5 font-medium`:

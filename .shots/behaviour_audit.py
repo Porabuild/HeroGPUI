@@ -1119,7 +1119,7 @@ EVIDENCE = {
         r'(?=.*on_mouse_down\(gpui::MouseButton::Left, move \|_, window, cx\| \{)'
         r'(?=.*window\.focus\(&focus_for_seat[^)]*\);)'
         r'(?=.*window\.prevent_default\(\);)'
-        r'(?=.*track_interaction_on_mouse_down\(\s*close, &removal, \|_, cx\| cx\.stop_propagation\(\),)'
+        r'(?=.*track_interaction_on_mouse_down\(\s*close, &removal, \|_, cx\| \{\s*cx\.stop_propagation\(\);\s*\})'
         r'(?=.*on_remove\(&HashSet::from\(\[key\.clone\(\)\]\), window, cx\);)'
         r'(?=.*window\.focus\(&focus_for_remove[^)]*\);)'
         r'(?=.*cursor_for_remove\.update\(cx, \|v, cx\| \{\s*\n\s*\*v = index;)',

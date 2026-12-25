@@ -1212,10 +1212,14 @@ impl RenderOnce for Popover {
             // dialog must have a title for accessibility") and is unnamed here
             // for the same reason.
             .id(element_id::scoped(&self.id, "dialog"))
-            .map(|el| a11y::observe(el, cx, Some(&panel_focus), |el| el.a11y_named(
-                a11y::Role::Dialog,
-                &a11y::Name::maybe(self.aria_label.clone().or(self.title.clone())),
-            )))
+            .map(|el| {
+                a11y::observe(el, cx, Some(&panel_focus), |el| {
+                    el.a11y_named(
+                        a11y::Role::Dialog,
+                        &a11y::Name::maybe(self.aria_label.clone().or(self.title.clone())),
+                    )
+                })
+            })
             .w(panel_width)
             .flex()
             .flex_col()
@@ -1232,7 +1236,7 @@ impl RenderOnce for Popover {
             // `bg-overlay shadow-overlay` and a radius, and dark mode's
             // inset hairline is what separates the panel from the page.
             .when_some(layout.overlay_hairline, |el, hairline| {
-            el.border(layout.border_width).border_color(hairline)
+                el.border(layout.border_width).border_color(hairline)
             })
             .shadow(layout.overlay_shadow.clone());
 

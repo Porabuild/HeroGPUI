@@ -1921,10 +1921,7 @@ fn form_failed_submit_focus_skips_unnamed_fields(cx: &mut TestAppContext) {
         let form = Form::new()
             // Registered first and required-empty, but carries no name: it
             // is not in the submission and cannot block.
-            .field(
-                FormField::text(unnamed_for_view.clone())
-                    .is_required(true),
-            )
+            .field(FormField::text(unnamed_for_view.clone()).is_required(true))
             .field(
                 FormField::text(named_for_view.clone())
                     .name("named")

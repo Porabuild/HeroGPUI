@@ -290,8 +290,11 @@ impl Table {
             // upstream, so its header is a `role: 'columnheader'` like any
             // other (`useTableColumnHeader.mjs`), holding the select-all
             // checkbox `useTableSelectAllCheckbox` names.
-            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::ColumnHeader)
-            .a11y_column_index(0)))
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y(a11y::Role::ColumnHeader).a11y_column_index(0)
+                })
+            })
             .flex()
             .items_center()
             .pl(px(16.))
@@ -414,7 +417,9 @@ impl Table {
             .line_height(px(16.))
             .font_weight(gpui::FontWeight::MEDIUM)
             .when(column.allows_sorting, |c| c.w_full().justify_between())
-            .when(column.align_header_end && !column.allows_sorting, |c| c.justify_end())
+            .when(column.align_header_end && !column.allows_sorting, |c| {
+                c.justify_end()
+            })
             .text_color(colors.muted)
             .relative()
             .when_some(hx.header_text_size, |c, sz| c.text_size(sz));
@@ -581,20 +586,24 @@ impl Table {
             // PageUp has a header to land on, and it rings when it does.
             _ => {
                 let header_cell = cell
-                .id(element_id::indexed(base_id, "header", column_index))
-                // The same `role: 'columnheader'`; a column that does not
-                // sort simply has no `aria-sort` upstream either
-                // (`ariaSort` stays `undefined` unless `allowsSorting`).
-                .map(|el| a11y::observe(el, cx, Some(&header_focus[column_index]), |el| el.a11y_named(
-                    a11y::Role::ColumnHeader,
-                    &a11y::Name::labelled(column.label.clone()),
-                )
-                .a11y_column_index(column_index + usize::from(selectable))))
-                .track_focus(&header_focus[column_index])
-                .relative()
-                .when(header_focused[column_index], |c| {
-                    c.child(crate::util::inset_focus_ring(cx))
-                });
+                    .id(element_id::indexed(base_id, "header", column_index))
+                    // The same `role: 'columnheader'`; a column that does not
+                    // sort simply has no `aria-sort` upstream either
+                    // (`ariaSort` stays `undefined` unless `allowsSorting`).
+                    .map(|el| {
+                        a11y::observe(el, cx, Some(&header_focus[column_index]), |el| {
+                            el.a11y_named(
+                                a11y::Role::ColumnHeader,
+                                &a11y::Name::labelled(column.label.clone()),
+                            )
+                            .a11y_column_index(column_index + usize::from(selectable))
+                        })
+                    })
+                    .track_focus(&header_focus[column_index])
+                    .relative()
+                    .when(header_focused[column_index], |c| {
+                        c.child(crate::util::inset_focus_ring(cx))
+                    });
                 crate::util::record_focus_bounds(
                     header_cell,
                     &header_focus[column_index],
@@ -727,12 +736,8 @@ impl Table {
                             .h(px(16.))
                             .rounded(crate::util::hairline_radius(cx))
                             .bg(colors.separator)
-                            .group_hover(resizer_group, |s| {
-                                s.w(px(2.)).h_full().bg(accent_color)
-                            })
-                            .when(is_resizing, |s| {
-                                s.w(px(2.)).h_full().bg(accent_color)
-                            })
+                            .group_hover(resizer_group, |s| s.w(px(2.)).h_full().bg(accent_color))
+                            .when(is_resizing, |s| s.w(px(2.)).h_full().bg(accent_color))
                             .when(resize_focused[column_index], |s| {
                                 s.w(px(2.)).h_full().bg(focus_color)
                             }),

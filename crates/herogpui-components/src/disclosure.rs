@@ -181,39 +181,39 @@ impl RenderOnce for Disclosure {
             // `.disclosure__trigger` is `inline-block` with the focus ring on it;
             // v3 passes a Button, which is what this builds.
             crate::button::Button::new(element_id::scoped(&self.id, "trigger"))
-        .variant(if expanded {
-            herogpui_core::Variant::Secondary
-        } else {
-            herogpui_core::Variant::Tertiary
-        })
-        .label(self.title.clone())
-        .disclosure_expanded(expanded)
-        .is_disabled(self.is_disabled)
-        // `.disclosure__indicator` is `ms-auto size-4` and rotates one
-        // down-chevron through 180 degrees over 250ms when the panel opens.
-        .child(crate::anim::rotating_indicator(
-            &indicator_id,
-            expanded,
-            gpui::svg()
-                .size(px(16.))
-                .path(crate::icons::CHEVRON_DOWN)
-                .flex_shrink_0()
-                .text_color(cx.colors().muted),
-            window,
-            cx,
-        ))
-        .on_press(move |_, w, cx| {
-            if let Some(held) = &expanded_own {
-                held.update(cx, |expanded, cx| {
-                    *expanded = !*expanded;
-                    cx.notify();
-                });
-            }
-            if let Some(f) = &cb {
-                f(&!expanded, w, cx);
-            }
-        })
-        .into_any_element()
+                .variant(if expanded {
+                    herogpui_core::Variant::Secondary
+                } else {
+                    herogpui_core::Variant::Tertiary
+                })
+                .label(self.title.clone())
+                .disclosure_expanded(expanded)
+                .is_disabled(self.is_disabled)
+                // `.disclosure__indicator` is `ms-auto size-4` and rotates one
+                // down-chevron through 180 degrees over 250ms when the panel opens.
+                .child(crate::anim::rotating_indicator(
+                    &indicator_id,
+                    expanded,
+                    gpui::svg()
+                        .size(px(16.))
+                        .path(crate::icons::CHEVRON_DOWN)
+                        .flex_shrink_0()
+                        .text_color(cx.colors().muted),
+                    window,
+                    cx,
+                ))
+                .on_press(move |_, w, cx| {
+                    if let Some(held) = &expanded_own {
+                        held.update(cx, |expanded, cx| {
+                            *expanded = !*expanded;
+                            cx.notify();
+                        });
+                    }
+                    if let Some(f) = &cb {
+                        f(&!expanded, w, cx);
+                    }
+                })
+                .into_any_element()
         };
 
         // The panel can be wider than its inline trigger. Stretch only the
@@ -247,7 +247,11 @@ impl RenderOnce for Disclosure {
             // `'aria-labelledby': triggerId`). The built-in Button reports
             // the same expansion state that drives this panel.
             .id(panel_id.clone())
-            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Group, &a11y::Name::labelled(self.title.clone()))));
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(a11y::Role::Group, &a11y::Name::labelled(self.title.clone()))
+                })
+            });
         let body = gpui::div()
             // `.disclosure__body` is `p-2`.
             .p(px(8.))

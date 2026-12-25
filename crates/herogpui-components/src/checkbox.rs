@@ -1155,9 +1155,19 @@ impl RenderOnce for Checkbox {
         );
         let row = gpui::div()
             .id(self.id.clone())
-            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(a11y::Role::CheckBox, &name)
-            .a11y_state(ControlState {disabled: self.is_disabled, invalid: display.is_invalid, required: self.is_required, read_only: self.is_read_only, ..ControlState::default()})
-            .a11y_checked(checked, self.is_indeterminate)))
+            .map(|el| {
+                a11y::observe(el, cx, Some(&focus_handle), |el| {
+                    el.a11y_named(a11y::Role::CheckBox, &name)
+                        .a11y_state(ControlState {
+                            disabled: self.is_disabled,
+                            invalid: display.is_invalid,
+                            required: self.is_required,
+                            read_only: self.is_read_only,
+                            ..ControlState::default()
+                        })
+                        .a11y_checked(checked, self.is_indeterminate)
+                })
+            })
             .when(!self.is_disabled, |el| el.track_focus(&focus_handle))
             .flex()
             .items_center()
@@ -1167,7 +1177,10 @@ impl RenderOnce for Checkbox {
                 r.cursor(crate::util::interactive_cursor(cx))
             })
             .map(|row| match self.option_layout {
-                Some((key, render)) => row.w_full().child(render(&key, checkbox_state, boxel.into_any_element())),
+                Some((key, render)) => {
+                    row.w_full()
+                        .child(render(&key, checkbox_state, boxel.into_any_element()))
+                }
                 // Required is a validation state. Only an explicit required
                 // Label adds a star, not the raw text of Checkbox.Content.
                 None => row.child(boxel).children(children),

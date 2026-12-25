@@ -423,11 +423,17 @@ impl RenderOnce for Accordion {
                 // `react-aria/dist/private/disclosure/useDisclosure.js` is what
                 // puts `aria-expanded` on it. Like Disclosure, the accordion
                 // owns its trigger and reports the current expansion there.
-                .map(|el| a11y::observe(el, cx, header_focus, |el| el.a11y_named(
-                    a11y::Role::Button,
-                    &a11y::Name::labelled(item.title.clone()).described(item.subtitle.clone()),
-                )
-                .a11y_expanded(is_open).a11y_state(a11y::ControlState::disabled(item_disabled))))
+                .map(|el| {
+                    a11y::observe(el, cx, header_focus, |el| {
+                        el.a11y_named(
+                            a11y::Role::Button,
+                            &a11y::Name::labelled(item.title.clone())
+                                .described(item.subtitle.clone()),
+                        )
+                        .a11y_expanded(is_open)
+                        .a11y_state(a11y::ControlState::disabled(item_disabled))
+                    })
+                })
                 .flex()
                 .items_center()
                 .justify_between()
@@ -640,7 +646,11 @@ impl RenderOnce for Accordion {
                 // gpui has no id graph, so the trigger's text is inlined as
                 // the panel's name.
                 .id(panel_id.clone())
-                .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Group, &a11y::Name::labelled(item.title.clone()))));
+                .map(|el| {
+                    a11y::observe(el, cx, None, |el| {
+                        el.a11y_named(a11y::Role::Group, &a11y::Name::labelled(item.title.clone()))
+                    })
+                });
             let body = gpui::div()
                 .px(px(16.))
                 .pb(px(16.))

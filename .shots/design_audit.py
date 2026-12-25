@@ -1295,7 +1295,7 @@ CHECKS = [
      r'let mut header = div\(\)\.flex\(\)\.flex_col\(\)\.gap\(px\((\d+(?:\.\d*)?)\.\)\)', None),
     ('alert-dialog', '.alert-dialog__heading', 'text', 'AlertDialog heading text-base',
      SRC + 'alert_dialog.rs',
-     r'header\.child\(\s*\n\s*div\(\)\s*\n\s*\.text_size\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+     r'header\s*\.child\(\s*\n\s*div\(\)\s*\n\s*\.text_size\(px\((\d+(?:\.\d*)?)\.\)\)', None),
     ('alert-dialog', '.alert-dialog__icon', 'size', 'AlertDialog icon size-10',
      SRC + 'alert_dialog.rs',
      r'\.flex_shrink_0\(\)\s*\n\s*\.size\(px\((\d+(?:\.\d*)?)\.\)\)', None),

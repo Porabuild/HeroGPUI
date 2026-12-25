@@ -1124,25 +1124,32 @@ impl Table {
             .id(element_id::scoped(base_id, "header"))
             // useTableHeaderRow and useTableRow count this header first.
             // Both omit row indices in a tree grid.
-            .map(|el| a11y::observe(el, cx, None, |el| {
-                el.a11y(a11y::Role::Row).when(hx.virtualized && !hx.is_tree, |row| row.a11y_row_index(0))
-            }))
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y(a11y::Role::Row)
+                        .when(hx.virtualized && !hx.is_tree, |row| row.a11y_row_index(0))
+                })
+            })
             .flex()
             // TableLayout.buildColumn reserves the heading height, while
             // the tagged header cells retain their own padding and line box.
-            .when(hx.virtualized, |h| h.when_some(self.heading_height.or(self.row_height), |h,height| {
-                h.h(height).flex_shrink_0().items_start()
-            }))
-            .when(!hx.virtualized, |h| h.when_some(self.heading_height, |h, height| {
-                h.h(height)
-            }))
+            .when(hx.virtualized, |h| {
+                h.when_some(self.heading_height.or(self.row_height), |h, height| {
+                    h.h(height).flex_shrink_0().items_start()
+                })
+            })
+            .when(!hx.virtualized, |h| {
+                h.when_some(self.heading_height, |h, height| h.h(height))
+            })
             .when(!secondary, |h| h.when_some(hx.header_bg, |h, bg| h.bg(bg)))
             // In border-separate HTML tables the thead border occupies no
             // space. Only virtual div headers paint it. The tray already
             // supplies the primary fill, including its curved top corners.
             .when(!secondary && hx.virtualized, |h| {
-                h.border_b_1()
-                    .border_color(hx.separator_color.unwrap_or_else(|| colors.separator.alpha(0.5)))
+                h.border_b_1().border_color(
+                    hx.separator_color
+                        .unwrap_or_else(|| colors.separator.alpha(0.5)),
+                )
             });
 
         let mut cells: Vec<AnyElement> = Vec::new();
@@ -1273,7 +1280,9 @@ impl Table {
                 // A virtual window is not a representative sample of the
                 // collection. Keep configured floors stable as longer values
                 // enter the viewport. Unspecified tracks still fit content.
-                .map(|column| !column.allows_resizing && (!rows.virtualized || column.min_width.is_none()))
+                .map(|column| {
+                    !column.allows_resizing && (!rows.virtualized || column.min_width.is_none())
+                })
                 .collect(),
             widths: self
                 .columns

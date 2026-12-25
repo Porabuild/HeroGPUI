@@ -747,14 +747,18 @@ impl RenderOnce for TreeView {
                         &element_id::scoped(&base, "item"),
                         row.key.clone(),
                     ))
-                    .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
-                        a11y::Role::TreeItem,
-                        &a11y::Name::labelled(row.label.clone()),
-                    )
-                    .a11y_level(row.depth)
-                    .a11y_set_position(row.pos_in_set, row.set_size)
-                    .when(row.has_children, |el| el.a11y_expanded(row.expanded))
-                    .when(selects, |el| el.a11y_selected(is_selected))))
+                    .map(|el| {
+                        a11y::observe(el, cx, None, |el| {
+                            el.a11y_named(
+                                a11y::Role::TreeItem,
+                                &a11y::Name::labelled(row.label.clone()),
+                            )
+                            .a11y_level(row.depth)
+                            .a11y_set_position(row.pos_in_set, row.set_size)
+                            .when(row.has_children, |el| el.a11y_expanded(row.expanded))
+                            .when(selects, |el| el.a11y_selected(is_selected))
+                        })
+                    })
                     // One focus handle on the tree and a cursor through its
                     // rows: gpui states that relation on the row, not the
                     // container.

@@ -32,7 +32,7 @@ impl Render for MyApp {
 
 ## Installation
 
-Prerequisites: Rust 1.100 and the platform tooling GPUI needs (Xcode on macOS;
+Prerequisites: Rust 1.101 and the platform tooling GPUI needs (Xcode on macOS;
 Wayland/X11 dev packages on Linux; nothing extra on Windows).
 
 `herogpui` is published on crates.io. Add it with `cargo add herogpui`, or:

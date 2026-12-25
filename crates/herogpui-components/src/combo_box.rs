@@ -1711,19 +1711,23 @@ impl ComboBox {
             // RAC names the button
             // `buttonLabel` ("Show suggestions"); the chevron is the only
             // child and carries no text of its own.
-            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
-                a11y::Role::Button,
-                &a11y::Name::labelled(crate::i18n::ui_string(
-                    crate::i18n::UiString::ShowSuggestions,
-                    cx,
-                )),
-            )
-            .a11y_expanded(is_open)
-            .a11y_state(ControlState {
-                disabled: self.is_disabled || self.is_read_only,
-                popup: Some(gpui::accesskit::HasPopup::Listbox),
-                ..ControlState::default()
-            })))
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        a11y::Role::Button,
+                        &a11y::Name::labelled(crate::i18n::ui_string(
+                            crate::i18n::UiString::ShowSuggestions,
+                            cx,
+                        )),
+                    )
+                    .a11y_expanded(is_open)
+                    .a11y_state(ControlState {
+                        disabled: self.is_disabled || self.is_read_only,
+                        popup: Some(gpui::accesskit::HasPopup::Listbox),
+                        ..ControlState::default()
+                    })
+                })
+            })
             .flex()
             .items_center()
             .justify_center()
@@ -2139,38 +2143,38 @@ impl ComboBox {
         } = *frame;
         let panel_selector = format!("combobox-panel-{entity_id}");
         div()
-                .id(element_id::scoped(base_id, "panel"))
-                .debug_selector(move || panel_selector)
-                .w_full()
-                .flex()
-                .flex_col()
-                .gap(px(2.))
-                .p(px(4.))
-                .overflow_y_scroll()
-                // `overscroll-contain` upstream: a wheel over the popup must
-                // not scroll the page behind it (Select/ColorPicker pattern).
-                // A retained exit panel is visual-only and must not block the
-                // next pointer target behind its old bounds.
-                .when(overlay_phase == util::OverlayPhase::Open, |el| el.occlude())
-                .track_scroll(panel_scroll_now)
-                // RAC caps the popover at the available viewport height
-                // (`calculatePosition`'s `getMaxHeight`); the positioner
-                // below re-lays the panel out with that cap, so the panel
-                // carries a viewport-relative bound rather than a fixed one.
-                .max_h_full()
-                .rounded(container_radius)
-                .bg(colors.overlay.background)
-                // v3 gives a floating panel no border: `.popover` and friends are
-                // `bg-overlay shadow-overlay` and a radius, and dark mode's
-                // inset hairline is what separates the panel from the page.
-                .when_some(layout.overlay_hairline, |el, hairline| {
+            .id(element_id::scoped(base_id, "panel"))
+            .debug_selector(move || panel_selector)
+            .w_full()
+            .flex()
+            .flex_col()
+            .gap(px(2.))
+            .p(px(4.))
+            .overflow_y_scroll()
+            // `overscroll-contain` upstream: a wheel over the popup must
+            // not scroll the page behind it (Select/ColorPicker pattern).
+            // A retained exit panel is visual-only and must not block the
+            // next pointer target behind its old bounds.
+            .when(overlay_phase == util::OverlayPhase::Open, |el| el.occlude())
+            .track_scroll(panel_scroll_now)
+            // RAC caps the popover at the available viewport height
+            // (`calculatePosition`'s `getMaxHeight`); the positioner
+            // below re-lays the panel out with that cap, so the panel
+            // carries a viewport-relative bound rather than a fixed one.
+            .max_h_full()
+            .rounded(container_radius)
+            .bg(colors.overlay.background)
+            // v3 gives a floating panel no border: `.popover` and friends are
+            // `bg-overlay shadow-overlay` and a radius, and dark mode's
+            // inset hairline is what separates the panel from the page.
+            .when_some(layout.overlay_hairline, |el, hairline| {
                 el.border(layout.border_width).border_color(hairline)
-                })
-                .text_color(colors.overlay.foreground)
-                .when(
-                    !layout.overlay_shadow.is_empty(),
-                    |e: gpui::Stateful<gpui::Div>| e.shadow(layout.overlay_shadow.clone()),
-                )
+            })
+            .text_color(colors.overlay.foreground)
+            .when(
+                !layout.overlay_shadow.is_empty(),
+                |e: gpui::Stateful<gpui::Div>| e.shadow(layout.overlay_shadow.clone()),
+            )
     }
 
     /// The suggestion popover: surface, dismissal, empty state, rows and motion.
@@ -2864,41 +2868,45 @@ impl ComboRows {
         let row_selected = row_selected_keys.contains(item.key());
         let has_indicator_slot = indicator.is_some() || (multiple && row_selected);
         let mut row = div()
-                        .id(element_id::scoped(row_base, item.key().clone()))
-                        // `useOption.mjs`: `role: 'option'` plus
-                        // `'aria-selected'` whenever the list selects at all.
-                        // The highlighted row is what `useComboBox` points its
-                        // input's `aria-activedescendant` at; gpui states that
-                        // relation on the descendant, so the row can say it
-                        // even though this component does not own the input.
-                        .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
-                            a11y::Role::ListBoxOption,
-                            &a11y::Name::labelled(item.label().clone()),
-                        )
-                        .a11y_selected(row_selected_keys.contains(item.key()))
+            .id(element_id::scoped(row_base, item.key().clone()))
+            // `useOption.mjs`: `role: 'option'` plus
+            // `'aria-selected'` whenever the list selects at all.
+            // The highlighted row is what `useComboBox` points its
+            // input's `aria-activedescendant` at; gpui states that
+            // relation on the descendant, so the row can say it
+            // even though this component does not own the input.
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        a11y::Role::ListBoxOption,
+                        &a11y::Name::labelled(item.label().clone()),
+                    )
+                    .a11y_selected(row_selected_keys.contains(item.key()))
                     .a11y_state(ControlState::disabled(item_disabled))
                     .when(row_virtualized, |row| {
-                            row.a11y_set_position(index, row_count)
-                        })))
-                    .when(cursor_at == Some(index), |row| row.a11y_active_descendant())
-                        .debug_selector(move || row_selector)
-                        // `.list-box-item`: `min-h-9 rounded-2xl px-2 py-1.5 gap-3`.
-                        .min_h(util::FIELD_HEIGHT)
-                        .px(row_padding_x)
-                        .py(row_padding_y)
-                        .gap(px(12.))
-                        .rounded(util::soft_radius(cx))
-                        .flex()
-                        .items_center()
-                        .justify_between()
-                        .text_size(util::FIELD_TEXT)
-                        .line_height(px(20.))
-                        // HeroUI's list-box item reserves `pe-7` whenever its
-                        // indicator slot is present; the indicator itself is
-                        // absolute at the inline end. Keeping it out of flex
-                        // flow prevents long labels from pushing the checkmark.
-                        .relative()
-                        .when(has_indicator_slot, |row| row.pr(px(28.)));
+                        row.a11y_set_position(index, row_count)
+                    })
+                })
+            })
+            .when(cursor_at == Some(index), |row| row.a11y_active_descendant())
+            .debug_selector(move || row_selector)
+            // `.list-box-item`: `min-h-9 rounded-2xl px-2 py-1.5 gap-3`.
+            .min_h(util::FIELD_HEIGHT)
+            .px(row_padding_x)
+            .py(row_padding_y)
+            .gap(px(12.))
+            .rounded(util::soft_radius(cx))
+            .flex()
+            .items_center()
+            .justify_between()
+            .text_size(util::FIELD_TEXT)
+            .line_height(px(20.))
+            // HeroUI's list-box item reserves `pe-7` whenever its
+            // indicator slot is present; the indicator itself is
+            // absolute at the inline end. Keeping it out of flex
+            // flow prevents long labels from pushing the checkmark.
+            .relative()
+            .when(has_indicator_slot, |row| row.pr(px(28.)));
         if let Some(family) = row_font_family.clone() {
             row = row.font_family(family);
         }

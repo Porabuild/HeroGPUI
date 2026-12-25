@@ -830,7 +830,9 @@ impl RenderOnce for Modal {
                 e.rounded(panel_radius)
                     // Dark mode's `shadow-overlay` is the inset hairline alone.
                     .when_some(cx.layout().overlay_hairline, |panel, hairline| {
-                        panel.border(cx.layout().border_width).border_color(hairline)
+                        panel
+                            .border(cx.layout().border_width)
+                            .border_color(hairline)
                     })
                     .shadow(cx.layout().overlay_shadow.clone())
             })
@@ -988,14 +990,14 @@ impl RenderOnce for Modal {
             // v3 scrolls the top-aligned backdrop and positions the dialog
             // within it with auto margins. Centering an oversized flex child
             // gives it a negative origin that no scroll offset can reach.
-            e.flex_col().items_center().justify_start().overflow_y_scroll()
+            e.flex_col()
+                .items_center()
+                .justify_start()
+                .overflow_y_scroll()
         })
         .when(
             self.scroll == ModalScroll::Inside
-                && matches!(
-                    placement,
-                    ModalPlacement::Center | ModalPlacement::Auto
-                ),
+                && matches!(placement, ModalPlacement::Center | ModalPlacement::Auto),
             |e| e.items_center().justify_center(),
         )
         .when(
@@ -1003,8 +1005,7 @@ impl RenderOnce for Modal {
             |e| e.items_start().justify_center(),
         )
         .when(
-            self.scroll == ModalScroll::Inside
-                && placement == ModalPlacement::Bottom,
+            self.scroll == ModalScroll::Inside && placement == ModalPlacement::Bottom,
             |e| e.items_end().justify_center(),
         );
         if let Some(on_escape) = keyboard_dismiss {

@@ -615,11 +615,16 @@ impl RenderOnce for Sheet {
         // Detached content rounds every corner; nesting keeps the ancestor scrim.
         let measured_for_panel = measured;
         let mut panel = gpui::div()
-            .id(element_id::scoped(&self.id, "dialog")).when(open, |el| el.track_focus(&focus))
-            .map(|el| a11y::observe(el, cx, Some(&focus), |el| el.a11y_named(
-                a11y::dialog_role(self.role),
-                &a11y::Name::maybe(self.aria_label.or(self.title.clone())),
-            )))
+            .id(element_id::scoped(&self.id, "dialog"))
+            .when(open, |el| el.track_focus(&focus))
+            .map(|el| {
+                a11y::observe(el, cx, Some(&focus), |el| {
+                    el.a11y_named(
+                        a11y::dialog_role(self.role),
+                        &a11y::Name::maybe(self.aria_label.or(self.title.clone())),
+                    )
+                })
+            })
             .relative()
             .flex()
             .flex_col()
@@ -628,7 +633,9 @@ impl RenderOnce for Sheet {
             .text_color(theme_fg.unwrap_or(colors.overlay.foreground))
             // Dark mode's `shadow-overlay` is the inset hairline alone.
             .when_some(cx.layout().overlay_hairline, |panel, hairline| {
-                panel.border(cx.layout().border_width).border_color(hairline)
+                panel
+                    .border(cx.layout().border_width)
+                    .border_color(hairline)
             })
             .shadow(cx.layout().overlay_shadow.clone())
             .debug_selector(|| "sheet-dialog".into())

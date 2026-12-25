@@ -387,10 +387,14 @@ impl RenderOnce for ColorPicker {
             .when(reveal_focus, |panel| {
                 let scroll = panel_scroll.clone();
                 panel.on_children_prepainted(move |_, window, cx| {
-                    let Some(field) = util::focused_element_bounds(window, cx) else { return };
+                    let Some(field) = util::focused_element_bounds(window, cx) else {
+                        return;
+                    };
                     let view = scroll.bounds();
                     let gutter = px(4.);
-                    let dy = if field.top() < view.top() + gutter || field.size.height + gutter * 2. > view.size.height {
+                    let dy = if field.top() < view.top() + gutter
+                        || field.size.height + gutter * 2. > view.size.height
+                    {
                         view.top() + gutter - field.top()
                     } else {
                         (view.bottom() - gutter - field.bottom()).min(px(0.))
@@ -410,7 +414,10 @@ impl RenderOnce for ColorPicker {
             .pb(px(12.))
             .min_w(px(248.))
             .id(element_id::scoped(&self.id, "panel"))
-            .debug_selector({ let base = base.clone(); move || format!("{base}-panel") })
+            .debug_selector({
+                let base = base.clone();
+                move || format!("{base}-panel")
+            })
             .max_h_full()
             .overflow_x_hidden()
             .overflow_y_scroll()

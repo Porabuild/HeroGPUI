@@ -327,26 +327,26 @@ fn settings_tabs(
                 // exceeds the rounded slot. Preserve the tray width.
                 .padding_x(px(15.))
                 .content(
-                gpui::div()
-                    .flex()
-                    .flex_col()
-                    .gap(px(8.))
-                    .child(
-                        gpui::div()
-                            .font_family(crate::app::FONT_FAMILY)
-                            .text_size(px(16.))
-                            .line_height(px(24.))
-                            .font_weight(gpui::FontWeight::SEMIBOLD)
-                            .child(title),
-                    )
-                    .child(
-                        gpui::div()
-                            .text_size(px(14.))
-                            .line_height(px(20.))
-                            .text_color(cx.colors().muted)
-                            .child(description),
-                    ),
-            )
+                    gpui::div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(8.))
+                        .child(
+                            gpui::div()
+                                .font_family(crate::app::FONT_FAMILY)
+                                .text_size(px(16.))
+                                .line_height(px(24.))
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                .child(title),
+                        )
+                        .child(
+                            gpui::div()
+                                .text_size(px(14.))
+                                .line_height(px(20.))
+                                .text_color(cx.colors().muted)
+                                .child(description),
+                        ),
+                )
         })
         .collect();
     // A vertical scroller needs a definite height. Include the 4px gaps

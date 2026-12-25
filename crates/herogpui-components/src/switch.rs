@@ -828,7 +828,9 @@ impl RenderOnce for Switch {
             .flex()
             .items_center()
             .px(scaled_thumb_inset)
-            .when(!self.is_disabled, |t| t.cursor(crate::util::interactive_cursor(cx)));
+            .when(!self.is_disabled, |t| {
+                t.cursor(crate::util::interactive_cursor(cx))
+            });
         // v3's switch stylesheet has no invalid rule at all -- the state shows
         // in the field error below, not as a danger ring on the track, so the
         // ring this used to draw was an invention.

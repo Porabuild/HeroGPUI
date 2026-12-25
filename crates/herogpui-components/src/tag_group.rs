@@ -607,9 +607,11 @@ impl RenderOnce for TagGroup {
                     // `aria-relevant` neighbours are recorded omissions —
                     // gpui exposes no live-region builder at all.
                     .when(keep_focus, |el| el.track_focus(&group_focus))
-                    .map(|el| a11y::observe(el, cx, keep_focus.then_some(&group_focus), |el| {
-                        el.a11y_named(a11y::Role::Group, &name)
-                    }))
+                    .map(|el| {
+                        a11y::observe(el, cx, keep_focus.then_some(&group_focus), |el| {
+                            el.a11y_named(a11y::Role::Group, &name)
+                        })
+                    })
                     // `.empty-state` is `p-2 text-sm text-muted`.
                     .p(px(8.))
                     .text_size(px(14.))
@@ -646,11 +648,18 @@ impl RenderOnce for TagGroup {
                 // undefined`. The `role: 'gridcell'` node that hook also
                 // returns has no counterpart element here — this port draws
                 // the tag's contents straight into the row.
-                .map(|el| a11y::observe(el, cx, (!disabled && cursor_index == Some(index)).then_some(&group_focus), |el| {
-                    el.a11y_named(a11y::Role::Row, &a11y::Name::labelled(tag.label.clone()))
-                        .when(selectable, |c| c.a11y_selected(selected))
-                        .a11y_state(ControlState::disabled(disabled))
-                }))
+                .map(|el| {
+                    a11y::observe(
+                        el,
+                        cx,
+                        (!disabled && cursor_index == Some(index)).then_some(&group_focus),
+                        |el| {
+                            el.a11y_named(a11y::Role::Row, &a11y::Name::labelled(tag.label.clone()))
+                                .when(selectable, |c| c.a11y_selected(selected))
+                                .a11y_state(ControlState::disabled(disabled))
+                        },
+                    )
+                })
                 // The row itself owns the roving focus handle. GPUI only
                 // permits an active descendant below a focused container.
                 // Marking this same row as both panics when AccessKit is active.
@@ -821,12 +830,14 @@ impl RenderOnce for TagGroup {
                     .id(remove_id.clone())
                     // useTag names the button from its localized action
                     // followed by the row label via aria-labelledby.
-                    .map(|el| a11y::observe(el, cx, None, |el| {
-                        let action = crate::i18n::ui_string(crate::i18n::UiString::Remove, cx);
-                        let label = format!("{action} {}", tag.label);
-                        el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(label))
-                            .a11y_state(ControlState::disabled(disabled))
-                    }))
+                    .map(|el| {
+                        a11y::observe(el, cx, None, |el| {
+                            let action = crate::i18n::ui_string(crate::i18n::UiString::Remove, cx);
+                            let label = format!("{action} {}", tag.label);
+                            el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(label))
+                                .a11y_state(ControlState::disabled(disabled))
+                        })
+                    })
                     .group("tag-remove")
                     .flex()
                     .items_center()
@@ -845,9 +856,10 @@ impl RenderOnce for TagGroup {
                     let cursor_for_remove = cursor.clone();
                     remove_visual =
                         remove_visual.group_hover("tag-remove", move |s| s.bg(hover_bg));
-                    close = crate::util::track_interaction_on_mouse_down(
-                        close, &removal, |_, cx| cx.stop_propagation(),
-                    )
+                    close =
+                        crate::util::track_interaction_on_mouse_down(close, &removal, |_, cx| {
+                            cx.stop_propagation();
+                        })
                         .track_focus(remove_focus)
                         .cursor(crate::util::interactive_cursor(cx))
                         // React Aria's grid-list stops row key handling while

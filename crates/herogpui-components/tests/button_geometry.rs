@@ -296,54 +296,54 @@ fn height_and_padding_x_beat_the_size_ladder(cx: &mut TestAppContext) {
         let (ladder_before, ladder_after) = (ladder_before.clone(), ladder_after.clone());
         move || {
             gpui::div()
-            .flex()
-            .flex_col()
-            .gap(px(0.))
-            // Heights: the before/after sandwich per button cancels the
-            // column offsets, so the marker difference is that button's box.
-            .child(
-                gpui::div()
-                    .flex()
-                    .flex_col()
-                    .child(marker(&tall_before))
-                    .child(Button::new("geo-tall").size(Size::Lg).height(px(56.)))
-                    .child(marker(&tall_after)),
-            )
-            .child(
-                gpui::div()
-                    .flex()
-                    .flex_col()
-                    .child(marker(&short_before))
-                    .child(Button::new("geo-short").height(px(24.)))
-                    .child(marker(&short_after)),
-            )
-            .child(
-                gpui::div()
-                    .flex()
-                    .flex_col()
-                    .child(marker(&ladder_before))
-                    .child(Button::new("geo-ladder").size(Size::Lg).label(LABEL))
-                    .child(marker(&ladder_after)),
-            )
-            // Padding: the marker beside each button reads the outer width.
-            .child(
-                gpui::div()
-                    .flex()
-                    .child(
-                        Button::new("geo-padded")
-                            .size(Size::Sm)
-                            .padding_x(px(40.))
-                            .label("X"),
-                    )
-                    .child(marker(&padded)),
-            )
-            .child(
-                gpui::div()
-                    .flex()
-                    .child(Button::new("geo-padded-bare").size(Size::Sm).label("X"))
-                    .child(marker(&bare_padded)),
-            )
-            .into_any_element()
+                .flex()
+                .flex_col()
+                .gap(px(0.))
+                // Heights: the before/after sandwich per button cancels the
+                // column offsets, so the marker difference is that button's box.
+                .child(
+                    gpui::div()
+                        .flex()
+                        .flex_col()
+                        .child(marker(&tall_before))
+                        .child(Button::new("geo-tall").size(Size::Lg).height(px(56.)))
+                        .child(marker(&tall_after)),
+                )
+                .child(
+                    gpui::div()
+                        .flex()
+                        .flex_col()
+                        .child(marker(&short_before))
+                        .child(Button::new("geo-short").height(px(24.)))
+                        .child(marker(&short_after)),
+                )
+                .child(
+                    gpui::div()
+                        .flex()
+                        .flex_col()
+                        .child(marker(&ladder_before))
+                        .child(Button::new("geo-ladder").size(Size::Lg).label(LABEL))
+                        .child(marker(&ladder_after)),
+                )
+                // Padding: the marker beside each button reads the outer width.
+                .child(
+                    gpui::div()
+                        .flex()
+                        .child(
+                            Button::new("geo-padded")
+                                .size(Size::Sm)
+                                .padding_x(px(40.))
+                                .label("X"),
+                        )
+                        .child(marker(&padded)),
+                )
+                .child(
+                    gpui::div()
+                        .flex()
+                        .child(Button::new("geo-padded-bare").size(Size::Sm).label("X"))
+                        .child(marker(&bare_padded)),
+                )
+                .into_any_element()
         }
     });
     flush_frame(cx);

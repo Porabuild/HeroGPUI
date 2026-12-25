@@ -1020,9 +1020,15 @@ impl RenderOnce for ColorSlider {
                     .text_color(cx.colors().foreground)
                     // CSS resets the label's *own* opacity to 1. The root's
                     // disabled opacity still applies to both label and output.
-                    .when(self.is_disabled, |row| row.opacity(cx.layout().disabled_opacity))
+                    .when(self.is_disabled, |row| {
+                        row.opacity(cx.layout().disabled_opacity)
+                    })
                     .child(div().child(self.channel.localized_label(cx)))
-                    .child(div().font_features(util::tabular_font_features()).child(output)),
+                    .child(
+                        div()
+                            .font_features(util::tabular_font_features())
+                            .child(output),
+                    ),
             )
             .child(track)
     }

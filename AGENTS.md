@@ -1,7 +1,7 @@
 # HeroGPUI agent guide
 
 HeroGPUI is a native Rust/GPUI port of HeroUI v3.2.7. The repository targets
-Rust 1.100 and the official published `gpui` and `gpui_platform` crates pinned in
+Rust 1.101 and the official published `gpui` and `gpui_platform` crates pinned in
 `Cargo.toml` and `Cargo.lock` at exactly `=0.3.0` (a snapshot of
 `zed@d68056d`). The pin is exact (`=0.3.0`): GPUI is a 0.x crate whose
 point releases can change renderer or API behavior, so a caret would let an
