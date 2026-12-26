@@ -1,6 +1,6 @@
 # Performance
 
-Read this before adding an animation, doing work inside `render`, changing CI
+Read this guide before adding an animation, doing work inside `render`, changing CI
 caches or test steps, or making anything "faster". The general rules and the
 measuring method are in the
 [performance skill](../../skills/herogpui-performance/SKILL.md); this guide adds

@@ -37,8 +37,9 @@ instead of leaving compatibility aliases, no-op builders, or speculative flags.
   `cx.role(..)`, `cx.layout()`).
 - `crates/herogpui-components` owns the component implementations and headless
   behavior tests. Components are builder structs implementing `RenderOnce`.
-- `crates/herogpui` is the facade a consumer depends on, and the only crate a
-  consumer names: it re-exports all of `gpui` at its root, `gpui_platform` as
+- `crates/herogpui` is the only dependency an ordinary app needs.
+  Crates invoking GPUI proc-macros directly also list `gpui = "=0.3.0"`.
+  The facade re-exports all of `gpui` at its root, `gpui_platform` as
   `platform` (and `application`), and each HeroGPUI layer as a feature-gated
   named module (`core`, `theme`, `components`). It also owns the crate-level
   `init` and `prelude`, and its own copy of GPUI's `actions!` macro — the
@@ -74,10 +75,9 @@ Use the narrowest source that actually owns the contract:
 5. Other Zed revisions, GPUI republish versions, or GPUI projects only as
    precedent, never as proof that the pinned version supports an API.
 
-The live `https://heroui.com/react/llms-full.txt` bundle is an input to several
-audits, but tagged source and the checked-in reference metadata establish the
-repository's v3.2.7 contract. A green audit is only evidence for what that audit
-actually reads.
+The audits read the pinned `.shots/heroui-bundle.txt.gz` and tagged archives.
+See [parity](parity.md) before refreshing inputs. Treat the live upstream
+bundle as a moving target.
 
 ## Project invariants
 
@@ -103,9 +103,11 @@ actually reads.
 | Interaction, focus, overlay, or state | Focused behavior binary | Gallery drive for the real path, the interaction sweep, then component suite |
 | Gallery demo or reference metadata | Gallery tests and relevant demo/reference audit | Rebuild, route smoke, focused capture, `bash .shots/regen.sh` |
 | Audit parser or mapping | Run the changed audit against known-positive and known-negative input | Run every `*audit.py` as CI does |
-| Documentation only | Check links, commands, and current file names | No Rust build unless the documentation changes code generation |
+| Agent guides and skills | `python3 .shots/agent_docs_audit.py` | `stale_docs_audit.py`, `package_audit.py` and the website build for guide changes |
+| `llms.txt` | `python3 .shots/llms_audit.py` for inline names | `cargo test --doc -p herogpui` for Rust examples and `bash .shots/regen.sh --check` for derived data |
+| Other prose | Check links, commands and current file names | Check affected generated content |
 
-Before pushing, `python .shots/check_changed.py` runs what the change can break;
+Before pushing, `python3 .shots/check_changed.py` runs what the change can break;
 see [worktrees and local checks](worktrees.md). Normal tests are one-shot. `bacon` is the opt-in persistent check loop; do not
 replace ordinary test commands with watch mode.
 
@@ -143,7 +145,6 @@ unaffected Rust, website, SemVer, or WASM jobs. Its jobs cover:
   wasm-bindgen pass and headless Chrome smoke (`wasm-smoke`).
 
 Do not claim the full gate passed after running only a focused test or one audit.
-For documentation-only changes, verify the documentation, not unrelated Rust.
 
 ## Finish with evidence
 

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { GUIDES, ROOT_AGENTS_MD } from "@/app/docs/ai/_components/guides";
 import { Callout } from "@/components/ui/callout";
 import { CodeBlock } from "@/components/ui/code-block";
 import { PageHeader } from "@/components/ui/page-header";
-import { C, H2, H3, Li, P, Td, Th, Ul } from "@/app/docs/ai/_components/docs";
+import { C, H2, H3, Li, Md, P, Td, Th, Ul } from "@/app/docs/ai/_components/docs";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/nav";
@@ -16,11 +15,6 @@ export const metadata: Metadata = pageMetadata({
     "How the repository layers AGENTS.md, task guides, and scoped rules so coding agents load the right context.",
 });
 
-// Build the copyable guide from its authoritative repository source so this
-// documentation cannot drift from the instructions agents actually receive.
-const ROOT_AGENTS_MD = readFileSync(path.join(process.cwd(), "..", "AGENTS.md"), "utf8");
-// Line count computed from the file above, so the callout below cannot go
-// stale when the guide grows.
 const ROOT_AGENTS_LINES = ROOT_AGENTS_MD.trimEnd().split(/\r?\n/).length;
 
 const LAYERS: Array<[string, string, string]> = [
@@ -31,7 +25,7 @@ const LAYERS: Array<[string, string, string]> = [
   ],
   [
     "Task guides",
-    "docs/agents/*.md (four files)",
+    "docs/agents/*.md",
     "The middle layer, loaded per task. Each guide owns one kind of work and points to the next when a task crosses boundaries.",
   ],
   [
@@ -46,35 +40,12 @@ const LAYERS: Array<[string, string, string]> = [
   ],
 ];
 
-const GUIDES: Array<[string, string, string]> = [
-  [
-    "Workflow and architecture",
-    "workflow.md",
-    "The repository map and source hierarchy — which source owns which claim, down to the pinned React Aria / Stately versions for inherited behavior. Also the project invariants and the change-to-verification matrix below.",
-  ],
-  [
-    "Component implementation",
-    "components.md",
-    "Pinned-GPUI constraints that repeatedly produce plausible-but-wrong component code: controlled/uncontrolled semantics, keyed-state lifetimes, focus and overlay rules, and the headless behavior-test harness patterns.",
-  ],
-  [
-    "Upstream contract and audits",
-    "parity.md",
-    "The pinned upstream contract and the audit suite that checks it — which audit owns which claim, what a recorded omission must look like, and audit-reader integrity (an audit must fail loudly when it cannot find its input; empty input is not a zero-gap result).",
-  ],
-  [
-    "Gallery and visual verification",
-    "gallery.md",
-    "How to rebuild, smoke-test, deep-link, drive real input off-screen, and capture screenshots without stealing the user's desktop — plus the rule that a screenshot proves pixels, not behavior.",
-  ],
-];
-
 export default function AgentsMdPage() {
   return (
     <>
       <PageHeader
         title="AGENTS.md"
-        description="The repository layers a short root instruction file, four task guides, and scoped rules so coding agents load the right context."
+        description="The repository layers a short root instruction file, task guides, and scoped rules so coding agents load the right context."
       />
 
       <P>
@@ -128,7 +99,7 @@ export default function AgentsMdPage() {
         <C>AGENTS.md</C> files.
       </P>
 
-      <H3 id="the-four-task-guides">The four task guides</H3>
+      <H3 id="the-four-task-guides">Task guides</H3>
       <div className="mt-6 overflow-x-auto">
         <table className="w-full border-collapse text-sm leading-6">
           <thead>
@@ -139,13 +110,15 @@ export default function AgentsMdPage() {
             </tr>
           </thead>
           <tbody>
-            {GUIDES.map(([guide, file, owns]) => (
+            {GUIDES.map(({ name, file, owns }) => (
               <tr key={file}>
-                <Td className="whitespace-nowrap font-medium text-foreground">{guide}</Td>
+                <Td className="whitespace-nowrap font-medium text-foreground">{name}</Td>
                 <Td className="whitespace-nowrap">
                   <C>docs/agents/{file}</C>
                 </Td>
-                <Td className="text-muted">{owns}</Td>
+                <Td className="text-muted">
+                  <Md text={owns} />
+                </Td>
               </tr>
             ))}
           </tbody>
@@ -175,9 +148,9 @@ export default function AgentsMdPage() {
         The first paragraph of the root file pins the framework targets: the official crates.io{" "}
         <C>gpui</C> and <C>gpui_platform</C> crates in <C>Cargo.toml</C> and <C>Cargo.lock</C>, with
         Rust {SITE.rustVersion}. Newer upstream APIs are not evidence that an API is available here.
-        Rule three pins the design-system contract the same way: HeroUI 3.2.7 with its React Aria
-        and Stately versions. Check <Link href="/docs/ai/llms-txt">llms.txt</Link> and the task
-        guides before using an API that is not present in the checkout.
+        The design-system contract follows HeroUI 3.2.7 with its pinned React Aria and Stately
+        versions. Check <Link href="/docs/ai/llms-txt">llms.txt</Link> and the task guides before
+        using an API that is not present in the checkout.
       </P>
 
       <H3 id="verification-matches-the-change">Verification matches the change</H3>
@@ -185,10 +158,9 @@ export default function AgentsMdPage() {
         The workflow guide maps each change type to the command that iterates on it and the gate
         required before broad handoff — for example, a Rust logic change iterates with a focused{" "}
         <C>cargo test -p herogpui-components --test &lt;name&gt;</C> and finishes with the component
-        suite, format, lint, and the relevant audits, while a documentation change verifies links
-        and commands rather than compiling Rust. Two integrity rules close the loop: do not claim
-        the full gate passed after running a focused test, and finish with evidence — report which
-        checks ran, which did not, and why.
+        suite, format, lint, and the relevant audits, while guide changes require checking links and
+        commands. For <C>llms.txt</C>, run <C>cargo test --doc -p herogpui</C> to compile the Rust
+        examples. Report which checks ran, which did not, and why.
       </P>
 
       <Callout kind="tip" title="Why the file stays short">

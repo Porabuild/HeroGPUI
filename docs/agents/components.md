@@ -103,18 +103,16 @@ The compiler and clippy enforce type and conversion rules; read their messages.
 
 - The pinned GPUI has no div-level rotate/scale, `select_none`, `grow`, or
   `uppercase`. Verify alternatives against the locked sources (`bash .shots/gpui-src.sh`).
-- Use `ActiveTheme::reduce_motion(cx)` for the reduced-motion preference. It
-  now reads GPUI's own `App::reduce_motion()` global — one flag, so a plain
-  `gpui::Animation` is suppressed too — but keep spelling the trait call
-  explicitly: `cx.reduce_motion()` resolves to GPUI's inherent method, and
-  the source-grep tests pin the unambiguous form.
-- `svg()` does not inherit text color. Set `.text_color(..)` explicitly.
-- A new chrome icon needs a constant in `components/src/icons.rs`, an inline
-  SVG in `components/src/assets.rs` (`assets::tests` fails without it) and a
+- `ActiveTheme::reduce_motion(cx)` reads GPUI's `App::reduce_motion()` flag.
+  Test the rendered reduced-motion path, including changes during an exit.
+- GPUI SVGs need explicit color. When tinting a direct SVG child, preserve
+  any explicit color the caller supplied.
+- A new chrome icon needs a constant in `crates/herogpui-components/src/icons.rs`, an inline
+  SVG in `crates/herogpui-components/src/assets.rs` (`assets::tests` fails without it) and a
   file registration in `gallery/src/assets.rs`. A new Lucide icon is one
   name in `.shots/lucide-icons.txt` followed by
-  `python3 .shots/sync-lucide.py`, which copies the verbatim `lucide-static`
-  file into `components/assets/lucide/` and regenerates `IconName` (see
+  `bash .shots/regen.sh --only lucide`, which copies the verbatim `lucide-static`
+  file into `crates/herogpui-components/assets/lucide/` and regenerates `IconName` (see
   `src/icon.rs`); the gallery serves those through `HeroGpuiAssets`.
 - Custom components that hold children need an explicit `ParentElement::extend`
   implementation.
@@ -162,16 +160,11 @@ The compiler and clippy enforce type and conversion rules; read their messages.
 - Do not forward one root override to every descendant. A tab-list background
   is not a selected-tab background; a slider track is not its value fill. Name
   a part seam when forwarding would be ambiguous.
-- `tests/sx_ownership.rs` keeps the part-scoped inventory: each entry names the
-  function that owns a painted part and the extractor it is ruled against.
-  A *wired* part paints over (or derives from) the surface the root `sx`
-  refines, so its function must read the extractor; an *independent* part
-  sits under a wrapper root it does not paint over — its own control fill,
-  field chrome, a transparent resting row, a detached panel — so its function
-  must not, and its state colour has a named seam instead. Every entry checks
-  its marker exists, so removing a consumer fails the test; scoping is to the
-  enclosing function, so a sibling's extractor call never satisfies another
-  part's entry.
+- `tests/sx_ownership.rs` checks rendered geometry and painted output.
+  Test that root overrides reach the parts that paint the root surface
+  (such as the Tabs tray). Check that independent control fills and hover
+  states still use their own tokens. Run
+  `cargo test -p herogpui-components --test suite_styling sx_ownership::`.
 
 ## Accessibility
 
@@ -184,8 +177,8 @@ The compiler and clippy enforce type and conversion rules; read their messages.
   attaches to each attribute are written once. `.role(..)` is also the theme's
   colour-role method, which is why the port spells the accessibility one `a11y`.
 - Derive the role from the pinned React Aria hook, not from what ARIA "should"
-  be. The hooks are checked in under `web/node_modules` at the versions
-  `parity.md` pins, and each row of `a11y_audit.py` names the one it came from.
+  be. Run `pnpm install --frozen-lockfile` in `web/` to inspect the installed
+  hooks under `web/node_modules`. Each row of `a11y_audit.py` names its hook.
 - A gpui text child carries no element id, so it contributes no accessible
   name. A component whose visible label is text must restate it through
   `a11y::Name`.

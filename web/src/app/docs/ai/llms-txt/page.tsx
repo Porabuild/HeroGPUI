@@ -22,14 +22,14 @@ const LLMS_TXT = readFileSync(path.join(process.cwd(), "..", "llms.txt"), "utf8"
 const LLMS_TXT_LINES = LLMS_TXT.trimEnd().split(/\r?\n/).length;
 const LLMS_TXT_KB = Math.max(1, Math.round(Buffer.byteLength(LLMS_TXT, "utf8") / 1024));
 
-const BUTTON_EXCERPT = `Button::new("save")
-    .child(icon)          // ordered children: leading icon first, then label text
-    .child("Save")
-    .variant(Variant::Primary)
-    .size(Size::Md)
-    .is_pending(true)
-    .full_width(true)
-    .on_press(cx.listener(|this, _, _, cx| this.save(cx)))`;
+const BUTTON_EXCERPT = LLMS_TXT.split(/^## Component API pattern\s*$/m)[1]
+  ?.split(/^```rust\r?$/m)[1]
+  ?.split(/^```\r?$/m)[0]
+  .replace(/^# .*$/gm, "")
+  .trim();
+if (!BUTTON_EXCERPT?.startsWith("Button::new(")) {
+  throw new Error("Missing Button example in llms.txt");
+}
 
 function llmsSectionKey(heading: string): string {
   return heading.replace(/\s+\(\d+\)$/, "");
@@ -41,9 +41,9 @@ function llmsSectionKey(heading: string): string {
 // build time, so the table and the file cannot drift silently.
 const SECTION_DESCRIPTIONS: Record<string, string> = {
   Overview:
-    "The crate layout — the `herogpui` facade (the single dependency, re-exporting GPUI itself), `herogpui-theme` (`ThemeProvider`, `ActiveTheme`), `herogpui-core` (shared enums and OKLCH math), `herogpui-components`, and the gallery app — plus the unsupported legacy names: `content1..4` tokens, numbered color scales, `primary`/`secondary` as colors, the `radius` prop, and components such as `Navbar`, `Image`, `User`, `Spacer`, `Code`, and `Snippet`.",
+    "The crate layout — the `herogpui` facade (the single dependency, re-exporting GPUI itself), `herogpui-theme` (`ThemeProvider`, `ActiveTheme`), `herogpui-core` (shared enums and OKLCH math), `herogpui-components`, and the gallery app — plus the unsupported legacy names: `content1..4` tokens, numbered color scales, `primary`/`secondary` as colors, the universal `radius` prop, and components such as `Navbar`, `Image`, `User`, `Spacer`, `Code`, and `Snippet`.",
   Installation:
-    "The one dependency line, the path/crate/feature table for the facade, and a complete minimal bootstrap: `application()` with `HeroGpuiAssets`, `herogpui::init`, a window with `app_focus_root`, and root background/foreground from tokens with a light/dark toggle. Also the two facade rules an agent has to know: emit `herogpui::actions!` rather than `gpui::actions!`, and expect HeroUI's spelling to win for the eight names GPUI shares with it.",
+    "The one dependency line, the path/crate/feature table for the facade, and a complete minimal bootstrap: `application()` with `HeroGpuiAssets`, `herogpui::init`, a window with `app_focus_root`, and root background/foreground from tokens plus instructions for switching themes. Also the two facade rules an agent has to know: emit `herogpui::actions!` rather than `gpui::actions!`, and expect HeroUI's spelling to win for the eight names GPUI shares with it.",
   Theming:
     "The OKLCH token vocabulary: base tokens (`background`, `muted`, `border`, `focus`, `link`, …), containers (`surface`, `overlay`, `segment`), roles (`accent`, `success`, `warning`, `danger` with derived `soft()`/`soft_hover()`), fields, layout tokens (the radius scale, spacing, shadows, tooltip delays), the custom theme builder, and the color-math helpers.",
   "Prop vocabularies":
@@ -51,7 +51,7 @@ const SECTION_DESCRIPTIONS: Record<string, string> = {
   "Render props":
     "How render props are spelled in Rust: closures that receive the values the component already computes — `Table::indicator`, `Pagination::link`, `InputOTP::slot`, `Dropdown::item_content`, `Slider::thumb`, `TimeField::segment`, `DateField::segment`.",
   "Controlled and uncontrolled":
-    "Every controlled prop is an `Option`; leaving it unset seeds keyed internal state from the matching `default_*`. The full list of controlled/uncontrolled pairs per component, and why `Popover`, `Accordion`, and `Tooltip` take an `id`.",
+    "How to feed callback values back to controlled builders, use `default_*` seeds for uncontrolled state, and distinguish an empty controlled selection from an omitted value.",
   Validation:
     "The `validate` closure contract, `validation_errors`, the `validation::resolve` precedence (controlled `is_invalid`, then `validationErrors`, then `validate`), and how `Form` routes a server `ValidationErrors` record into per-field slots.",
   Accessibility:
@@ -59,13 +59,13 @@ const SECTION_DESCRIPTIONS: Record<string, string> = {
   "Component API pattern":
     "The shape every component shares: `#[derive(IntoElement)]` builders implementing `RenderOnce`, caller-owned state entities (`InputState`, `CalendarState`, `TimeState`, …), and callback signatures with `Arc` for closures that capture shared fields.",
   Components:
-    "The bulk of the file: per-category API rundowns across sixteen subsections (Buttons, Collections, Colors, Controls, Data Display, Date and Time, Feedback, the calendar view model (`calendar_view`), Forms, Layout, Media, Navigation, Overlays, Pickers, Typography, Utilities), naming every documented builder, part, and its Rust spelling. A few related components share one entry, including ToggleButton/ToggleButtonGroup, Disclosure/DisclosureGroup, and the Label/Description/ErrorMessage/FieldError slots.",
+    "Rust builders and parts by category (Buttons, Collections, Colors, Controls, Data Display, Date and Time, Feedback, the calendar view model (`calendar_view`), Forms, Layout, Media, Navigation, Overlays, Pickers, Typography, Utilities). A few related components share one entry, including ToggleButton/ToggleButtonGroup, Disclosure/DisclosureGroup, and the Label/Description/ErrorMessage/FieldError slots.",
   "HeroGPUI extensions":
     "The repository extensions that are not HeroUI v3 APIs: the shared `Disableable` / `Sizable` / `Selectable` builder traits, the `i18n` chrome-string catalogue (`set_locale`, `ui_string`), theme files with a JSON Schema and presets (`serde` feature), the `herogpui::test` kit (`test-support` feature), `VirtualList`, `ContextMenu`, `MenuBar`, `ResizablePanelGroup`, `TreeView`, the Lucide `Icon` / `IconName` set, `HoverCard`, `CommandPalette`, `Sidebar`, `TitleBar` / `WindowBorder`, the `Toolbar` sizing extras, and `Table` column reordering and cell selection.",
   Gallery:
-    "How to run and capture the documentation app: `cargo run -p herogpui-gallery`, the `HEROGPUI_PAGE` / `HEROGPUI_THEME` environment controls, and the screenshot scripts used as the visual-regression source.",
+    "How to run and capture the documentation app: `cargo run -p herogpui-gallery`, the `HEROGPUI_PAGE` / `HEROGPUI_THEME` environment controls, and the capture workflow for visual regression checks.",
   "Code style":
-    "Pinned-GPUI notes that produce wrong code silently: `f32::from(px)` for `Pixels`, no div transforms, `svg()` never inherits text color, block-by-default divs, and `deferred` for paint order.",
+    "Pinned-GPUI notes that produce wrong code silently: `f32::from(px)` for `Pixels`, no div transforms, SVG tinting and explicit colors, block-by-default divs, and `deferred` for paint order.",
   Animation:
     "The `anim` module that maps data-attribute motion onto GPUI: enter/exit/press helpers, the `Motion` timing and easing curves transcribed from the theme's `--ease-*` tokens, reduced-motion gating, and geometric press and zoom techniques.",
   License: "Apache-2.0 for HeroGPUI and HeroUI, with the Copyright 2025 NextUI Inc. attribution.",
@@ -119,7 +119,7 @@ export default function LlmsTxtPage() {
       <P>
         Documentation sites commonly publish two flavours: the index file, and a{" "}
         <C>llms-full.txt</C> bundle containing the entire documentation corpus. HeroUI itself
-        publishes both, and the repository&apos;s audits read HeroUI&apos;s{" "}
+        publishes both, and the repository&apos;s audits read a pinned copy of HeroUI&apos;s{" "}
         <a href="https://heroui.com/react/llms-full.txt" target="_blank" rel="noreferrer">
           heroui.com/react/llms-full.txt
         </a>{" "}
@@ -186,9 +186,9 @@ export default function LlmsTxtPage() {
       <Ul>
         <Li>
           <strong>Use the supported vocabulary.</strong> There is no <C>color</C> × <C>variant</C>{" "}
-          matrix (colors are <C>default | accent | success | warning | danger</C>), no <C>radius</C>{" "}
-          prop, no <C>content1..4</C> surfaces, and components such as <C>Navbar</C> and{" "}
-          <C>Image</C> are not part of the library.
+          matrix (colors are <C>default | accent | success | warning | danger</C>), no universal{" "}
+          <C>radius</C> prop, no <C>content1..4</C> surfaces, and components such as <C>Navbar</C>{" "}
+          and <C>Image</C> are not part of the library.
         </Li>
         <Li>
           <strong>Use the pinned framework assumptions.</strong> The repository targets the official

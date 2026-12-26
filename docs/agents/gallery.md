@@ -6,7 +6,8 @@ does not prove that a route draws without a GPUI panic.
 
 ## Build and smoke
 
-After a component or gallery change, use:
+On macOS use [native_capture.py](../../.shots/native_capture.md) to build and
+capture with hidden Metal. The PowerShell steps below apply to Windows.
 
 ```powershell
 .shots/rebuild.ps1
@@ -20,7 +21,7 @@ denied` after a capture and leave the next screenshot using the old binary.
 
 ### Per-checkout launcher
 
-Every driver launches `<repo>\target\gallery\herogpui-gallery.exe`, where
+Each Windows driver launches `<repo>\target\gallery\herogpui-gallery.exe`, where
 `<repo>` is the checkout that holds the script. `rebuild.ps1` runs
 `cargo build --workspace` there into that checkout's own `target/`, even when
 `CARGO_TARGET_DIR` names a shared folder, and **copies** the image to the
@@ -29,7 +30,7 @@ records the repo root, git `HEAD`, a hash of the working-tree diff and untracked
 files under `crates/ gallery/ examples/ Cargo.toml Cargo.lock`, and the build
 time. `rebuild.ps1` stops only processes running this checkout's launcher.
 
-Before launching, every driver (`smoke`, `drive`, `batch`, `capture`, `capture2`,
+Before launching, each Windows driver (`smoke`, `drive`, `batch`, `capture`, `capture2`,
 `refresh`, `capture-tiles`) calls `Assert-GalleryLauncher` from `control.ps1` and
 refuses when:
 
@@ -60,7 +61,7 @@ GPUI window and leaves nothing to capture.
 
 ## Choose the least intrusive driver
 
-Use `.shots/drive.ps1` for most interaction checks. It posts input to an
+On Windows use `.shots/drive.ps1` for most interaction checks. It posts input to an
 off-screen, unfocused gallery window and captures with `PrintWindow`, so it does
 not take over the user's desktop.
 

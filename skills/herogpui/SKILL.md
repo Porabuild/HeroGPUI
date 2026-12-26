@@ -22,7 +22,7 @@ This skill is for HeroGPUI only. Do not apply HeroUI v2 APIs, do not invent a CS
 | Shared look | One-off layout |
 | --- | --- |
 | `ThemeBuilder::components` defaults and named recipes | Instance `sx` for placement, width, flex |
-| `Button::recipe("compact").recipe("muted")` | `Button::new(id).sx(\|el\| el.w(px(120.)))` |
+| `Button::new(id).recipe("compact").recipe("muted")` | `Button::new(id).sx(\|el\| el.w(px(120.)))` |
 
 Precedence, resolved **live** from the active `ThemeProvider` each frame (not captured when the builder is constructed):
 
@@ -40,12 +40,32 @@ Do not invent Poratake-specific or app-specific field names in the library. App 
 
 ## Installation
 
+This checkout pins Rust 1.101.0. Check the selected release's `rust-version`
+when consuming the published crate. The facade re-exports official `gpui` and
+`gpui_platform` at `=0.3.0`.
+
 ```toml
 herogpui = "0.17"
 ```
 
-```rust
+Use `herogpui::actions!` for unit actions. Direct GPUI proc-macros such as
+`#[gpui::test]` and `#[derive(IntoElement)]` require `gpui = "=0.3.0"` in
+the invoking crate's dev-dependencies or dependencies, respectively.
+
+```rust,no_run
 use herogpui::*;
+
+struct MyRoot;
+
+impl Render for MyRoot {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let root = div().size_full()
+            .bg(cx.colors().background)
+            .text_color(cx.colors().foreground)
+            .child(Button::new("save").label("Save"));
+        app_focus_root(root, window, cx)
+    }
+}
 
 fn main() {
     application().with_assets(HeroGpuiAssets).run(|cx: &mut App| {
@@ -64,23 +84,22 @@ fn main() {
 ## ThemeProvider and the theme builder
 
 ```rust
-use herogpui::prelude::*;
+use herogpui::*;
 use herogpui::core::oklch;
 use herogpui::theme::snow;
 
-herogpui::theme::set_theme(
-    Theme::builder("brand", Theme::dark())
+fn apply_brand(cx: &mut App) {
+    let brand = Theme::builder("brand", Theme::dark())
         .accent(oklch(0.55, 0.23, 295.0))
         .role(Color::Success, oklch(0.73, 0.19, 150.0), snow())
         .radius(px(6.)) // field_radius follows at 1.5×
-        .components(/* see below */)
-        .build(),
-    cx,
-);
-
-herogpui::theme::use_theme("dark", cx);
-herogpui::theme::toggle_light_dark(cx);
+        .build();
+    set_theme(brand, cx);
+}
 ```
+
+Use `use_theme("dark", cx)` to activate a registered theme and handle the
+returned `Result`. Use `toggle_light_dark(cx)` for a light/dark switch.
 
 Read tokens with `ActiveTheme`: `cx.colors()`, `cx.role(Color::Accent)`, `cx.layout()`, `cx.components()`, `cx.theme()`.
 
@@ -91,7 +110,7 @@ Sparse JSON overrides exist behind the `serde` feature (`ThemeDocument`), includ
 ## ComponentThemes and `.recipe()`
 
 ```rust
-use herogpui::prelude::*;
+use herogpui::*;
 
 let components = ComponentThemes::default()
     .slider(ComponentTheme::new(SliderStyle::default().radius(px(9999.))))
@@ -151,78 +170,39 @@ let components = ComponentThemes::default()
             .recipe("compact", TextFieldStyle::default().height(px(28.)).text_size(px(12.))),
     );
 
-Theme::builder("app", Theme::light())
+let app_theme = Theme::builder("app", Theme::light())
     .components(components)
     .build();
 ```
 
-Call-site stacking:
+Pass `app_theme` to `set_theme(app_theme, cx)` after initialization.
+Stack recipes in the order they should apply.
 
 ```rust
-Button::new("ok").label("OK").recipe("compact").recipe("muted");
-Select::new("lang", items).recipe("compact");
-Menu::new("tray", items).recipe("compact").recipe("accent");
-Slider::new("vol", 0.5).recipe("pill");
-Input::new(&state).recipe("search");
+use herogpui::*;
+
+fn actions(items: Vec<MenuItem>) -> impl IntoElement {
+    div()
+        .child(Button::new("ok").label("OK").recipe("compact").recipe("muted"))
+        .child(Menu::new("tray", items).recipe("compact").recipe("accent"))
+}
 ```
 
-### Changes in 0.17.1
+### Current API and migration notes
 
-Existing 0.17 code remains compatible.
-
-- `Spinner`, `Skeleton`, indeterminate `ProgressBar` / `ProgressCircle` and the text caret no longer render the enclosing view on every display frame. Spinners with the same duration, and skeletons, now move in step.
-- `Calendar` and `RangeCalendar` redraw faster: one month heading is built per month shown, not per day cell.
-
-### Changes in 0.17.0
-
-- **Breaking (`herogpui-components`):** `anim::hover_fade` now takes 6 parameters with `HoverFadeSpec::new((idle, hovered))` instead of 8 positional parameters.
-- Serializable `ThemeDocument::components` recipes across all 19 `ComponentThemes` style documents (`serde`), `ThemeDocument::from_theme`, and `ThemeBuilder::refine_components`.
-- `TabItem::trigger_fn` (`TabTriggerState`) for stateful custom/icon-only tab triggers, `herogpui_core::composite_over` for Porter-Duff source-over compositing, and optional foreground tokens on `TabsStyle` (`tab_foreground`, `tab_hover_foreground`, `selected_foreground`), `SelectStyle` (`row_foreground`, `row_hover_foreground`), and `TableStyle` (`row_foreground`, `row_hover_foreground`, `selected_row_foreground`).
-
-### Changes in 0.16.0
-
-- Migrated from `gpui-pre` `=0.3.11` to official `gpui` `=0.3.0` and `gpui_platform` `=0.3.0`, and bumped the minimum Rust version to 1.100 (`rust-toolchain.toml` 1.100.0).
-- Crates directly invoking GPUI proc-macros (`#[gpui::test]`, `#[derive(IntoElement)]`, etc.) must also list `gpui = "=0.3.0"`; ordinary apps using HeroGPUI components and `herogpui::actions!` still need only `herogpui`.
-
-### Fixes in 0.15.5
-
-These fixes are included in HeroGPUI 0.15.5. Existing 0.15.x code remains compatible.
-
-- `Slider`, `ColorSlider`, and `ColorArea` thumbs no longer jump to the pointer when grabbed off-center.
-- `Dropdown`/`Menu` panel entry and exit motion now continues smoothly from the visible frame when interrupted or reopened mid-exit, rather than snapping.
-
-### Fixes in 0.15.4
-
-These fixes are included in HeroGPUI 0.15.4.
-
-- In-window `Tooltip` shrinks its 8px viewport inset proportionally when a tooltip fits inside a compact window (such as a 52px bar) without room for 8px margins on both sides, preventing bottom/right edge clipping.
-
-### Fixes in 0.15.3
-
-These fixes are included in HeroGPUI 0.15.3.
-
-- `SliderSize::Sm` increases its rail to 8px and knob to 14px inside an 18px interactive hit box (both horizontal and vertical) so clicks and drags anywhere on the overhanging handle register reliably while `SliderSize::Md` stays identical to HeroUI v3.2.7.
-- In-window `Tooltip` popups measure their trigger, flip across the primary axis, clamp within the viewport with an 8px margin, wrap overly wide tokens on narrow viewports, and paint above popovers and menus.
-
-### APIs added in 0.15.2
-
-These APIs are included in HeroGPUI 0.15.2.
-
-- `Tooltip::{presenter_mode, presenter, exclude_from_capture}` with `TooltipPresenter`, `TooltipPresenterMode`, `TooltipPresentationRequest`, `SeparateWindowTooltipPresenter` and `position_tooltip_popup` route tooltips through a popup or native surface while HeroGPUI keeps the hover, focus, delay and Escape lifecycle.
-- `Select::fit_panel_width` and `Select::intrinsic_panel_width` size the menu to its icons, labels and indicators.
-- `TooltipStyle`, `PopoverStyle`, `TextAreaStyle` and `TabsStyle` join `ComponentThemes`; `.recipe(..)` is also on `Tooltip`, `Popover`, `TextArea` and `Tabs`. `set_unknown_recipe_diagnostic_handler` reports unknown recipe names.
-
-### APIs added in 0.15.1
-
-These APIs are included in HeroGPUI 0.15.1.
-
-- `Select::item_content(|key, selected, window, cx| ..)` replaces visible option content while preserving collection labels and typeahead. `panel_gap(px)` and `panel_min_width(px)` also resolve through SelectStyle recipes.
-- `ColorSwatchPicker::sx` customizes the group layout. Keyboard columns follow the rendered allocation.
-- `Popover::panel_width(px)` sizes the panel and its motion together; `aria_label` names a dialog without adding a heading. `Modal::panel_width(px)` and `padding(px)` override its preset width and inset.
-- `Switch::control_scale(f32)` scales the painted control and thumb while keeping layout, labels and the activation target stable.
-- Button, standalone ToggleButton and CloseButton apply painted styles to the skin and placement/opacity to the resting slot. Explicit builders beat theme metrics; instance `sx` wins last.
-- Pressable roots expose the `Button` keyboard context; open Popovers expose `Popover`. Scope application shortcuts so native controls own Enter and their list navigation.
-- For short option lists, use natural ListBox rows. `row_height` enables virtualization with its own viewport; set an explicit viewport bound when virtualization is needed.
+- Use `anim::hover_fade(el, id, spec, round_corners, window, cx)` with
+  `anim::HoverFadeSpec::new((idle, hovered))` before adding children.
+- Use `TabItem::trigger_fn` with `TabTriggerState` for stateful tab content.
+  Set foreground tokens through `TabsStyle`, `SelectStyle` and `TableStyle`.
+  Use `herogpui::core::composite_over` when blending translucent surfaces.
+- Set dialog semantics with `DialogRole`, input group semantics with
+  `InputGroupRole` and calendar headings with `DateFormatOptions`.
+- Enable `test-support` for `herogpui::test::TestWindowExt`. With components
+  enabled, `get_by_role` and `click_by_role` use AccessKit roles and names.
+- Enable `watch` for native theme hot reload. Load the directory first with
+  `load_themes_dir` and retain the `ThemeWatcher` from `watch_themes_dir`.
+- See `docs/migration-0.17.md` for the upgrade from 0.16 and `CHANGELOG.md`
+  for release history.
 
 ### Public types and methods
 
@@ -233,7 +213,7 @@ These APIs are included in HeroGPUI 0.15.1.
 - Under `serde`, `ThemeDocument::components` (`ComponentThemesDocument`), `ComponentColorValue` (`"token"`, `"#hex"` / `"oklch(...)"`, or `{ "token": "...", "alpha": 0.15 }`), and `ThemeDocument::from_theme` round-trip pure-data themes and recipes.
 - Style fields are all `Option`. Unset keeps stock.
   - `SliderStyle` / `SwitchStyle`: `radius`
-  - `SelectStyle`: `variant`, `height`, `padding_x`, `trigger_text_size`, `row_height`, `row_padding_x`, `row_padding_y`, `row_text_size`, `panel_padding`, `radius`, `row_hover_bg`, `row_foreground`, `row_hover_foreground`, `is_bare`
+  - `SelectStyle`: `panel_gap`, `panel_min_width`, `variant`, `height`, `padding_x`, `trigger_text_size`, `row_height`, `row_padding_x`, `row_padding_y`, `row_text_size`, `panel_padding`, `radius`, `row_hover_bg`, `row_foreground`, `row_hover_foreground`, `is_bare`
   - `MenuStyle`: `panel_min_width`, `panel_max_width`, `panel_max_height`, `panel_padding`, `panel_gap`, `row_height`, `row_padding_x`, `row_padding_y`, `row_text_size`, `row_gap`, `row_hover_bg`, `row_hover_foreground`, `radius`, `animate_entry`
   - `TextFieldStyle`: `variant`, `height`, `padding_x`, `text_size`, `radius`, `is_bare`, `background`, `foreground`, `placeholder`
   - `ButtonStyle`: `variant`, `size`, `radius`, `background`, `foreground`, `hover_bg`, `hover_foreground`, `pressed_bg`, `pressed_foreground`, `disabled_foreground`, `style`
@@ -245,7 +225,9 @@ These APIs are included in HeroGPUI 0.15.1.
 
 ## Fetching crate docs
 
-There is no separate HeroGPUI documentation site to scrape. Read:
+Start with the [HeroGPUI docs](https://porabuild.com/herogpui) or
+[the published reference](https://porabuild.com/herogpui/llms.txt).
+For code tied to a specific checkout, use its local sources.
 
 1. **`llms.txt`** at the repository root — the public component API reference.
 2. **Rustdoc** for the workspace crates:
@@ -267,11 +249,26 @@ Do not invent URLs, fetch scripts, or a CSS class catalog. HeroUI's `heroui.com`
 
 Builders implement `RenderOnce`. Interactive elements need unique ids. Callbacks cloned into GPUI closures are `Arc<dyn Fn ...>`. Variants are semantic (`Primary`, `Secondary`, `Tertiary`, `Danger`, …), not raw colours.
 
+Keep a separate state entity per live input and retain it across renders.
+For controlled props, store the callback value and pass it back on the next
+render. Use `default_*` to seed uncontrolled state.
+
 ```rust
-Button::new("save")
-    .label("Save")
-    .variant(Variant::Primary)
-    .recipe("compact");
+use herogpui::*;
+
+struct Settings { agreed: bool }
+
+impl Render for Settings {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        Checkbox::new("terms")
+            .is_selected(self.agreed)
+            .on_change(cx.listener(|this, agreed: &bool, _, cx| {
+                this.agreed = *agreed;
+                cx.notify();
+            }))
+            .label("Accept terms")
+    }
+}
 ```
 
 ---
@@ -285,7 +282,7 @@ enclosing view.
   animation: they already limit how often your view renders.
 - Write your own endless animations as `.repeat_synced().with_steps(n)`, about 40
   steps a second for a fade and 80 for a moving edge. Spin an svg with
-  `Svg::with_timed_transformation`, which renders nothing.
+  `Svg::with_timed_transformation` to avoid rerendering the view.
 - Do not build formatters, parse or highlight inside `render`. Build once and
   cache the result.
 

@@ -65,9 +65,11 @@ is stored in GitHub.
 2. In `CHANGELOG.md`, set the release heading to `## [X.Y.Z] - YYYY-MM-DD`
    with the actual release date, point `[Unreleased]` at `vX.Y.Z...HEAD` and
    add the `[X.Y.Z]` compare link. Bump `"version"` in `web/package.json` to
-   the same value, and set `version` in `skills/herogpui/SKILL.md`'s
-   frontmatter to it (`package_audit.py` checks that it equals
-   `[workspace.package].version`). Then run `bash .shots/regen.sh` so
+   the same value. Update the version in the `llms.txt` introduction and
+   `skills/herogpui/SKILL.md` frontmatter. On minor or major bumps, also update
+   the install lines in both files and `README.md`. Check the pins with
+   `python3 .shots/agent_docs_audit.py` and `python3 .shots/package_audit.py`.
+   Then run `bash .shots/regen.sh` so
    `web/src/data/releases.json` and the other generated files are regenerated
    (and `bash .shots/regen.sh --check` passes).
 3. If the release has breaking or behaviour changes, write or extend

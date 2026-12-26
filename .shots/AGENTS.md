@@ -14,9 +14,9 @@ running a driver.
   as well as the passing repository result.
 - Keep tagged inputs pinned to HeroUI v3.2.7 and inherited behavior evidence
   pinned to the versions in the root parity guide.
-- Drivers must capture the GPUI window with `PrintWindow`, never the user's
-  screen. Prefer off-screen posted input; foreground capture is opt-in because it
-  interrupts the user.
+- Capture only the gallery window. Use hidden Metal on macOS or off-screen
+  `PrintWindow` on Windows through [native_capture.py](native_capture.md).
+  Foreground capture interrupts the user and requires permission.
 - Do not copy route, prop, metric, or coverage totals into documentation. Let the
   current scripts report them.
 

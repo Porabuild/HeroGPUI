@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { GUIDES, guideSource } from "@/app/docs/ai/_components/guides";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { C, H2, Md, P, Td, Th } from "@/app/docs/ai/_components/docs";
@@ -10,35 +9,8 @@ export const metadata: Metadata = pageMetadata({
   path: "/docs/ai/task-guides",
   title: "Task guides",
   description:
-    "The four agent task guides in docs/agents: what each owns, when to load it, and the change-to-verification matrix.",
+    "When to load each agent guide in docs/agents and how to verify the changes you make.",
 });
-
-// Read the guides at build time so this page cannot drift from the
-// instructions agents actually receive. The "when" line under each guide is
-// the guide's own opening sentence; the verification matrix is parsed out of
-// workflow.md rather than copied.
-function guideSource(file: string): string {
-  return readFileSync(path.join(process.cwd(), "..", "docs", "agents", file), "utf8");
-}
-
-const WORKFLOW_MD = guideSource("workflow.md");
-const COMPONENTS_MD = guideSource("components.md");
-const PARITY_MD = guideSource("parity.md");
-const GALLERY_MD = guideSource("gallery.md");
-
-/** The guide's opening "Read this guide …" sentence, joined across line wraps. */
-function readWhen(source: string): string {
-  const lines = source.split(/\r?\n/);
-  const start = lines.findIndex((line) => line.startsWith("Read this guide"));
-  const paragraph: string[] = [];
-  for (const line of lines.slice(start)) {
-    if (line.trim().length === 0) break;
-    paragraph.push(line.trim());
-  }
-  const joined = paragraph.join(" ");
-  const end = joined.indexOf(". ");
-  return end === -1 ? joined : joined.slice(0, end + 1);
-}
 
 /** The change-to-verification table under "Verification by change type". */
 function verificationRows(source: string): Array<[string, string, string]> {
@@ -56,51 +28,25 @@ function verificationRows(source: string): Array<[string, string, string]> {
   return rows;
 }
 
-const GUIDES: Array<{ name: string; file: string; when: string; owns: string }> = [
-  {
-    name: "Workflow and architecture",
-    file: "workflow.md",
-    when: readWhen(WORKFLOW_MD),
-    owns: "Repository map, source hierarchy, scope discipline, project invariants, and the change-to-verification matrix below. Start here for every implementation task.",
-  },
-  {
-    name: "Component implementation",
-    file: "components.md",
-    when: readWhen(COMPONENTS_MD),
-    owns: "Component model and controlled state, state lifetime, events and focus, overlays, layout and animation, virtual collections, and the headless behavior-test harness.",
-  },
-  {
-    name: "Upstream contract and audits",
-    file: "parity.md",
-    when: readWhen(PARITY_MD),
-    owns: "Pinned upstream contract, the audit suite and which audit owns which claim, API ownership and omission rules, and audit-reader integrity.",
-  },
-  {
-    name: "Gallery and visual verification",
-    file: "gallery.md",
-    when: readWhen(GALLERY_MD),
-    owns: "Rebuild and smoke scripts, off-screen and foreground input drivers, deep links and environment controls, screenshot integrity, and behavioral proof.",
-  },
-];
-
-const VERIFICATION_ROWS = verificationRows(WORKFLOW_MD);
+const VERIFICATION_ROWS = verificationRows(guideSource("workflow.md"));
+if (!VERIFICATION_ROWS.length) throw new Error("Missing workflow verification matrix");
 
 export default function TaskGuidesPage() {
   return (
     <>
       <PageHeader
         title="Task guides"
-        description="Four guides under docs/agents/ carry the per-task detail behind AGENTS.md. An agent loads the guide for the work at hand."
+        description="Choose the guides that apply to your task and check the verification steps for each change."
       />
 
       <P>
         The root <C>AGENTS.md</C> names the rules every task shares. The guides hold the detail that
         only some tasks need, so each task reads the root file plus the guide for its kind of work.
-        Scoped <C>AGENTS.md</C> files under <C>.shots/</C>, <C>crates/herogpui-components/</C>, and{" "}
-        <C>gallery/</C> add local rules and link back to the guide that owns their topic.
+        Scoped <C>AGENTS.md</C> files under <C>.shots/</C>, <C>crates/herogpui-components/</C>,{" "}
+        <C>gallery/</C>, and <C>web/</C> add local rules.
       </P>
 
-      <H2 id="the-four-guides">The four guides</H2>
+      <H2 id="the-four-guides">Guides by task</H2>
       <div className="mt-6 overflow-x-auto">
         <table className="w-full border-collapse text-sm leading-6">
           <thead>
@@ -121,7 +67,9 @@ export default function TaskGuidesPage() {
                 <Td className="text-muted">
                   <Md text={guide.when} />
                 </Td>
-                <Td className="text-muted">{guide.owns}</Td>
+                <Td className="text-muted">
+                  <Md text={guide.owns} />
+                </Td>
               </tr>
             ))}
           </tbody>
