@@ -143,5 +143,14 @@
     "guard_kind": "audit",
     "guard_path": ".shots/theme_serde_audit.py",
     "guard_marker": "SERDE UNTESTED"
+  },
+  {
+    "id": "agent-version-drift",
+    "date": "2026-12-26",
+    "what": "The skill still pointed to an older Rust toolchain and llms.txt omitted the checkout pin.",
+    "root_cause": "The release audit checked skill metadata and a dependency line but missed version claims in the text.",
+    "guard_kind": "audit",
+    "guard_path": ".shots/agent_docs_audit.py",
+    "guard_marker": "def check_versions"
   }
 ]

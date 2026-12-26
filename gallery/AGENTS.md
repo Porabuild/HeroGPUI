@@ -23,8 +23,9 @@ reference metadata.
   HeroUI v3.2.7.
 - Do not hard-code the current release page or route totals; derive them from
   workspace metadata and the page registry.
-- Use `.shots/rebuild.ps1` before smoke/capture so a locked executable cannot
-  leave you testing stale code.
+- Use [native_capture.py](../.shots/native_capture.md) for hidden Metal captures
+  on macOS. Run `.shots/rebuild.ps1` before Windows smoke and capture scripts
+  to refresh this checkout's stamped launcher.
 
 Run the relevant example/demo/reference audit, focused gallery tests, route
 smoke, and a focused visual/behavior drive appropriate to the change.

@@ -1,7 +1,7 @@
 # HeroGPUI agent guide
 
-HeroGPUI is a native Rust/GPUI port of HeroUI v3.2.7. The repository targets
-Rust 1.101 and the official published `gpui` and `gpui_platform` crates pinned in
+HeroGPUI is a native Rust/GPUI port of HeroUI v3.2.7. This checkout pins
+Rust 1.101.0 and the official published `gpui` and `gpui_platform` crates in
 `Cargo.toml` and `Cargo.lock` at exactly `=0.3.0` (a snapshot of
 `zed@d68056d`). The pin is exact (`=0.3.0`): GPUI is a 0.x crate whose
 point releases can change renderer or API behavior, so a caret would let an
@@ -47,19 +47,19 @@ cargo check --workspace
 cargo test -p herogpui-components
 cargo fmt --all -- --check
 bash .shots/lint.sh
-python .shots/check_changed.py   # before pushing: only what the change can break
+python3 .shots/check_changed.py   # before pushing, use --list to preview
 ```
 
-Each checkout builds into its own `target/`, so worktrees are safe side by side;
-see [worktrees and local checks](docs/agents/worktrees.md).
+Use Python 3.11+ (`python` on Windows). Each checkout isolates intermediates in
+`target/`. Leave `CARGO_TARGET_DIR` unset to isolate finished binaries too.
 `.shots/lint.sh` is the lint gate CI runs: workspace-lint inheritance, clippy
 with warnings denied, and cargo-deny when installed.
 For Windows shells, `.shots/lint.ps1` only forwards to `.shots/lint.sh`.
 
-Use a focused test binary while iterating. After a component or gallery change,
-build with `.shots/rebuild.ps1`; the gallery executable is often locked after a
-smoke or capture run. Select gates from the workflow matrix; reserve the full
-CI-shaped set for release-facing code changes or an explicit request.
+Iterate with a focused test from the [feature map](docs/agents/feature-map.json).
+For captures use `python3 .shots/native_capture.py` (hidden Metal on macOS,
+stamped launcher on Windows). Run `.shots/rebuild.ps1` before Windows drivers.
+Select gates from the workflow matrix.
 
 ## Task guides
 
@@ -69,15 +69,19 @@ CI-shaped set for release-facing code changes or an explicit request.
   events, focus, overlays, layout, and behavior-test patterns.
 - [Parity and audits](docs/agents/parity.md) — pinned upstream contract,
   audit selection, omission rules, and audit-reader integrity.
-- [Performance](docs/agents/performance.md) — read before adding an animation,
-  work inside `render`, a CI cache or test step, or any optimisation.
-- [Gallery and visual verification](docs/agents/gallery.md) — rebuild, smoke,
-  deep links, off-screen input, screenshots, and focus-sensitive capture.
-- [Web gallery (wasm32) build](docs/agents/wasm.md) — read only for
-  `crates/herogpui-web`, `.shots/build-wasm.sh`, or wasm CI work.
+- [Performance](docs/agents/performance.md) — animation, render costs, CI
+  caches, test steps and benchmarking.
+- [Gallery and visual verification](docs/agents/gallery.md) — native builds, smoke
+  tests, deep links, off-screen input and capture.
+- [Web gallery (wasm32) build](docs/agents/wasm.md) — browser embedding,
+  build inputs, artifact verification and wasm CI.
+- [Worktrees and local checks](docs/agents/worktrees.md) — build isolation,
+  cache seeding and checks before pushing.
 
-`llms.txt` is the public component API reference. It supplements the
-task guides; it does not replace reading the implementation and tests.
+[llms.txt](llms.txt) supplements the implementation and tests. Keep the
+[development skill](skills/herogpui/SKILL.md) aligned with it. For reference
+edits run `python3 .shots/llms_audit.py` and `cargo test --doc -p herogpui`.
+Check guide links and versions with `python3 .shots/agent_docs_audit.py`.
 
 ## Keep component surfaces in sync
 
@@ -92,7 +96,7 @@ changes, update the complete affected surface in the same change:
   `web/src/data/rust-examples.json`.
 
 Regenerate every generated artifact (website data, wasm manifest, font
-subsets, Lucide set, parity inventory and coverage report) with
+subsets, Lucide set, feature map, parity inventory and coverage report) with
 `bash .shots/regen.sh`, and verify with `bash .shots/regen.sh --check`; it runs
 the generators in dependency order (`--list`, `--only a,b`). Do not hand-edit
 generated files.

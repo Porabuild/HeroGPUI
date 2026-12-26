@@ -256,8 +256,8 @@ audit parser, shared metadata table, or release surface changes.
   `util::interaction`/`util::track_interaction`. Attach the tracking handlers
   only when a render closure is configured because hover/press state costs a
   frame and another event binding.
-- A recorded omission must name the real limitation: no accessibility tree, no
-  CLDR locale data, browser-only hints, HTTP form transport, a single-valued
+- A recorded omission must name the real limitation: an unavailable AccessKit role,
+  missing locale data, browser-only hints, HTTP form transport, a single-valued
   enum, or a genuinely missing mode. "GPUI cannot" requires checking the pinned GPUI
   source first.
 - Remove no-op builders. Do not keep a public promise just to make an audit row
@@ -279,7 +279,7 @@ exceptions belong in their specific tables (`WONT_DEMO`, `NEEDS_FEATURE`,
 An audit must fail loudly when it cannot locate an expected page, section,
 table, source block, owner, or symbol. Empty input is not a zero-gap result.
 
-Logical module names such as `color_picker.rs`, `date_picker.rs`, and
+Logical module names such as `input.rs`, `select.rs`, `slider.rs`, `table.rs`, and
 `reference_metadata.rs` still key the tables after those modules became
 directories. Read them through `.shots/component_source.py` (or
 `web/scripts/lib/gallery-source.mjs`); do not `open()` the historical

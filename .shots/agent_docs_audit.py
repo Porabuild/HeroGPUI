@@ -1,8 +1,9 @@
 """Keep agent guidance short and its pointers alive.
 
-Advisory prose is the weakest constraint and rots. Two mechanical checks keep
+Advisory prose is the weakest constraint and rots. Mechanical checks keep
 it from bloating and from pointing at things that no longer exist:
 
+  * version claims in the root guide, skill and API reference match the pins.
   * a line budget per always-loaded file (root AGENTS.md and the scoped
     AGENTS.md files). Raising a budget is a deliberate edit to BUDGETS here;
     prefer moving prose into a task guide under docs/agents/ or deleting a
@@ -23,6 +24,9 @@ import json
 from pathlib import Path
 import re
 import sys
+import tomllib
+
+from bundle import PINNED_RELEASE
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -56,7 +60,7 @@ GUARD_KINDS = ('clippy', 'audit', 'test', 'gitattributes', 'ci', 'removed')
 
 # Files whose links and backticked paths are checked.
 CHECKED = ('AGENTS.md', 'docs/agents/*.md', '.shots/AGENTS.md',
-           'crates/*/AGENTS.md', 'gallery/AGENTS.md', 'web/AGENTS.md')
+           'crates/*/AGENTS.md', 'gallery/AGENTS.md', 'web/AGENTS.md', 'skills/*/SKILL.md', 'llms.txt')
 
 ROOTS = ('.shots/', '.github/', 'crates/', 'docs/', 'gallery/', 'web/', 'skills/')
 # Generated or ignored output a fresh clone does not contain.
@@ -123,6 +127,30 @@ def check_file(path, root=ROOT):
             found = repo_path(token)
             if found and not (root / found).exists():
                 problems.append((rel, number, 'missing path: %s' % found))
+    return problems
+
+
+def check_versions(root=ROOT):
+    workspace = tomllib.loads((root / 'Cargo.toml').read_text(encoding='utf-8'))['workspace']
+    channel = tomllib.loads((root / 'rust-toolchain.toml').read_text(encoding='utf-8'))['toolchain']['channel']
+    version = workspace['package']['version']
+    pins = {
+        r'Rust (\d+\.\d+(?:\.\d+)?)': channel,
+        r'HeroUI (v\d+\.\d+\.\d+)': PINNED_RELEASE,
+        r'`(?:gpui = ")?(=\d+\.\d+\.\d+)"?`': workspace['dependencies']['gpui']['version'],
+    }
+    problems = []
+    for rel in ('AGENTS.md', 'llms.txt', 'skills/herogpui/SKILL.md'):
+        text = (root / rel).read_text(encoding='utf-8')
+        checks = pins.copy()
+        if rel == 'llms.txt':
+            checks[r'HeroGPUI (\d+\.\d+\.\d+)'] = version
+        if rel == 'skills/herogpui/SKILL.md':
+            checks[r'^herogpui\s*=\s*"([^"]+)"$'] = version.rsplit('.', 1)[0]
+        for pattern, expected in checks.items():
+            found = {m.group(1) for m in re.finditer(pattern, text, re.M)}
+            if found != {expected}:
+                problems.append((rel, 0, f'expected version {expected}, found {sorted(found)}'))
     return problems
 
 
@@ -275,6 +303,25 @@ def self_test():
         if empty != ['web/AGENTS.md']:
             failures.append('a glob matching nothing was not reported')
 
+        (root / 'Cargo.toml').write_text(
+            '[workspace.package]\nversion = "1.2.3"\n[workspace.dependencies]\ngpui = { version = "=0.3.0" }\n',
+            encoding='utf-8')
+        (root / 'rust-toolchain.toml').write_text('[toolchain]\nchannel = "1.101.0"\n', encoding='utf-8')
+        skill = root / 'skills/herogpui/SKILL.md'
+        skill.parent.mkdir(parents=True)
+        reference = root / 'llms.txt'
+        current = f'HeroUI {PINNED_RELEASE} Rust 1.101.0 `=0.3.0`\n'
+        bad.write_text(current, encoding='utf-8')
+        reference.write_text(current + 'HeroGPUI 1.2.3', encoding='utf-8')
+        skill.write_text(current + 'herogpui = "1.2"\n', encoding='utf-8')
+        if check_versions(root):
+            failures.append('matching versions flagged')
+        bad.write_text(current + 'Rust 1.100.0', encoding='utf-8')
+        reference.write_text(current.replace('`=0.3.0`', '`gpui = "=0.2.2"`') + 'HeroGPUI 1.2.2', encoding='utf-8')
+        skill.write_text(current.replace(PINNED_RELEASE, 'v0.0.0'), encoding='utf-8')
+        if len(check_versions(root)) != 5:
+            failures.append('missing, conflicting or outdated versions escaped the check')
+
     for failure in failures:
         print('! self-test: ' + failure)
     if failures:
@@ -292,7 +339,7 @@ def main():
     files, empty = checked_files()
     for pattern in empty:
         print('AUDIT READER ERROR: no file matches %s' % pattern)
-    problems = check_budgets() + check_ledger()
+    problems = check_budgets() + check_ledger() + check_versions()
     for path in files:
         problems.extend(check_file(path))
     print('files checked        : %d' % len(files))

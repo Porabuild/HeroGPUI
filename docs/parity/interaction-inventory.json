@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "recorded_on": "2026-12-25",
+  "recorded_on": "2026-12-26",
   "upstream": {
     "repository": "https://github.com/heroui-inc/heroui",
     "baseline_tag": "v3.2.6",
@@ -30591,7 +30591,7 @@
     "sha256": "709083f4488173176b3c4f3a1dd2ffb762b3140aab4ec61f0503001bd8e7681a"
   },
   "source_snapshot": {
-    "sha256": "f97f66a785fb66e2d6c3dbd4475533d53a56bd85387813558d9d8b45c0613f3f",
+    "sha256": "e2ddab002ce01e0c79d317d6c0369e207ca12b3796db332e260b6e7701ff16ba",
     "files": {
       ".cargo/config.toml": "0fc976ef0d9114317b5bdc6462a7e761fec51009f00ce61c182816f852811d28",
       ".gitattributes": "9f655a62e0481ce2ce6b4cb7d1232cdd7c3780b684c456dbf1a7e6e35eff2fc3",
@@ -31306,9 +31306,10 @@
       "web/pnpm-lock.yaml": "c8e9653d91d1eb39eb7abaf9bee8bfb2cbf09b2a1ecd8d96010973e0a64093c8",
       "web/public/gallery/index.html": "4afe4d6f210c406e599b35c26ac4b9164df6f2fffbf3a4f6cfd22e5adacfe890",
       "web/src/app/docs/ai/_components/docs.tsx": "029870e863056487c02e698917ba6a97c99a9123edd569c19be727bb4e2061b0",
-      "web/src/app/docs/ai/agents-md/page.tsx": "d120fcb43a443961fed6e4a3d5afc894b38a250dc0f19e59fdb397647d7f9268",
-      "web/src/app/docs/ai/llms-txt/page.tsx": "ea9a5f1ad3811bdcde8306df1c3a0bccda808277154eec59053072040ffefd91",
-      "web/src/app/docs/ai/task-guides/page.tsx": "38d827caab29f177bfdc1eae981444ef9ed629da126045a104e120e5f9ad97a5",
+      "web/src/app/docs/ai/_components/guides.ts": "49c3b11b4b32808341679dd0815b8e542bb7e6829baddbe5b147d4c029f4faf9",
+      "web/src/app/docs/ai/agents-md/page.tsx": "6bcbc1a4756ef8c2a2ede801d172038c58abb3ad2c607917bcae87f7875aee65",
+      "web/src/app/docs/ai/llms-txt/page.tsx": "1742dda8fbcb4c865ebb32d21013cdb590a03637c5c813005472a30c1802d904",
+      "web/src/app/docs/ai/task-guides/page.tsx": "2f1893cac7173c97a677220c726a3106b20f7a415f1e848ff40a0cf71719b590",
       "web/src/app/docs/components/[slug]/data.ts": "1e4444b17e1dab62c9a556692ca077d74561c843d74107bea88ca56e64035891",
       "web/src/app/docs/components/[slug]/examples.ts": "b3e9d387b7781be35952b2a9c5440d8bfbb9a152f66fccab0abd370bfaa11620",
       "web/src/app/docs/components/[slug]/page.tsx": "047b82c306c81ae51fe2c1c5309ca590ec39394eeb8a8c923e665d2d7eea6352",
@@ -254179,7 +254180,7 @@
       ]
     }
   ],
-  "verification_sha256": "1a159e180605bb5e0c6294f284789f30785cb6b7cda56350aa433cf3a5e88236",
+  "verification_sha256": "2b69b6419505fb84382a756dde371337b6383b90fc919924ac095ce0445443dc",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",

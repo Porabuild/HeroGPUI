@@ -1,6 +1,6 @@
 # HeroGPUI — llms.txt
 
-> UI library for Rust desktop applications. HeroUI's design system,
+> HeroGPUI 0.17.1 for Rust desktop applications. HeroUI v3.2.7 design system,
 > implemented in Rust on GPUI — Zed's GPU-accelerated UI framework.
 > Every documented component, light and dark, fully typed.
 
@@ -21,17 +21,21 @@ layout tokens, and typed component builders for Windows, macOS and Linux.
 **Scope note.** This file documents the current HeroUI design system only.
 The previous major version used different names, and they do not exist here:
 `content1..4` surface tokens, numbered 50–900 colour scales,
-`primary`/`secondary` as colours, the `radius` prop, and the components
-`Navbar`, `Image`, `User`, `Spacer`, `Code`, `Snippet`. Do not emit them.
+`primary`/`secondary` as colours, the universal `radius` prop, and the components
+`Navbar`, `Image`, `User`, `Spacer`, `Code`, `Snippet`. Use per-component
+radius builders only where documented as HeroGPUI extensions.
 
 ## Installation
+
+This checkout pins Rust 1.101.0 in `rust-toolchain.toml`. For a published crate,
+check its own `rust-version`. The workspace toolchain can advance between releases.
 
 ```toml
 [dependencies]
 herogpui = "0.17"
 ```
 
-One dependency, and only one, published on crates.io (`cargo add herogpui`). `herogpui` is a facade over the official GPUI crate
+For ordinary apps, `cargo add herogpui` installs the facade over the official GPUI crate
 family: it depends on `gpui` `=0.3.0` and `gpui_platform` `=0.3.0` and
 re-exports them, so `use herogpui::*;` is GPUI and `herogpui::application()`
 opens the platform. Do not emit `gpui` or `gpui_platform` as dependencies of an
@@ -50,7 +54,9 @@ Paths and the Cargo features that carry them:
 | `herogpui::theme` | `herogpui-theme` | `theme` (implied by `components`) |
 | `herogpui::components`, `herogpui::*` | `herogpui-components` | `components` (default) |
 
-`test-support` forwards `gpui/test-support` and `gpui_platform/test-support`;
+`watch` enables native theme hot reload and implies `serde`. Load existing files
+with `load_themes_dir` first, then retain the `ThemeWatcher` returned by
+`watch_themes_dir`. `test-support` adds `herogpui::test` and forwards `gpui/test-support` and `gpui_platform/test-support`;
 `profiler` forwards `gpui/profiler`; `multithreaded` forwards
 `gpui_platform/multithreaded` — GPUI's multi-threaded web platform, wasm32
 only (a nightly toolchain and a cross-origin-isolated page; off by default).
@@ -194,16 +200,16 @@ div().text_color(cx.colors().muted);
 Custom theme — override a base token and every derived value follows:
 
 ```rust
-use gpui::px;
+use herogpui::{px, App};
 use herogpui::core::{oklch, Color};
 use herogpui::theme::{snow, Theme};
-# fn apply(cx: &mut gpui::App) {
+# fn apply(cx: &mut App) {
 
 let brand = Theme::builder("brand", Theme::dark())
     .accent(oklch(0.55, 0.23, 295.0))
     .role(Color::Success, oklch(0.73, 0.19, 150.0), snow())
     .radius(px(6.))          // field_radius follows at 1.5x
-    .cursor_interactive(gpui::CursorStyle::Arrow) // every control's hover cursor
+    .cursor_interactive(herogpui::CursorStyle::Arrow) // every control's hover cursor
     .build();
 herogpui::theme::set_theme(brand, cx);
 # }
@@ -240,9 +246,8 @@ order → explicit component builders → instance `sx`.
 A missing recipe name is a no-op. `sx` is for placement, width and flex.
 
 ```rust
-use herogpui::prelude::*;
-# use gpui::px;
-# fn apply(cx: &mut gpui::App) {
+use herogpui::*;
+# fn apply(cx: &mut App) {
 
 let app = Theme::builder("app", Theme::light())
     .components(
@@ -279,7 +284,7 @@ let app = Theme::builder("app", Theme::light())
     .build();
 herogpui::theme::set_theme(app, cx);
 
-Button::new("ok").label("OK").recipe("compact").recipe("muted");
+let _button = Button::new("ok").label("OK").recipe("compact");
 # }
 ```
 
@@ -388,8 +393,9 @@ Date and time segment text is 16px with a 24px line below 640 logical pixels and
 
 ## Controlled and uncontrolled
 
-Every component takes the controlled prop as an `Option`, so leaving it unset
-hands the state to the component, seeded from the matching `default*`:
+A controlled builder takes its value from the owner on every render. Update the
+owner in the matching callback and pass the new value back. For internal state,
+omit the controlled builder and use the matching `default_*` seed where available.
 
 ```rust
 # use herogpui::*;
@@ -397,29 +403,30 @@ hands the state to the component, seeded from the matching `default*`:
 # struct V { agreed: bool, open: bool }
 # let self_ = V { agreed: true, open: false };
 Checkbox::new("terms").is_selected(self_.agreed);   // controlled
-Checkbox::new("terms").default_selected(true);      // uncontrolled
+Checkbox::new("terms-default").default_selected(true);      // uncontrolled
 
 Select::new("lang", opts.clone()).is_open(self_.open);   // controlled
-Select::new("lang", opts).default_open(false);           // uncontrolled
+Select::new("lang-default", opts.clone()).default_open(false); // uncontrolled
+Select::new("empty", opts).value(None);                  // controlled, no selection
+RadioGroup::new("plan", vec![RadioOption::new("Pro").value("pro")]).value("pro");
 Dropdown::uncontrolled("menu", trigger, items);          // no `is_open` at all
 # }
 ```
 
 The uncontrolled value lives in `Window::use_keyed_state`, keyed on the
 component's id — so two uncontrolled components that share an id share their
-state. `Popover`, `Accordion` and `Tooltip` therefore take an `id` purely to
-tell instances apart. Pairs available: `is_selected`/`default_selected`
+state. `Popover`, `Accordion` and `Tooltip` therefore take an `id` to
+tell instances apart. Common pairs include `is_selected`/`default_selected`
 (Checkbox, Switch, ToggleButton), `is_open`/`default_open` (Popover, Select, ComboBox,
-Autocomplete, Dropdown, DatePicker, DateRangePicker), `selected_key`/`default_selected_key`
+Autocomplete, Dropdown, DatePicker, DateRangePicker, Sheet), `selected_key`/`default_selected_key`
 (Tabs), `expanded_keys`/`default_expanded_keys` (Accordion),
 `is_year_picker_open`/`default_year_picker_open` (Calendar, RangeCalendar),
 `value`/`default_value` (RadioGroup, Select, CheckboxGroup, Slider, ColorArea,
 ColorField, ColorPicker, ColorSlider, ColorSwatchPicker, Autocomplete, ComboBox,
 Calendar, RangeCalendar, DatePicker, DateRangePicker, DateField, TimeField,
 Input, TextField, SearchField, TextArea, NumberField),
-`input_value`/`default_input_value` (ComboBox). Where the
-controlled prop is itself an `Option` — `RadioGroup::value(None)` — supplying it
-at all is what makes the component controlled.
+`input_value`/`default_input_value` (ComboBox). `Select::value(None)` keeps the owner in control
+of an empty selection. `RadioGroup::value` takes a string matching an option.
 
 For components whose value lives in a state entity, the entity constructor *is*
 the uncontrolled seed: `InputState::with_value`, `NumberState::with_value`,
@@ -507,8 +514,11 @@ stated: React Aria puts it on the text input, and these components compose a
 GPUI 0.3.0 lets a control update its AccessKit node during prepaint.
 Text and segmented inputs, number fields, checkboxes, switches and radio
 groups expose disabled, read-only, required and invalid states. Sliders,
-color controls and buttons report disabled state. Select exposes the listbox
-popup type. The port inlines label and description text. Some relationships,
+color controls and buttons report disabled state. Owned triggers on Select,
+ComboBox, Autocomplete, DatePicker, DateRangePicker, ColorPicker, Sheet, MenuBar
+and Menu submenus report `HasPopup`. Dropdown and Popover leave caller-supplied
+triggers untouched. Sorted Table headers expose native `SortDirection`.
+The port inlines label and description text. Some relationships,
 collection flags and live announcements remain incomplete. See
 `crates/herogpui-components/src/a11y.rs` for the remaining gaps.
 
@@ -1135,11 +1145,13 @@ out of `reference_metadata`.
 `cargo run -p herogpui-gallery` — 1280×820 window, centred. `HEROGPUI_PAGE`
 selects the page by nav title, `HEROGPUI_THEME=dark` selects the appearance,
 `HEROGPUI_WINDOW_SIZE=1200x2000` sets the window size,
-`HEROGPUI_UNFOCUSED=1` opens without taking focus,
+`HEROGPUI_UNFOCUSED=1` requests an unfocused window,
 `HEROGPUI_THEME_DIR=<dir>` loads and live-reloads the theme files there, and
 `HEROGPUI_REDUCE_MOTION=1` turns on the reduced-motion preference at startup
 (the gallery calls `theme::set_reduce_motion`; see `gallery/src/main.rs`). The navbar's theme picker switches live between
-the light and dark bases and every `presets::PRESETS` theme. Screenshots are the visual regression source.
+the light and dark bases and every `presets::PRESETS` theme. For automated captures,
+use `python3 .shots/native_capture.py` and follow `docs/agents/gallery.md`.
+The driver uses hidden Metal on macOS and off-screen PrintWindow on Windows.
 
 ## Code style
 
@@ -1148,8 +1160,10 @@ on (`.child(..)`, return it from `render`, `.build()` a `ThemeBuilder`,
 `.push(cx)` a `Toast`); a dropped chain is an `unused_must_use` warning.
 
 Pinned GPUI notes: `f32::from(px)` for `Pixels`, no `select_none`, `on_click`
-and `.active()` need `.id()`, `svg()` never inherits text color, `Arc` for
-shared callbacks, `.into_any_element()` for branch unification. Theme tokens are
+and `.active()` need `.id()`, `svg()` has no automatic GPUI text-color inheritance, `Arc` for
+shared callbacks, `.into_any_element()` for branch unification. Tabs, TagGroup,
+Select, Accordion and Pagination can tint direct SVG children with the resolved
+foreground when the child has no explicit color. Theme tokens are
 already `Hsla` — never wrap them in `Hsla::from`. Divs are `Display::Block`, so
 put controls in a flex parent or they stretch. Floating panels need GPUI's
 `deferred(..)` to paint above later siblings. See `AGENTS.md`.
@@ -1159,45 +1173,47 @@ put controls in a flex parent or they stretch. Floating panels need GPUI's
 v3 drives motion from data attributes; `crates/herogpui-components/src/anim.rs`
 is the gpui equivalent and the single place the timings live.
 
-- `anim::entering(el, id, cx)` — the `[data-entering]` 150ms (`ENTERING_MS`)
-  ease-out fade, used as the shared enter primitive across overlays (Modal,
-  Drawer, AlertDialog, Popover, Dropdown, Select, ComboBox, ColorPicker, Toast).
-- `anim::entering_from(el, id, edge, travel, cx)` — adds the slide `Drawer` uses.
-- `anim::pressed(el, PressBox { .. }, cx)` — v3's `[data-pressed]`
-  `scale(0.97)`, applied by `Button` and `ToggleButton`, the two components v3
-  documents it for.
-- `anim::entering_zoom(el, id, ZoomBox { .. }, cx)` — `[data-entering]` scale +
-  fade using `ENTERING_MS` / `Motion` (see `PANEL_IN`, `POPOVER_IN`, `LIST_IN`,
-  `FLUID_IN`). Used by overlays; backdrops fade alongside with `BACKDROP_IN`.
-- `anim::exiting(el, id, ZoomBox, cx)` / `exiting_to(..)` — `[data-exiting]`:
-  `animate-out zoom-out-95 fade-out` (`EXITING_MS`, 100ms), and the
-  drawer's `slide-out-to-*`. A `RenderOnce` component leaves the tree the moment
-  `isOpen` goes false, so each overlay holds itself for `EXITING_MS` first
-  (`Closed` / `Open` / `Exiting`) and picks the animation.
+Pass the matching `anim::Motion` to each overlay helper. Keep an exiting panel
+mounted for its exit duration. A drawer takes 200ms to exit, while a modal
+panel takes 100ms. With reduced motion, remove the panel immediately.
+
+```rust
+use herogpui::*;
+use herogpui::anim::{Edge, Motion, ZoomBox};
+
+# fn transitions(cx: &App) {
+let backdrop = anim::entering(div(), "scrim", Motion::BACKDROP_IN, cx);
+let metrics = ZoomBox { width: Some(px(320.)), ..Default::default() };
+let panel = anim::entering_zoom(div(), "panel", metrics, Motion::PANEL_IN, cx);
+let closing = anim::exiting(div(), "panel-out", metrics, Motion::PANEL_OUT, cx);
+let drawer = anim::entering_from(div(), "drawer", Edge::Right, px(320.), Motion::DRAWER_IN, cx);
+let leaving = anim::exiting_to(div(), "drawer-out", Edge::Right, px(320.), Motion::DRAWER_OUT, cx);
+# }
+```
+
+- `anim::pressed(el, press_box, cx)` applies `anim::PressBox` geometry to the
+  control skin inside a stable slot. The scale depends on the control.
 - `anim::hover_fade(el, id, HoverFadeSpec::new((idle, hovered)).hover_border(..), round_corners, window, cx)` — v3's
   `transition-colors`. Takes a `HoverFadeSpec` parameter struct and eases the
   fill in OKLab using the component duration (`TRANSITION_MS` /
   `LayoutTheme::hover_fade_ms`, overridden internally when CSS specifies another
-  duration). gpui has no property transitions, so the element keeps its own hover
-  flag and generation counter.
-  The helper owns the element's one gpui hover style: pass the immediate border
-  endpoint as `hover_border` rather than calling `.hover(..)` on the same element
-  yourself. That style is what makes gpui notify on a real pointer crossing —
-  the fade's own listener records the pointer without notifying, because
-  notifying there re-renders forever whenever the element's id is not stable
-  across frames.
-- `anim::caret_blink(el, id, cx)` — v3's `@keyframes caret-blink`, on the text
-  and OTP carets.
+  duration). Call it before adding children so the fill paints behind them.
+  The helper owns the hover style. Pass the border through `hover_border`.
+  GPUI repaints on entry, and the helper notifies on leave to clear stale hover
+  even if an overlay covers the control without a pointer move.
+- `anim::caret_blink(el, id, cx)` advances in 50ms steps from mount. Spinner
+  rotates an SVG in the scene without rerendering the view. Skeleton uses 40
+  steps per second and indeterminate ProgressBar and ProgressCircle use 80.
+  Instances with the same period share a clock.
 - `anim::Motion` — the duration, scale and `Curve` v3 declares per overlay:
   `PANEL_IN` (250ms `ease-out-quad`, from **1.05** — a modal settles *down* onto
   the page), `BACKDROP_IN` (150ms `ease-out`, fade only), `POPOVER_IN` (150ms
   `ease-smooth`, 0.90), `LIST_IN` (150ms, 0.95), `FLUID_IN` (250ms
   `ease-out-fluid`, 0.95), `DRAWER_IN`/`DRAWER_OUT` (250/200ms `ease-out-fluid`),
-  and a `*_OUT` for each at 100ms. `anim::Curve` evaluates v3's `--ease-*`
+  and `LIST_OUT` (100ms) shared by popovers and lists. `anim::Curve` evaluates v3's `--ease-*`
   cubic-beziers exactly, rather than substituting one of gpui's two built-ins.
 - `anim::ENTERING_MS` (150), `EXITING_MS` (100), `TRANSITION_MS` (100),
-  `PRESS_MS` (250 — recorded, since gpui's `active` has no timeline to ramp
-  along), `PRESSED_SCALE`, `anim::pressed_inset`.
+  `PRESS_MS` (250), `PRESSED_SCALE` and `anim::pressed_inset`.
 - **Reduced motion:** `ActiveTheme::reduce_motion(cx)` gates every animation with no opt-in
   from the caller. Set it with `theme::set_reduce_motion(bool, cx)` or
   `theme::toggle_reduce_motion(cx)` — the only way it is set: the library reads
@@ -1208,26 +1224,10 @@ is the gpui equivalent and the single place the timings live.
   accessor reads the same flag. Closed overlays unmount immediately under
   reduced motion, including when it is enabled during an exit animation.
 
-**No div transforms.** the pinned GPUI plumbs `TransformationMatrix` into
-`paint_svg` alone, so quads and text cannot be scaled or rotated. Two
-consequences — both worked around geometrically rather than left undone:
-
-- The press is **geometric** rather than a transform: `PressBox` scales the
-  height, padding, gap, corner radius, minimum width **and type size** by 0.97,
-  with margins absorbing exactly what the box gives up, so the outer footprint
-  is identical (pressing never nudges a neighbour) while the visible box
-  contracts about its centre. Scaling the type is what makes this a real scale
-  rather than an inset — gpui accepts fractional font sizes, so the glyphs
-  shrink with the box. Two differences from a CSS transform remain: a label
-  wider than the control's `min_w` narrows the control by ~3% of that overflow,
-  because gpui cannot shrink text without affecting layout; and an icon child
-  keeps its size, since its dimensions belong to the caller. `Toast`'s
-  `scaleFactor` shrinks stacked toasts the same way, by insetting their width.
-- The overlay entry's `zoom-in-90` uses the same technique: `ZoomBox` grows the
-  panel's width, padding, type size and corner radius from 90% while it fades
-  in. What a real `scale()` would also carry, and this does not, is a child
-  whose size the caller fixed — an icon or image inside the panel keeps its
-  size while the chrome around it grows.
+**No div transforms.** The press skin scales inside a stable resting slot so
+neighbouring controls keep their position. `ZoomBox` interpolates the supplied
+panel metrics, including width, padding, type size and radius. Children with
+their own fixed dimensions can keep their size as the panel grows.
 
 ## License
 
